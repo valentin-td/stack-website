@@ -9,14 +9,13 @@ import {
   formatPhoneFr,
   isValidPhoneFr
 } from '../src/lib/format.js';
-import { buildSalonQrSvg } from '../src/lib/qr.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 
-// 1. Verifications unitaires formatage Safari iOS & QR SVG
+// 1. Verifications unitaires formatage Safari iOS & telephone FR
 assert.equal(formatMontantFr(4032), '4\u00A0032', 'formatMontantFr(4032) doit utiliser un espace insecable');
 assert.equal(formatMontantFr(49.17, 2), '49,17');
 assert.equal(formatMontantFr(57.5, 2), '57,50');
@@ -27,10 +26,7 @@ assert.equal(formatPhoneFr('+33612345678'), '06 12 34 56 78');
 assert.equal(isValidPhoneFr('06 12 34 56 78'), true);
 assert.equal(isValidPhoneFr('06 12 34'), false);
 
-const qrSvg = buildSalonQrSvg('Atelier 24');
-assert.ok(qrSvg.startsWith('<svg') && qrSvg.endsWith('</svg>'), 'buildSalonQrSvg doit produire un SVG valide');
-
-// 2. Verification des dimensions propres des PNG (OG + 4 desktop + 4 mobile)
+// 2. Verification des dimensions propres des PNG (OG + logo + favicons + 8 tour)
 function readPngSize(filePath) {
   const buf = fs.readFileSync(filePath);
   assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `PNG invalide : ${filePath}`);
@@ -40,6 +36,10 @@ function readPngSize(filePath) {
 const ogPublicPath = path.join(rootDir, 'public/assets/og-stack.png');
 assert.ok(fs.existsSync(ogPublicPath), 'Image OpenGraph manquante : public/assets/og-stack.png');
 assert.deepEqual(readPngSize(ogPublicPath), { width: 1200, height: 630 }, 'og-stack.png doit mesurer 1200x630');
+
+const appleTouchPath = path.join(rootDir, 'public/apple-touch-icon.png');
+assert.ok(fs.existsSync(appleTouchPath), 'Icone Apple Touch manquante : public/apple-touch-icon.png');
+assert.deepEqual(readPngSize(appleTouchPath), { width: 180, height: 180 }, 'apple-touch-icon.png doit mesurer 180x180');
 
 const expectedTourSizes = {
   'tour-agenda.png': { width: 1380, height: 907 },
@@ -66,7 +66,7 @@ for (const [fileName, exp] of Object.entries(expectedTourSizes)) {
 // 3. Build Vite MPA
 execSync('npm run build', { cwd: rootDir, stdio: 'inherit' });
 
-// 4. Verification de presence des 4 pages HTML + 404.html + fichiers SEO + assets
+// 4. Verification de presence des 5 pages HTML, vrai logo, favicons, OG, SEO et assets
 const htmlPages = [
   'index.html',
   'mentions-legales/index.html',
@@ -80,6 +80,12 @@ const requiredFiles = [
   'robots.txt',
   'sitemap.xml',
   '_redirects',
+  'favicon.svg',
+  'favicon.ico',
+  'favicon-32x32.png',
+  'apple-touch-icon.png',
+  'assets/stack-logo-dark.png',
+  'assets/stack-logo-light.png',
   'assets/og-stack.png',
   'assets/t600-frame.png',
   'assets/tour/tour-agenda.png',
@@ -97,7 +103,7 @@ for (const relPath of requiredFiles) {
   assert.ok(fs.existsSync(fullPath), `Fichier attendu absent dans dist/ : ${relPath}`);
 }
 
-// 5. Verification qu'aucun lien Connexion ([data-app-link]) n'est mort (href="" ou href="#")
+// 5. Verification des liens Connexion ([data-app-link]) sur les 5 pages HTML
 for (const page of htmlPages) {
   const html = fs.readFileSync(path.join(distDir, page), 'utf8');
   const appLinks = html.match(/<a\b[^>]*\bdata-app-link\b[^>]*>/gi) || [];
@@ -108,6 +114,7 @@ for (const page of htmlPages) {
     const href = hrefMatch[1].trim();
     assert.notEqual(href, '', `Lien Connexion vide dans dist/${page}`);
     assert.notEqual(href, '#', `Lien Connexion mort (#) dans dist/${page}`);
+    assert.equal(href.includes('app.stack-app.fr'), false, `Lien Connexion pointe encore vers app.stack-app.fr dans dist/${page}`);
     assert.match(href, /^https?:\/\/[^/\s]+/i, `Lien Connexion invalide (${href}) dans dist/${page}`);
   }
 }
@@ -129,8 +136,13 @@ function collectTextFiles(dir) {
 const textFiles = collectTextFiles(distDir);
 assert.ok(textFiles.length >= 7, 'dist/ doit contenir les pages HTML, CSS, JS et fichiers SEO');
 
-// 7. Garde-fous stricts : zero concurrent, zero NF525 / LNE / 286 CGI, zero placeholder, zero ✓ 0 SMS, zero emoji
-const forbiddenPatterns = [
+// 7. Garde-fous globaux sur tout dist/
+const globalForbiddenPatterns = [
+  { label: 'Ancienne URL app.stack-app.fr', regex: /app\.stack-app\.fr/i },
+  { label: 'Numero de telephone 07 67 43 77 53', regex: /07\s*67\s*43\s*77\s*53|33767437753/i },
+  { label: 'Lien WhatsApp', regex: /wa\.me/i },
+  { label: 'Lien tel:', regex: /\btel:/i },
+  { label: 'Lien sms:', regex: /\bsms:/i },
   { label: 'Planity', regex: /planity/i },
   { label: 'Booksy', regex: /booksy/i },
   { label: 'Sweb', regex: /\bsweb\b/i },
@@ -147,7 +159,7 @@ const forbiddenPatterns = [
 for (const file of textFiles) {
   const content = fs.readFileSync(file, 'utf8');
   const rel = path.relative(distDir, file);
-  for (const { label, regex } of forbiddenPatterns) {
+  for (const { label, regex } of globalForbiddenPatterns) {
     assert.equal(
       regex.test(content),
       false,
@@ -156,26 +168,53 @@ for (const file of textFiles) {
   }
 }
 
-// 8. Verification Option B, tarifs exacts et inclusions dans dist/index.html
+// 8. Garde-fous specifiques sur dist/index.html (zero Valentin, zero Strasbourg, zero prefixes 01 · / 02 · / 03 ·)
 const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+const indexForbiddenPatterns = [
+  { label: 'Valentin', regex: /valentin/i },
+  { label: 'Strasbourg', regex: /strasbourg/i },
+  { label: 'Prefixe 01 ·', regex: /01\s*·/ },
+  { label: 'Prefixe 02 ·', regex: /02\s*·/ },
+  { label: 'Prefixe 03 ·', regex: /03\s*·/ },
+  { label: 'Prefixe 04 ·', regex: /04\s*·/ },
+  { label: 'Prefixe 05 ·', regex: /05\s*·/ }
+];
+
+for (const { label, regex } of indexForbiddenPatterns) {
+  assert.equal(
+    regex.test(indexHtml),
+    false,
+    `Contenu interdit (${label}) detecte dans dist/index.html`
+  );
+}
+
+// 9. Verification Option B, vrai logo, favicons, contact, tarifs exacts et inclusions dans dist/index.html
 for (const tariff of ['49,17', '590', '57,50', '690', '82,50', '990']) {
   assert.ok(indexHtml.includes(tariff), `Tarif attendu (${tariff}) absent de dist/index.html`);
 }
-assert.ok(indexHtml.includes('Tout Essentiel inclus'), 'Mention "Tout Essentiel inclus" absente de dist/index.html');
-assert.ok(indexHtml.includes('Tout Pro inclus'), 'Mention "Tout Pro inclus" absente de dist/index.html');
-assert.ok(indexHtml.includes('SMS en option'), 'Mention "SMS en option" absente de dist/index.html');
-assert.ok(indexHtml.includes('rel="canonical" href="https://site.stack-app.fr/"'), 'Canonical Option B manquant dans dist/index.html');
-assert.ok(indexHtml.includes('property="og:url" content="https://site.stack-app.fr/"'), 'og:url Option B manquant dans dist/index.html');
-assert.ok(indexHtml.includes('property="og:image" content="https://site.stack-app.fr/assets/og-stack.png"'), 'og:image Option B manquant dans dist/index.html');
+for (const expected of [
+  'contact@stack-app.fr',
+  'Tout Essentiel inclus',
+  'Tout Pro inclus',
+  'SMS en option',
+  '/assets/stack-logo-dark.png',
+  '/favicon.svg',
+  '/favicon.ico',
+  '/apple-touch-icon.png',
+  'rel="canonical" href="https://site.stack-app.fr/"',
+  'property="og:url" content="https://site.stack-app.fr/"',
+  'property="og:image" content="https://site.stack-app.fr/assets/og-stack.png"'
+]) {
+  assert.ok(indexHtml.includes(expected), `Element attendu (${expected}) absent de dist/index.html`);
+}
 
-// 9. Verification des informations legales reelles dans mentions-legales/index.html
+// 10. Verification des informations legales obligatoires dans mentions-legales/index.html
 const mentionsHtml = fs.readFileSync(path.join(distDir, 'mentions-legales/index.html'), 'utf8');
 assert.ok(mentionsHtml.includes('130 737 240 00015'), 'SIRET reel manquant dans mentions-legales');
-assert.ok(mentionsHtml.includes('32 rue du Goujon, 67000 Strasbourg'), 'Adresse professionnelle manquante dans mentions-legales');
 assert.ok(mentionsHtml.includes('https://site.stack-app.fr'), 'URL vitrine Option B manquante dans mentions-legales');
 assert.ok(mentionsHtml.includes('https://stack-app.fr'), 'URL application Option B manquante dans mentions-legales');
 
-// 10. Verification sitemap & robots (Option B)
+// 11. Verification sitemap & robots (Option B)
 const robotsTxt = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
 assert.ok(robotsTxt.includes('https://site.stack-app.fr/sitemap.xml'), 'robots.txt doit pointer vers https://site.stack-app.fr/sitemap.xml');
 
@@ -189,4 +228,4 @@ for (const url of [
   assert.ok(sitemapXml.includes(`<loc>${url}</loc>`), `URL manquante dans sitemap.xml : ${url}`);
 }
 
-console.log('OK — Tous les controles vitrine studio Option B (MPA 4 pages + 404, og-stack.png, liens Connexion, 8 PNG tour, SEO, formatMontantFr, tarifs, garde-fous) ont reussi.');
+console.log('OK — Tous les controles Scrollytelling Studio Option B (vrai logo, favicons, OG 1200x630, 5 pages HTML, 0 app.stack-app.fr, 0 Valentin/Strasbourg/tel sur vitrine, 0 prefixes 01·/02·/03·, tarifs, formatMontantFr) ont reussi.');

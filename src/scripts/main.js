@@ -2,10 +2,8 @@ import {
   formatMontantFr,
   formatEuroFr,
   formatPhoneFr,
-  isValidPhoneFr,
-  slugifySalon
+  isValidPhoneFr
 } from '../lib/format.js';
-import { buildSalonQrSvg } from '../lib/qr.js';
 import { bindAppLinks, getApiUrl } from '../lib/appUrl.js';
 
 const API_URL = getApiUrl();
@@ -17,30 +15,45 @@ const TOUR_SCREENS = [
     windowTitle: 'STACK — Agenda',
     src: '/assets/tour/tour-agenda.png',
     alt: 'Capture réelle de l’agenda STACK',
-    caption: '1 / 4 · Agenda — Réservations en ligne, acomptes et rappels SMS'
+    caption: '1 / 4 · Agenda — Planning collaborateurs et acomptes anti-lapin',
+    defaultHotspot: 'ag-1'
   },
   {
     key: 'caisse',
     windowTitle: 'STACK — Caisse',
     src: '/assets/tour/tour-caisse.png',
     alt: 'Capture réelle de la caisse STACK',
-    caption: '2 / 4 · Caisse — Encaissement rapide relié en direct au TPE T600'
+    caption: '2 / 4 · Caisse — Encaissement relié en direct au TPE T600',
+    defaultHotspot: 'ca-1'
   },
   {
     key: 'compta',
     windowTitle: 'STACK — Comptabilité',
     src: '/assets/tour/tour-compta.png',
     alt: 'Capture réelle de la comptabilité STACK',
-    caption: '3 / 4 · Comptabilité — Clôture Z, bilan PDF et export FEC mensuel'
+    caption: '3 / 4 · Comptabilité — Clôture Z, bilan PDF et export FEC mensuel',
+    defaultHotspot: 'co-1'
   },
   {
     key: 'equipe',
     windowTitle: 'STACK — Équipe & Primes',
     src: '/assets/tour/tour-equipe.png',
     alt: 'Capture réelle de l’écran Équipe et Primes STACK',
-    caption: '4 / 4 · Équipe & Primes — Suivi par collaborateur et calcul de primes'
+    caption: '4 / 4 · Équipe — Suivi collaborateurs, codes PIN et primes',
+    defaultHotspot: 'eq-1'
   }
 ];
+
+const HOTSPOT_COPY = {
+  'ag-1': '<strong>Vue par collaborateur :</strong> filtrez votre équipe en un tap, bloquez une absence ou ajoutez un rendez-vous pris par téléphone en 3 secondes.',
+  'ag-2': '<strong>Créneaux verrouillés par acompte :</strong> chaque réservation en ligne sécurisée apparaît directement dans le planning avec son rappel SMS programmé.',
+  'ca-1': '<strong>Revente produits &amp; stocks :</strong> ajoutez un soin ou un produit au ticket ; le stock se met à jour automatiquement.',
+  'ca-2': '<strong>Encaissement relié au T600 :</strong> l’acompte est déjà déduit, un tap pousse le reste à payer exact sur le terminal.',
+  'co-1': '<strong>Pilotage en temps réel :</strong> chiffre d’affaires, dépenses et marge nette calculés sans tableur.',
+  'co-2': '<strong>Clôture Z &amp; export FEC :</strong> le bilan PDF et les écritures comptables partent seuls vers votre cabinet chaque 1er du mois.',
+  'eq-1': '<strong>Indicateurs individuels :</strong> suivez rendez-vous, chiffre d’affaires et satisfaction pour chaque membre de l’équipe.',
+  'eq-2': '<strong>Primes &amp; accès PIN :</strong> calcul transparent des primes sur prestations et ventes, avec accès dédié par collaborateur.'
+};
 
 const PRICING_DATA = {
   annuel: {
@@ -85,24 +98,6 @@ const PLAN_LABELS = {
   premium: 'Premium'
 };
 
-const TERMINAL_CAPTIONS = {
-  accueil: {
-    step: '01 · Accueil comptoir',
-    title: 'Votre marque, pas celle d’un annuaire.',
-    text: 'Au repos, le T600 affiche le nom de votre salon et un QR code direct pour reprendre rendez-vous sur votre propre page, sans aucun concurrent voisin.'
-  },
-  panier: {
-    step: '02 · Encaissement relié',
-    title: 'Zéro montant retapé au clavier.',
-    text: 'L’acompte déjà versé en ligne est déduit automatiquement. Un tap en caisse envoie le reste à payer exact sur le T600 pour un encaissement sans contact immédiat.'
-  },
-  avis: {
-    step: '03 · Avis Google automatique',
-    title: 'Votre fiche Google grandit après chaque visite.',
-    text: 'Dès le paiement validé, le client reçoit un SMS sobre au nom de votre salon pour laisser un avis directement sur votre fiche Google.'
-  }
-};
-
 const appState = {
   activeTourIndex: 0,
   billingMode: 'annuel',
@@ -127,32 +122,6 @@ function bindImageFallbacks() {
   });
 }
 
-function initOptionalFounderPhotos() {
-  document.querySelectorAll('img[data-optional-photo]').forEach((img) => {
-    const markLoaded = () => {
-      if (img.naturalWidth > 0) {
-        img.classList.add('is-loaded');
-        const wrap = img.closest('[data-optional-photo-wrap]');
-        if (wrap) {
-          if (img.classList.contains('founder-real-photo')) {
-            wrap.classList.add('has-founder-photo');
-          } else if (img.classList.contains('founder-counter-photo')) {
-            wrap.classList.add('has-counter-photo');
-          }
-        }
-      }
-    };
-    img.addEventListener('load', markLoaded);
-    img.addEventListener('error', () => {
-      img.remove();
-    });
-    if (img.complete) {
-      if (img.naturalWidth > 0) markLoaded();
-      else img.remove();
-    }
-  });
-}
-
 function preloadTourImagesOnIdle() {
   const run = () => {
     TOUR_SCREENS.slice(1).forEach((item) => {
@@ -168,21 +137,10 @@ function preloadTourImagesOnIdle() {
   }
 }
 
-function initClotureAmounts() {
-  // Exemple de journée cohérent au centime près : 850 + 262,50 + 137,50 = 1 250,00 €
-  const map = {
-    'cloture-total-amount': formatEuroFr(1250, 2),
-    'cloture-amt-cb': formatEuroFr(850, 2),
-    'cloture-amt-acompte': formatEuroFr(262.5, 2),
-    'cloture-amt-especes': formatEuroFr(137.5, 2)
-  };
-  Object.entries(map).forEach(([id, txt]) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = txt;
-  });
-}
-
-function initScrollProgressAndSpy() {
+/* --------------------------------------------------------------------------
+   Navigation, scroll progress, scrollspy & subtle Hero parallax (60 fps rAF)
+   -------------------------------------------------------------------------- */
+function initScrollEngine() {
   const progressBar = document.getElementById('scroll-progress-bar');
   const navLinks = Array.from(document.querySelectorAll('[data-nav-section]'));
   const sections = navLinks
@@ -193,47 +151,66 @@ function initScrollProgressAndSpy() {
     }))
     .filter((entry) => entry.el);
 
+  const heroCards = Array.from(document.querySelectorAll('[data-parallax]'));
+  const watermark = document.getElementById('footer-watermark');
+
   let ticking = false;
 
-  function updateScrollUi() {
+  function frame() {
     ticking = false;
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (progressBar && docHeight > 0) {
-      const ratio = Math.min(1, Math.max(0, scrollTop / docHeight));
+    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+    if (progressBar && maxScroll > 0) {
+      const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
       progressBar.style.transform = `scaleX(${ratio})`;
     }
 
-    const offset = scrollTop + 150;
+    const offset = scrollY + 160;
     let activeId = null;
     for (const sec of sections) {
-      const top = sec.el.offsetTop;
-      const bottom = top + sec.el.offsetHeight;
-      if (offset >= top && offset < bottom) {
+      if (offset >= sec.el.offsetTop && offset < sec.el.offsetTop + sec.el.offsetHeight) {
         activeId = sec.id;
         break;
       }
     }
     sections.forEach((sec) => {
       sec.link.classList.toggle('is-active', sec.id === activeId);
-      if (sec.id === activeId) {
-        sec.link.setAttribute('aria-current', 'true');
-      } else {
-        sec.link.removeAttribute('aria-current');
-      }
+      if (sec.id === activeId) sec.link.setAttribute('aria-current', 'true');
+      else sec.link.removeAttribute('aria-current');
     });
+
+    // Léger parallaxe Hero sur desktop (zéro jitter iOS, désactivé si reduced-motion)
+    if (!prefersReducedMotion() && window.innerWidth >= 960 && scrollY < 900) {
+      heroCards.forEach((card) => {
+        const speed = Number(card.dataset.parallax) || 0;
+        card.style.transform = `translate3d(0, ${Math.round(scrollY * speed * -0.25)}px, 0)`;
+      });
+    } else if (heroCards.length > 0) {
+      heroCards.forEach((card) => {
+        if (card.style.transform) card.style.transform = '';
+      });
+    }
+
+    // Révélation subtile du filigrane géant STACK en bas de page
+    if (watermark && !prefersReducedMotion()) {
+      const rect = watermark.getBoundingClientRect();
+      const vis = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / 260));
+      watermark.style.opacity = (0.015 + vis * 0.04).toFixed(3);
+      watermark.style.transform = `translate3d(0, ${Math.round((1 - vis) * 16)}px, 0)`;
+    }
   }
 
   function onScroll() {
     if (!ticking) {
       ticking = true;
-      window.requestAnimationFrame(updateScrollUi);
+      window.requestAnimationFrame(frame);
     }
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
-  updateScrollUi();
+  frame();
 }
 
 function initMobileNav() {
@@ -263,13 +240,8 @@ function initMobileNav() {
     else closeDrawer();
   });
 
-  if (backdrop) {
-    backdrop.addEventListener('click', closeDrawer);
-  }
-
-  drawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeDrawer);
-  });
+  if (backdrop) backdrop.addEventListener('click', closeDrawer);
+  drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !drawer.hidden) {
@@ -279,146 +251,296 @@ function initMobileNav() {
   });
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth >= 768 && !drawer.hidden) {
-      closeDrawer();
-    }
+    if (window.innerWidth >= 768 && !drawer.hidden) closeDrawer();
   });
 }
 
-function initMobileStickyBar() {
-  const bar = document.getElementById('mobile-sticky-cta');
-  const hero = document.getElementById('hero');
-  const demo = document.getElementById('demo');
-  const footer = document.getElementById('site-footer');
-  if (!bar || !hero || typeof window.IntersectionObserver !== 'function') return;
+/* --------------------------------------------------------------------------
+   ACTE 2 — Scrollytelling Sticky Comptabilité (0,00 € d'écart + FEC 08:00)
+   -------------------------------------------------------------------------- */
+function initComptaScrolly() {
+  const chapters = Array.from(document.querySelectorAll('[data-compta-step]'));
+  const scenes = Array.from(document.querySelectorAll('[data-compta-scene]'));
+  const dotBtns = Array.from(document.querySelectorAll('[data-compta-goto]'));
+  const gapEl = document.getElementById('compta-gap-counter');
+  if (chapters.length === 0 || scenes.length === 0) return;
 
-  let heroVisible = true;
-  let demoVisible = false;
-  let footerVisible = false;
+  // Formatage Safari-safe des montants de la journée d'exemple
+  const amtMap = {
+    'compta-total': formatEuroFr(1250, 2),
+    'compta-cb': formatEuroFr(850, 2),
+    'compta-acompte': formatEuroFr(262.5, 2),
+    'compta-especes': formatEuroFr(137.5, 2)
+  };
+  Object.entries(amtMap).forEach(([id, txt]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  });
 
-  function syncBar() {
-    const isMobile = window.innerWidth < 768;
-    const shouldShow = isMobile && !heroVisible && !demoVisible && !footerVisible && !document.body.classList.contains('mobile-nav-open');
-    bar.hidden = !shouldShow;
+  let activeStep = -1;
+  let counterRaf = null;
+
+  function animateGapToZero() {
+    if (!gapEl) return;
+    if (counterRaf) window.cancelAnimationFrame(counterRaf);
+    if (prefersReducedMotion()) {
+      gapEl.textContent = `${formatEuroFr(0, 2)} d'écart`;
+      return;
+    }
+    const startVal = 47.5;
+    const duration = 560;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = startVal * (1 - eased);
+      gapEl.textContent = `${formatEuroFr(cur < 0.05 ? 0 : cur, 2)} d'écart`;
+      if (p < 1) counterRaf = window.requestAnimationFrame(tick);
+    };
+    counterRaf = window.requestAnimationFrame(tick);
   }
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.target === hero) heroVisible = entry.isIntersecting;
-        if (entry.target === demo) demoVisible = entry.isIntersecting;
-        if (entry.target === footer) footerVisible = entry.isIntersecting;
-      });
-      syncBar();
-    },
-    { threshold: 0.05 }
-  );
+  function setStep(idx) {
+    const target = Math.max(0, Math.min(scenes.length - 1, Number(idx) || 0));
+    if (target === activeStep) return;
+    activeStep = target;
 
-  io.observe(hero);
-  if (demo) io.observe(demo);
-  if (footer) io.observe(footer);
-  window.addEventListener('resize', syncBar, { passive: true });
+    chapters.forEach((ch) => {
+      ch.classList.toggle('is-active', Number(ch.dataset.comptaStep) === target);
+    });
+    scenes.forEach((sc) => {
+      const show = Number(sc.dataset.comptaScene) === target;
+      sc.hidden = !show;
+      sc.classList.toggle('is-active', show);
+    });
+    dotBtns.forEach((btn) => {
+      btn.setAttribute('aria-selected', Number(btn.dataset.comptaGoto) === target ? 'true' : 'false');
+    });
+
+    if (target === 1) {
+      animateGapToZero();
+    }
+  }
+
+  dotBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setStep(btn.dataset.comptaGoto));
+  });
+
+  chapters.forEach((ch) => {
+    ch.addEventListener('click', () => setStep(ch.dataset.comptaStep));
+  });
+
+  if (typeof window.IntersectionObserver === 'function') {
+    const io = new IntersectionObserver(
+      (entries) => {
+        let best = null;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
+            best = entry;
+          }
+        });
+        if (best) setStep(best.target.dataset.comptaStep);
+      },
+      { threshold: [0.35, 0.65], rootMargin: '-28% 0px -28% 0px' }
+    );
+    chapters.forEach((ch) => io.observe(ch));
+  }
+
+  setStep(0);
 }
 
-function initChameleonSync() {
-  const heroInput = document.getElementById('chameleon-salon-input');
-  const demoSalonInput = document.getElementById('demo-nom-salon');
-  const nameTargets = document.querySelectorAll('[data-salon-name]');
-  const slugTargets = document.querySelectorAll('[data-salon-slug]');
-  const qrTargets = document.querySelectorAll('[data-salon-qr]');
-  const presetChips = Array.from(document.querySelectorAll('[data-preset-salon]'));
-  const clotureSalonEl = document.getElementById('cloture-salon-name');
+/* --------------------------------------------------------------------------
+   ACTE 3 — Scrollytelling Sticky Avis Google (4,3 -> 4,9 & rang 5e -> 1er)
+            + Boucle d'écoute client à chaud
+   -------------------------------------------------------------------------- */
+function initGoogleScrolly() {
+  const chapters = Array.from(document.querySelectorAll('[data-google-step]'));
+  const dotBtns = Array.from(document.querySelectorAll('[data-google-goto]'));
+  const rankView = document.getElementById('google-rank-view');
+  const loopView = document.getElementById('google-loop-view');
 
-  let userEditedDemoField = false;
-  let flashTimer = null;
+  const scoreNum = document.getElementById('google-score-num');
+  const starsFill = document.getElementById('google-stars-fill');
+  const reviewsCount = document.getElementById('google-reviews-count');
+  const rankPill = document.getElementById('google-rank-pill');
+  const movingRow = document.getElementById('google-moving-row');
+  const rowPos = document.getElementById('google-row-pos');
+  const rowRating = document.getElementById('google-row-rating');
+  const anonRows = Array.from(document.querySelectorAll('[data-anon-row]'));
 
-  if (demoSalonInput) {
-    demoSalonInput.addEventListener('input', () => {
-      userEditedDemoField = demoSalonInput.value.trim().length > 0;
-    });
-  }
+  if (chapters.length === 0 || !rankView || !loopView) return;
 
-  function flashClotureName() {
-    if (!clotureSalonEl || prefersReducedMotion()) return;
-    clotureSalonEl.classList.remove('is-updated');
-    void clotureSalonEl.offsetWidth;
-    clotureSalonEl.classList.add('is-updated');
-    if (flashTimer) window.clearTimeout(flashTimer);
-    flashTimer = window.setTimeout(() => {
-      clotureSalonEl.classList.remove('is-updated');
-    }, 520);
-  }
+  let activeStep = -1;
+  let scoreRaf = null;
 
-  function applySalonName(rawName, { syncDemoField = false, flash = false } = {}) {
-    const cleaned = String(rawName || '').trim().slice(0, 60);
-    const displayName = cleaned || DEFAULT_SALON_NAME;
-    const slug = slugifySalon(displayName);
-    const qrMarkup = buildSalonQrSvg(`https://site.stack-app.fr/#exemple-${slug}`);
+  function renderGoogleProgress(progress) {
+    // progress 0 => 4,3 (34 avis, 5e) ; progress 1 => 4,9 (186 avis, 1er)
+    const p = Math.min(1, Math.max(0, progress));
+    const rating = 4.3 + 0.6 * p;
+    const reviews = Math.round(34 + 152 * p);
+    const rankNum = Math.max(1, Math.round(5 - 4 * p));
+    const ratingStr = formatMontantFr(rating, 1);
 
-    nameTargets.forEach((el) => {
-      el.textContent = displayName;
-    });
-    slugTargets.forEach((el) => {
-      el.textContent = `Aperçu · /r/${slug}`;
-    });
-    qrTargets.forEach((el) => {
-      el.innerHTML = qrMarkup;
-    });
-
-    presetChips.forEach((chip) => {
-      const isMatch = cleaned.toLowerCase() === chip.dataset.presetSalon.toLowerCase();
-      chip.classList.toggle('is-active', isMatch);
-    });
-
-    // Pré-remplit #demo UNIQUEMENT lors d'une saisie manuelle dans l'input du Hero
-    if (syncDemoField && demoSalonInput && !userEditedDemoField) {
-      demoSalonInput.value = cleaned;
+    if (scoreNum) scoreNum.textContent = ratingStr;
+    if (starsFill) starsFill.style.width = `${(rating / 5) * 100}%`;
+    if (reviewsCount) reviewsCount.textContent = `(${reviews} avis)`;
+    if (rankPill) {
+      rankPill.textContent = rankNum === 1 ? '1re position' : `${rankNum}e position`;
+      rankPill.classList.toggle('is-first', rankNum === 1);
     }
+    if (rowPos) rowPos.textContent = `#${rankNum}`;
+    if (rowRating) rowRating.textContent = `${ratingStr} ★`;
 
-    if (flash) {
-      flashClotureName();
+    // Déplacement physique fluide du salon de la 5e place à la 1re place
+    const rowHeight = 44;
+    if (movingRow) {
+      const yOffset = (1 - p) * (rowHeight * 4);
+      movingRow.style.transform = `translate3d(0, ${yOffset.toFixed(1)}px, 0)`;
+      movingRow.classList.toggle('is-winner', p > 0.75);
     }
-  }
-
-  applySalonName('', { syncDemoField: false, flash: false });
-
-  if (heroInput) {
-    heroInput.addEventListener('input', () => {
-      applySalonName(heroInput.value, { syncDemoField: true, flash: true });
+    anonRows.forEach((row, idx) => {
+      // Quand p passe de 0 -> 1, les 4 lignes anonymes descendent d'un cran (0 -> 44px)
+      const shift = p * rowHeight;
+      row.style.transform = `translate3d(0, ${(idx * rowHeight + shift).toFixed(1)}px, 0)`;
+      const posEl = row.querySelector('.google-row-pos');
+      if (posEl) posEl.textContent = `#${idx + (p > 0.5 ? 2 : 1)}`;
     });
   }
 
-  // Clic sur une puce d'exemple : met à jour le T600, le QR, la Clôture Z et l'iPhone, JAMAIS le formulaire #demo
-  presetChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const preset = chip.dataset.presetSalon;
-      if (heroInput) {
-        heroInput.value = preset;
-      }
-      applySalonName(preset, { syncDemoField: false, flash: true });
+  function animateGoogleTo(targetP) {
+    if (scoreRaf) window.cancelAnimationFrame(scoreRaf);
+    if (prefersReducedMotion()) {
+      renderGoogleProgress(targetP);
+      return;
+    }
+    const startP = targetP === 1 ? 0 : 1;
+    const duration = 760;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      renderGoogleProgress(startP + (targetP - startP) * eased);
+      if (t < 1) scoreRaf = window.requestAnimationFrame(tick);
+    };
+    scoreRaf = window.requestAnimationFrame(tick);
+  }
+
+  function setStep(idx) {
+    const target = Math.max(0, Math.min(2, Number(idx) || 0));
+    if (target === activeStep) return;
+    activeStep = target;
+
+    chapters.forEach((ch) => {
+      ch.classList.toggle('is-active', Number(ch.dataset.googleStep) === target);
+    });
+    dotBtns.forEach((btn) => {
+      btn.setAttribute('aria-selected', Number(btn.dataset.googleGoto) === target ? 'true' : 'false');
+    });
+
+    if (target === 0) {
+      rankView.hidden = false;
+      loopView.hidden = true;
+      renderGoogleProgress(0);
+    } else if (target === 1) {
+      rankView.hidden = false;
+      loopView.hidden = true;
+      animateGoogleTo(1);
+    } else {
+      rankView.hidden = true;
+      loopView.hidden = false;
+    }
+  }
+
+  dotBtns.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.googleGoto)));
+  chapters.forEach((ch) => ch.addEventListener('click', () => setStep(ch.dataset.googleStep)));
+
+  if (typeof window.IntersectionObserver === 'function') {
+    const io = new IntersectionObserver(
+      (entries) => {
+        let best = null;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
+            best = entry;
+          }
+        });
+        if (best) setStep(best.target.dataset.googleStep);
+      },
+      { threshold: [0.35, 0.65], rootMargin: '-28% 0px -28% 0px' }
+    );
+    chapters.forEach((ch) => io.observe(ch));
+  }
+
+  setStep(0);
+}
+
+/* --------------------------------------------------------------------------
+   ACTE 4 — Aperçu nom de salon (JAMAIS synchronisé avec #demo), iPhone,
+            Interface + Hotspots + Lightbox
+   -------------------------------------------------------------------------- */
+function initPreviewSalonName() {
+  const input = document.getElementById('preview-salon-input');
+  const targets = document.querySelectorAll('[data-salon-name]');
+  if (!input) return;
+
+  input.addEventListener('input', () => {
+    const val = input.value.trim().slice(0, 50) || DEFAULT_SALON_NAME;
+    targets.forEach((el) => {
+      el.textContent = val;
     });
   });
 }
 
-function initTourGallery(openLightboxByIndex) {
+function initIphoneClientPreview() {
+  const stepButtons = Array.from(document.querySelectorAll('[data-iphone-step]'));
+  const panels = Array.from(document.querySelectorAll('[data-iphone-panel]'));
+  const gotoButtons = Array.from(document.querySelectorAll('[data-iphone-goto]'));
+  if (stepButtons.length === 0 || panels.length === 0) return;
+
+  function setStep(idx) {
+    const target = Math.max(0, Math.min(panels.length - 1, Number(idx) || 0));
+    stepButtons.forEach((btn) => {
+      btn.setAttribute('aria-selected', Number(btn.dataset.iphoneStep) === target ? 'true' : 'false');
+    });
+    panels.forEach((panel) => {
+      panel.hidden = Number(panel.dataset.iphonePanel) !== target;
+    });
+  }
+
+  stepButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneStep)));
+  gotoButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneGoto)));
+  setStep(0);
+}
+
+function initTourGalleryAndHotspots(openLightboxByIndex) {
   const tabList = document.getElementById('tour-tabs');
   const indicator = document.getElementById('tour-tab-indicator');
   const windowTitleEl = document.getElementById('app-window-title');
   const zoomBtn = document.getElementById('tour-zoom-btn');
-  const mobileZoomBtns = Array.from(document.querySelectorAll('[data-open-active-lightbox]'));
+  const readoutEl = document.getElementById('hotspot-readout-text');
   if (!tabList) return;
 
   const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('[data-tour-panel]'));
-  const benefitGroups = Array.from(document.querySelectorAll('[data-tour-benefits]'));
+  const hotspotPins = Array.from(document.querySelectorAll('[data-hotspot-id]'));
 
   function positionIndicator(activeTab) {
     if (!indicator || !activeTab) return;
     const listRect = tabList.getBoundingClientRect();
     const tabRect = activeTab.getBoundingClientRect();
-    const left = tabRect.left - listRect.left + tabList.scrollLeft;
     indicator.style.width = `${tabRect.width}px`;
-    indicator.style.transform = `translateX(${left}px)`;
+    indicator.style.transform = `translateX(${tabRect.left - listRect.left + tabList.scrollLeft}px)`;
+  }
+
+  function selectHotspot(id) {
+    const pin = hotspotPins.find((p) => p.dataset.hotspotId === id);
+    if (!pin) return;
+    const group = pin.dataset.hotspotGroup;
+    hotspotPins
+      .filter((p) => p.dataset.hotspotGroup === group)
+      .forEach((p) => p.classList.toggle('is-active', p.dataset.hotspotId === id));
+    if (readoutEl && HOTSPOT_COPY[id]) {
+      readoutEl.innerHTML = HOTSPOT_COPY[id];
+    }
   }
 
   function activateTab(key) {
@@ -440,14 +562,8 @@ function initTourGallery(openLightboxByIndex) {
       panel.classList.toggle('is-active', match);
     });
 
-    benefitGroups.forEach((group) => {
-      group.hidden = group.dataset.tourBenefits !== screen.key;
-    });
-
-    if (windowTitleEl) {
-      windowTitleEl.textContent = screen.windowTitle;
-    }
-
+    if (windowTitleEl) windowTitleEl.textContent = screen.windowTitle;
+    selectHotspot(screen.defaultHotspot);
     positionIndicator(activeBtn);
   }
 
@@ -464,34 +580,32 @@ function initTourGallery(openLightboxByIndex) {
     });
   });
 
-  const openActive = (triggerEl) => {
-    if (typeof openLightboxByIndex === 'function') {
-      openLightboxByIndex(appState.activeTourIndex, triggerEl);
-    }
-  };
-
-  if (zoomBtn) {
-    zoomBtn.addEventListener('click', () => openActive(zoomBtn));
-  }
-  mobileZoomBtns.forEach((btn) => {
-    btn.addEventListener('click', () => openActive(btn));
+  hotspotPins.forEach((pin) => {
+    pin.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectHotspot(pin.dataset.hotspotId);
+    });
+    pin.addEventListener('mouseenter', () => selectHotspot(pin.dataset.hotspotId));
   });
 
-  const initialTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
-  if (initialTab) {
-    activateTab(initialTab.dataset.tourTab);
-    requestAnimationFrame(() => positionIndicator(initialTab));
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        const current = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
-        if (current) positionIndicator(current);
-      });
-    }
+  if (zoomBtn && typeof openLightboxByIndex === 'function') {
+    zoomBtn.addEventListener('click', () => openLightboxByIndex(appState.activeTourIndex, zoomBtn));
   }
 
+  activateTab('agenda');
+  requestAnimationFrame(() => {
+    const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+    if (cur) positionIndicator(cur);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      if (cur) positionIndicator(cur);
+    });
+  }
   window.addEventListener('resize', () => {
-    const current = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
-    if (current) positionIndicator(current);
+    const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+    if (cur) positionIndicator(cur);
   });
 }
 
@@ -515,24 +629,13 @@ function initLightbox() {
     if (lightboxCaption) lightboxCaption.textContent = item.caption;
   }
 
-  function lockBodyScroll() {
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-    document.body.style.overflow = 'hidden';
-  }
-
-  function unlockBodyScroll() {
-    document.body.style.overflow = '';
-    document.body.style.paddingRight = '';
-  }
-
   function openLightboxByIndex(index, triggerEl) {
     lastTrigger = triggerEl || null;
     renderSlide(Number(index) || 0);
     lightbox.hidden = false;
-    lockBodyScroll();
+    const sw = window.innerWidth - document.documentElement.clientWidth;
+    if (sw > 0) document.body.style.paddingRight = `${sw}px`;
+    document.body.style.overflow = 'hidden';
     closeBtn.focus();
   }
 
@@ -540,15 +643,13 @@ function initLightbox() {
     if (lightbox.hidden) return;
     lightbox.hidden = true;
     lightboxImg.removeAttribute('src');
-    unlockBodyScroll();
-    if (lastTrigger && typeof lastTrigger.focus === 'function') {
-      lastTrigger.focus();
-    }
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
   }
 
   document.querySelectorAll('[data-lightbox-index]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
-      if (trigger.classList.contains('is-fallback')) return;
       openLightboxByIndex(Number(trigger.dataset.lightboxIndex) || 0, trigger);
     });
   });
@@ -556,105 +657,39 @@ function initLightbox() {
   if (prevBtn) prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
   if (nextBtn) nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
   closeBtn.addEventListener('click', closeLightbox);
-
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox) closeLightbox();
   });
-
   document.addEventListener('keydown', (e) => {
     if (lightbox.hidden) return;
-    if (e.key === 'Escape') {
-      closeLightbox();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      renderSlide(currentIndex - 1);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      renderSlide(currentIndex + 1);
-    }
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); renderSlide(currentIndex - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); renderSlide(currentIndex + 1); }
   });
 
   return openLightboxByIndex;
 }
 
-function initTerminalShowcase() {
-  const buttons = Array.from(document.querySelectorAll('[data-terminal-state]'));
-  const screens = Array.from(document.querySelectorAll('[data-terminal-screen]'));
-  const stepEl = document.getElementById('terminal-caption-step');
-  const titleEl = document.getElementById('terminal-caption-title');
-  const textEl = document.getElementById('terminal-caption-text');
-
-  if (buttons.length === 0) return;
-
-  function setState(stateKey) {
-    const key = TERMINAL_CAPTIONS[stateKey] ? stateKey : 'panier';
-    buttons.forEach((btn) => {
-      const active = btn.dataset.terminalState === key;
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-    screens.forEach((panel) => {
-      panel.hidden = panel.dataset.terminalScreen !== key;
-    });
-    const meta = TERMINAL_CAPTIONS[key];
-    if (stepEl) stepEl.textContent = meta.step;
-    if (titleEl) titleEl.textContent = meta.title;
-    if (textEl) textEl.textContent = meta.text;
-  }
-
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => setState(btn.dataset.terminalState));
-  });
-
-  // Ouvre par défaut sur 02 · Panier pour éviter la répétition visuelle avec l'accueil du Hero
-  setState('panier');
-}
-
-function initIphoneClientPreview() {
-  const stepButtons = Array.from(document.querySelectorAll('[data-iphone-step]'));
-  const panels = Array.from(document.querySelectorAll('[data-iphone-panel]'));
-  const gotoButtons = Array.from(document.querySelectorAll('[data-iphone-goto]'));
-  if (stepButtons.length === 0 || panels.length === 0) return;
-
-  function setStep(idx) {
-    const target = Math.max(0, Math.min(panels.length - 1, Number(idx) || 0));
-    stepButtons.forEach((btn) => {
-      const active = Number(btn.dataset.iphoneStep) === target;
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-    panels.forEach((panel) => {
-      panel.hidden = Number(panel.dataset.iphonePanel) !== target;
-    });
-  }
-
-  stepButtons.forEach((btn) => {
-    btn.addEventListener('click', () => setStep(btn.dataset.iphoneStep));
-  });
-  gotoButtons.forEach((btn) => {
-    btn.addEventListener('click', () => setStep(btn.dataset.iphoneGoto));
-  });
-
-  setStep(0);
-}
-
+/* --------------------------------------------------------------------------
+   ACTE 5 — Simulateur d'impact & Tarifs sculpturaux
+   -------------------------------------------------------------------------- */
 function initRoiSimulator() {
   const lapinsInput = document.getElementById('roi-lapins');
   const ticketInput = document.getElementById('roi-ticket');
   const lapinsOut = document.getElementById('roi-lapins-val');
   const ticketOut = document.getElementById('roi-ticket-val');
+  const yearlyHeroOut = document.getElementById('roi-yearly-hero');
   const monthlyOut = document.getElementById('roi-monthly');
-  const yearlyOut = document.getElementById('roi-yearly');
   const proCadenceOut = document.getElementById('roi-pro-cadence');
   const proCostOut = document.getElementById('roi-pro-cost');
   const netOut = document.getElementById('roi-net');
-  const costBar = document.getElementById('roi-bar-cost');
   if (!lapinsInput || !ticketInput) return;
 
   function updateRangeFill(input) {
     const min = Number(input.min) || 0;
     const max = Number(input.max) || 100;
     const val = Number(input.value) || min;
-    const pct = ((val - min) / (max - min)) * 100;
-    input.style.setProperty('--range-pct', `${pct}%`);
+    input.style.setProperty('--range-pct', `${((val - min) / (max - min)) * 100}%`);
   }
 
   function updateRoi() {
@@ -665,18 +700,16 @@ function initRoiSimulator() {
     const isMonthly = appState.billingMode === 'mensuel';
     const proCost = isMonthly ? 69 : 57.5;
     const net = monthly - proCost;
-    const costPct = Math.min(100, Math.max(8, Math.round((proCost / Math.max(monthly, proCost)) * 100)));
 
     updateRangeFill(lapinsInput);
     updateRangeFill(ticketInput);
 
     if (lapinsOut) lapinsOut.textContent = `${lapins}\u00A0RDV`;
     if (ticketOut) ticketOut.textContent = formatEuroFr(ticket, 0);
-    if (monthlyOut) monthlyOut.textContent = formatEuroFr(monthly, 0);
-    if (yearlyOut) yearlyOut.textContent = `${formatEuroFr(yearly, 0)}/an`;
+    if (yearlyHeroOut) yearlyHeroOut.textContent = `+${formatEuroFr(yearly, 0)} / an`;
+    if (monthlyOut) monthlyOut.textContent = `${formatEuroFr(monthly, 0)}/mois`;
     if (proCadenceOut) proCadenceOut.textContent = isMonthly ? 'Mensuel' : 'Annuel';
     if (proCostOut) proCostOut.textContent = `${formatEuroFr(proCost, isMonthly ? 0 : 2)}/mois`;
-    if (costBar) costBar.style.width = `${costPct}%`;
     if (netOut) {
       const sign = net >= 0 ? '+' : '';
       netOut.textContent = `${sign}${formatEuroFr(net, 2)}/mois`;
@@ -762,16 +795,11 @@ function initPricingAndDemoPlanSelector() {
       if (subEl) subEl.textContent = values.subline;
     });
 
-    if (typeof appState.updateRoiUi === 'function') {
-      appState.updateRoiUi();
-    }
-
+    if (typeof appState.updateRoiUi === 'function') appState.updateRoiUi();
     renderDemoPlanBar();
   }
 
-  toggleButtons.forEach((btn) => {
-    btn.addEventListener('click', () => applyBilling(btn.dataset.billingMode, true));
-  });
+  toggleButtons.forEach((btn) => btn.addEventListener('click', () => applyBilling(btn.dataset.billingMode, true)));
 
   planCtas.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -782,8 +810,6 @@ function initPricingAndDemoPlanSelector() {
       if (demoSection) {
         demoSection.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
       }
-
-      const focusDelay = prefersReducedMotion() ? 20 : 420;
       window.setTimeout(() => {
         const fields = [
           document.getElementById('demo-nom-salon'),
@@ -794,23 +820,18 @@ function initPricingAndDemoPlanSelector() {
         if (firstEmpty && !firstEmpty.closest('form')?.hidden) {
           firstEmpty.focus({ preventScroll: true });
         }
-      }, focusDelay);
+      }, prefersReducedMotion() ? 20 : 420);
     });
   });
 
-  demoPlanPills.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      appState.selectedPlan = btn.dataset.demoPlan;
-      renderDemoPlanBar();
-    });
-  });
+  demoPlanPills.forEach((btn) => btn.addEventListener('click', () => {
+    appState.selectedPlan = btn.dataset.demoPlan;
+    renderDemoPlanBar();
+  }));
 
-  demoCadencePills.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      applyBilling(btn.dataset.demoCadence, true);
-    });
-  });
+  demoCadencePills.forEach((btn) => btn.addEventListener('click', () => {
+    if (!btn.disabled) applyBilling(btn.dataset.demoCadence, true);
+  }));
 
   if (demoPlanClear) {
     demoPlanClear.addEventListener('click', () => {
@@ -824,31 +845,29 @@ function initPricingAndDemoPlanSelector() {
     const active = toggleButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
     if (active) positionBillingSlider(active);
   });
-
   window.addEventListener('resize', () => {
     const active = toggleButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
     if (active) positionBillingSlider(active);
   });
 }
 
+/* --------------------------------------------------------------------------
+   ACTE 6 — Copie e-mail & Formulaire démo (payload API strict)
+   -------------------------------------------------------------------------- */
 function initCopyButtons() {
   document.querySelectorAll('[data-copy-value]').forEach((btn) => {
-    let resetTimer = null;
+    let timer = null;
     btn.addEventListener('click', async () => {
       const value = btn.dataset.copyValue || '';
       if (!value) return;
-
-      let copied = false;
+      let ok = false;
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           await navigator.clipboard.writeText(value);
-          copied = true;
+          ok = true;
         }
-      } catch {
-        copied = false;
-      }
-
-      if (!copied) {
+      } catch { ok = false; }
+      if (!ok) {
         const ta = document.createElement('textarea');
         ta.value = value;
         ta.setAttribute('readonly', '');
@@ -856,68 +875,20 @@ function initCopyButtons() {
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        try {
-          copied = document.execCommand('copy');
-        } catch {
-          copied = false;
-        }
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
         document.body.removeChild(ta);
       }
-
-      if (copied) {
+      if (ok) {
         btn.textContent = 'Copié';
         btn.classList.add('is-copied');
-        if (resetTimer) window.clearTimeout(resetTimer);
-        resetTimer = window.setTimeout(() => {
+        if (timer) window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
           btn.textContent = 'Copier';
           btn.classList.remove('is-copied');
         }, 1800);
       }
     });
   });
-}
-
-function initScrollReveals() {
-  const revealNodes = Array.from(document.querySelectorAll('.reveal'));
-  const clotureBar = document.getElementById('cloture-bar');
-
-  if (prefersReducedMotion() || typeof window.IntersectionObserver !== 'function') {
-    revealNodes.forEach((n) => n.classList.add('is-visible'));
-    if (clotureBar) clotureBar.classList.add('is-filled');
-    return;
-  }
-
-  document.documentElement.classList.add('reveal-ready');
-
-  // Déclenchement très anticipé (rootMargin +160px, threshold 0.01) pour zéro vide blanc au scroll
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.01, rootMargin: '0px 0px 160px 0px' }
-  );
-
-  revealNodes.forEach((node) => observer.observe(node));
-
-  if (clotureBar) {
-    const barObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            clotureBar.classList.add('is-filled');
-            barObserver.unobserve(clotureBar);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px 120px 0px' }
-    );
-    barObserver.observe(clotureBar);
-  }
 }
 
 function initDemoForm() {
@@ -1000,9 +971,7 @@ function initDemoForm() {
 
       if (!response.ok || data.ok === false) {
         if (response.status === 400 || response.status === 429) {
-          if (errorBox) {
-            errorBox.textContent = data.erreur || 'Vérifiez vos informations puis réessayez.';
-          }
+          if (errorBox) errorBox.textContent = data.erreur || 'Vérifiez vos informations puis réessayez.';
           submitBtn.disabled = false;
           submitBtn.textContent = originalLabel;
           return;
@@ -1033,20 +1002,17 @@ function initDemoForm() {
 document.addEventListener('DOMContentLoaded', () => {
   bindAppLinks(document);
   bindImageFallbacks();
-  initOptionalFounderPhotos();
-  initClotureAmounts();
   preloadTourImagesOnIdle();
-  initScrollProgressAndSpy();
+  initScrollEngine();
   initMobileNav();
-  initMobileStickyBar();
-  initChameleonSync();
-  const openLightboxByIndex = initLightbox();
-  initTourGallery(openLightboxByIndex);
-  initTerminalShowcase();
+  initComptaScrolly();
+  initGoogleScrolly();
+  initPreviewSalonName();
   initIphoneClientPreview();
+  const openLightboxByIndex = initLightbox();
+  initTourGalleryAndHotspots(openLightboxByIndex);
   initRoiSimulator();
   initPricingAndDemoPlanSelector();
   initCopyButtons();
-  initScrollReveals();
   initDemoForm();
 });
