@@ -36,7 +36,6 @@ const GOOGLE_STEPS = [
     rankLabel: '5e position',
     rating: 4.3,
     reviews: 34,
-    // Position (0..4) de notre salon et des 4 lignes anonymes (zéro trou sur #1)
     targetSlot: 4,
     anonSlots: [0, 1, 2, 3],
     anonRanks: [1, 2, 3, 4],
@@ -50,7 +49,6 @@ const GOOGLE_STEPS = [
     rankLabel: '2e position',
     rating: 4.7,
     reviews: 112,
-    // La ligne anonyme #1 reste bien affichée en position 0 (#1) !
     targetSlot: 1,
     anonSlots: [0, 2, 3, 4],
     anonRanks: [1, 3, 4, 5],
@@ -92,9 +90,9 @@ const TOUR_SCREENS = [
     alt: 'Capture réelle de l’agenda STACK',
     caption: '1 / 4 · Agenda — Planning collaborateurs et acomptes anti-lapin',
     highlights: [
-      '<strong>Vue par collaborateur :</strong> filtrez votre équipe en un tap ou bloquez une absence.',
-      '<strong>Acomptes anti-lapin :</strong> chaque réservation en ligne sécurisée verrouille le créneau.',
-      '<strong>Rappels SMS automatiques :</strong> envoyés 24\u00A0h avant sous le nom de votre salon.'
+      '<strong>Vue par collaborateur\u00A0:</strong> filtrez votre équipe en un tap ou bloquez une absence.',
+      '<strong>Acomptes anti-lapin\u00A0:</strong> chaque réservation en ligne sécurisée verrouille le créneau.',
+      '<strong>Rappels SMS automatiques\u00A0:</strong> envoyés 24\u00A0h avant sous le nom de votre salon.'
     ]
   },
   {
@@ -104,9 +102,9 @@ const TOUR_SCREENS = [
     alt: 'Capture réelle de la caisse STACK',
     caption: '2 / 4 · Caisse — Encaissement relié en direct au TPE T600',
     highlights: [
-      '<strong>Acompte déjà déduit :</strong> le reste à payer exact part sur le T600 en un tap.',
-      '<strong>Revente produits &amp; stocks :</strong> scannez un produit, le stock se met à jour seul.',
-      '<strong>Tickets &amp; fidélité :</strong> historique client et cartes cadeaux synchronisés.'
+      '<strong>Acompte déjà déduit\u00A0:</strong> le reste à payer exact part sur le T600 en un tap.',
+      '<strong>Revente produits &amp; stocks\u00A0:</strong> scannez un produit, le stock se met à jour seul.',
+      '<strong>Tickets &amp; fidélité\u00A0:</strong> historique client et cartes cadeaux synchronisés.'
     ]
   },
   {
@@ -116,9 +114,9 @@ const TOUR_SCREENS = [
     alt: 'Capture réelle de la comptabilité STACK',
     caption: '3 / 4 · Comptabilité — Clôture Z, bilan PDF et export FEC mensuel',
     highlights: [
-      '<strong>Clôture Z à 0,00\u00A0€ d’écart :</strong> CB, acomptes et espèces rapprochés sans tableur.',
-      '<strong>Pilotage en direct :</strong> chiffre d’affaires, dépenses et marge visibles à l’instant.',
-      '<strong>Envoi comptable auto :</strong> bilan PDF + export FEC transmis chaque 1er à 08:00.'
+      '<strong>Clôture Z à 0,00\u00A0€ d’écart\u00A0:</strong> CB, acomptes et espèces rapprochés sans tableur.',
+      '<strong>Pilotage en direct\u00A0:</strong> chiffre d’affaires, dépenses et marge visibles à l’instant.',
+      '<strong>Envoi comptable auto\u00A0:</strong> bilan PDF + export FEC transmis chaque 1er à 08:00.'
     ]
   },
   {
@@ -128,9 +126,9 @@ const TOUR_SCREENS = [
     alt: 'Capture réelle de l’écran Équipe et Primes STACK',
     caption: '4 / 4 · Équipe — Suivi collaborateurs, codes PIN et primes',
     highlights: [
-      '<strong>Performances individuelles :</strong> suivez CA prestations et revente par collaborateur.',
-      '<strong>Primes &amp; export paie :</strong> calcul automatique sans feuille Excel en fin de mois.',
-      '<strong>Accès PIN dédiés :</strong> droits sur-mesure, absences et pointeuse en Premium.'
+      '<strong>Performances individuelles\u00A0:</strong> suivez CA prestations et revente par collaborateur.',
+      '<strong>Primes &amp; export paie\u00A0:</strong> calcul automatique sans feuille Excel en fin de mois.',
+      '<strong>Accès PIN dédiés\u00A0:</strong> droits sur-mesure, absences et pointeuse en Premium.'
     ]
   }
 ];
@@ -184,17 +182,18 @@ const appState = {
   selectedPlan: null,
   updateRoiUi: null,
   renderModalPlanBar: null,
-  openDemoModal: null
+  openDemoModal: null,
+  applyBilling: null
 };
 
-const desktopScrollSyncers = [];
+const runwaySyncers = [];
 
 function prefersReducedMotion() {
   return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function isMobileMode() {
-  return window.innerWidth < 768;
+function clamp(val, min, max) {
+  return Math.min(max, Math.max(min, val));
 }
 
 function bindImageFallbacks() {
@@ -242,26 +241,29 @@ function initHeroVisibilityAndIntro() {
     document.body.classList.remove('hero-cta-visible');
   }
 
-  // Micro-animation d'ouverture : compteur Hero qui se cale sur 0,00 € d'écart
   const heroGap = document.getElementById('hero-gap-figure');
   if (heroGap && !prefersReducedMotion()) {
+    const finalLabel = `${formatEuroFr(0, 2)} d'écart`;
     const startVal = 18.4;
-    const duration = 480;
+    const duration = 420;
     const t0 = performance.now();
     const tick = (now) => {
       const p = Math.min(1, (now - t0) / duration);
+      if (p >= 1) {
+        heroGap.textContent = finalLabel;
+        return;
+      }
       const eased = 1 - Math.pow(1 - p, 3);
-      const val = p >= 1 ? 0 : startVal * (1 - eased);
+      const val = startVal * (1 - eased);
       heroGap.textContent = `${formatEuroFr(val < 0.05 ? 0 : val, 2)} d'écart`;
-      if (p < 1) window.requestAnimationFrame(tick);
-      else heroGap.textContent = `${formatEuroFr(0, 2)} d'écart`;
+      window.requestAnimationFrame(tick);
     };
     window.requestAnimationFrame(tick);
   }
 }
 
 /* --------------------------------------------------------------------------
-   Moteur Scroll 60 fps (barre de progression, scrollspy, parallaxe, scrolly desktop)
+   Moteur Scroll 60 fps (passive: true + rAF) — Mobile & Desktop
    -------------------------------------------------------------------------- */
 function initScrollEngine() {
   const progressBar = document.getElementById('scroll-progress-bar');
@@ -285,8 +287,7 @@ function initScrollEngine() {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
 
     if (progressBar && maxScroll > 0) {
-      const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
-      progressBar.style.transform = `scaleX(${ratio})`;
+      progressBar.style.transform = `scaleX(${clamp(scrollY / maxScroll, 0, 1).toFixed(4)})`;
     }
 
     const offset = scrollY + 160;
@@ -314,16 +315,15 @@ function initScrollEngine() {
       });
     }
 
-    // Révélation subtile du filigrane sculptural STACK en pied de page
     if (watermark && !prefersReducedMotion()) {
       const rect = watermark.getBoundingClientRect();
-      const vis = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / 260));
+      const vis = clamp((window.innerHeight - rect.top) / 260, 0, 1);
       watermark.style.transform = `translate3d(0, ${Math.round((1 - vis) * 14)}px, 0)`;
     }
 
-    // Scrollytelling déterministe STRICTEMENT sur desktop (>= 768px)
-    if (!isMobileMode()) {
-      desktopScrollSyncers.forEach((fn) => fn());
+    // Scrollytelling sticky déterministe sur mobile ET desktop
+    if (!prefersReducedMotion()) {
+      runwaySyncers.forEach((sync) => sync());
     }
   }
 
@@ -381,96 +381,67 @@ function initMobileNav() {
   });
 }
 
-/* Helper déterministe : quel chapitre est le plus proche de 42% du viewport */
-function pickDeterministicChapterIndex(chapters) {
-  const focusY = window.innerHeight * 0.42;
-  let bestIdx = 0;
-  let bestDist = Infinity;
-  chapters.forEach((ch, idx) => {
-    const rect = ch.getBoundingClientRect();
-    const center = rect.top + rect.height * 0.5;
-    const dist = Math.abs(center - focusY);
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestIdx = idx;
+/* Helper scrollytelling unifié : scroll progress continu -> seuils nets -> clic fluide */
+function bindStickyRunway({ runwayEl, progressEl, stepCount, thresholds, onStep }) {
+  if (!runwayEl) return { scrollToStep: () => {} };
+
+  function syncFromScroll() {
+    const rect = runwayEl.getBoundingClientRect();
+    const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
+    const progress = clamp(-rect.top / scrollable, 0, 1);
+
+    if (progressEl) {
+      progressEl.style.transform = `scaleX(${Math.max(0.03, progress).toFixed(4)})`;
     }
-  });
-  return bestIdx;
-}
 
-/* Helper lecture auto lente sur mobile (4,5s), mise en pause dès tout toucher/clic */
-function attachMobileAutoAdvance(sectionEl, getStep, stepCount, onAdvance) {
-  if (!sectionEl || prefersReducedMotion()) return;
-  let paused = false;
-  let visible = false;
-  let timerId = null;
-
-  const stopForever = () => {
-    paused = true;
-    if (timerId) {
-      window.clearInterval(timerId);
-      timerId = null;
+    let step = stepCount - 1;
+    for (let i = 0; i < thresholds.length; i += 1) {
+      if (progress < thresholds[i]) {
+        step = i;
+        break;
+      }
     }
-  };
+    onStep(step);
+  }
 
-  sectionEl.addEventListener('pointerdown', stopForever, { passive: true });
-  sectionEl.addEventListener('touchstart', stopForever, { passive: true });
-  sectionEl.addEventListener('click', stopForever);
-
-  const syncTimer = () => {
-    if (paused || !visible || !isMobileMode()) {
-      if (timerId) {
-        window.clearInterval(timerId);
-        timerId = null;
+  function scrollToStep(idx) {
+    const target = clamp(Number(idx) || 0, 0, stepCount - 1);
+    if (prefersReducedMotion()) {
+      onStep(target);
+      if (progressEl) {
+        progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
       }
       return;
     }
-    if (!timerId) {
-      timerId = window.setInterval(() => {
-        if (paused || !visible || !isMobileMode()) {
-          window.clearInterval(timerId);
-          timerId = null;
-          return;
-        }
-        onAdvance((getStep() + 1) % stepCount);
-      }, 4500);
-    }
-  };
-
-  if (typeof window.IntersectionObserver === 'function') {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          visible = entry.isIntersecting;
-          syncTimer();
-        });
-      },
-      { threshold: 0.35 }
-    );
-    io.observe(sectionEl);
+    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    const runwayTop = runwayEl.getBoundingClientRect().top + scrollY;
+    const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
+    // Cible exactement le milieu de la plage de scroll de l'étape choisie (zéro conflit)
+    const midProgress = (target + 0.5) / stepCount;
+    const targetY = Math.round(runwayTop + midProgress * scrollable);
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
   }
 
-  window.addEventListener('resize', syncTimer, { passive: true });
+  runwaySyncers.push(syncFromScroll);
+  return { scrollToStep, syncFromScroll };
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 2 — Clôture automatique (3 étapes strictes, atterrissage garanti 0,00 €)
+   ACTE 2 — Scrollytelling Sticky Comptabilité (3 étapes : < 0.33 / < 0.66 / >= 0.66)
    -------------------------------------------------------------------------- */
 function initComptaScrolly() {
-  const sectionEl = document.getElementById('comptabilite');
-  const chapters = Array.from(document.querySelectorAll('[data-compta-step]'));
+  const runwayEl = document.getElementById('compta-runway');
+  const progressFill = document.getElementById('compta-progress-fill');
   const scenes = Array.from(document.querySelectorAll('[data-compta-scene]'));
   const dotBtns = Array.from(document.querySelectorAll('[data-compta-goto]'));
   const gapEl = document.getElementById('compta-gap-counter');
 
-  const progressFill = document.getElementById('compta-progress-fill');
-  const mobileTime = document.getElementById('compta-mobile-time');
-  const mobileTitle = document.getElementById('compta-mobile-title');
-  const mobileDesc = document.getElementById('compta-mobile-desc');
-  const mobileCount = document.getElementById('compta-mobile-count');
-  const nextBtn = document.getElementById('compta-next-btn');
+  const stepTimeEl = document.getElementById('compta-step-time');
+  const stepTitleEl = document.getElementById('compta-step-title');
+  const stepDescEl = document.getElementById('compta-step-desc');
+  const stepCountEl = document.getElementById('compta-step-count');
 
-  if (chapters.length === 0 || scenes.length === 0) return;
+  if (!runwayEl || scenes.length === 0) return;
 
   const amtMap = {
     'compta-total': formatEuroFr(1250, 2),
@@ -487,7 +458,6 @@ function initComptaScrolly() {
   let counterRaf = null;
   let counterGuard = null;
   let animRunId = 0;
-  let manualLockUntil = 0;
 
   function cancelGapAnim() {
     animRunId += 1;
@@ -540,83 +510,54 @@ function initComptaScrolly() {
   }
 
   function setStep(idx) {
-    const target = Math.max(0, Math.min(COMPTA_STEPS.length - 1, Number(idx) || 0));
+    const target = clamp(Number(idx) || 0, 0, COMPTA_STEPS.length - 1);
     if (target === activeStep) return;
     activeStep = target;
 
     cancelGapAnim();
 
-    chapters.forEach((ch) => {
-      ch.classList.toggle('is-active', Number(ch.dataset.comptaStep) === target);
-    });
     scenes.forEach((sc) => {
-      const show = Number(sc.dataset.comptaScene) === target;
-      sc.hidden = !show;
+      sc.hidden = Number(sc.dataset.comptaScene) !== target;
     });
     dotBtns.forEach((btn) => {
       btn.setAttribute('aria-selected', Number(btn.dataset.comptaGoto) === target ? 'true' : 'false');
     });
 
     const meta = COMPTA_STEPS[target];
-    if (progressFill) progressFill.style.width = `${((target + 1) / COMPTA_STEPS.length) * 100}%`;
-    if (mobileTime) mobileTime.textContent = meta.time;
-    if (mobileTitle) mobileTitle.textContent = meta.title;
-    if (mobileDesc) mobileDesc.textContent = meta.desc;
-    if (mobileCount) mobileCount.textContent = `${target + 1} / ${COMPTA_STEPS.length}`;
-    if (nextBtn) {
-      nextBtn.innerHTML = target === COMPTA_STEPS.length - 1
-        ? '<span>Revenir au début</span><span aria-hidden="true">&circlearrowleft;</span>'
-        : '<span>Étape suivante</span><span aria-hidden="true">&rarr;</span>';
-    }
+    if (stepTimeEl) stepTimeEl.textContent = meta.time;
+    if (stepTitleEl) stepTitleEl.textContent = meta.title;
+    if (stepDescEl) stepDescEl.textContent = meta.desc;
+    if (stepCountEl) stepCountEl.textContent = `${target + 1} / ${COMPTA_STEPS.length}`;
 
     if (target === 1) {
       animateGapToZero();
     }
   }
 
+  const runway = bindStickyRunway({
+    runwayEl,
+    progressEl: progressFill,
+    stepCount: 3,
+    thresholds: [0.33, 0.66],
+    onStep: setStep
+  });
+
   dotBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.comptaGoto) || 0;
-      manualLockUntil = Date.now() + 850;
-      setStep(idx);
-      if (!isMobileMode() && chapters[idx]) {
-        chapters[idx].scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
-      }
-    });
+    btn.addEventListener('click', () => runway.scrollToStep(btn.dataset.comptaGoto));
   });
-
-  chapters.forEach((ch) => {
-    ch.addEventListener('click', () => {
-      manualLockUntil = Date.now() + 850;
-      setStep(ch.dataset.comptaStep);
-    });
-  });
-
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      setStep((activeStep + 1) % COMPTA_STEPS.length);
-    });
-  }
-
-  desktopScrollSyncers.push(() => {
-    if (!sectionEl || Date.now() < manualLockUntil) return;
-    const rect = sectionEl.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-    setStep(pickDeterministicChapterIndex(chapters));
-  });
-
-  attachMobileAutoAdvance(sectionEl, () => Math.max(0, activeStep), COMPTA_STEPS.length, setStep);
 
   setStep(0);
+  if (prefersReducedMotion() && progressFill) {
+    progressFill.style.transform = 'scaleX(0.3333)';
+  }
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 3 — Visibilité locale Google (4 états stricts, zéro ligne #1 vide)
-            + Boucle d'écoute client à chaud
+   ACTE 3 — Scrollytelling Sticky Google (4 étapes : < 0.25 / < 0.50 / < 0.75 / >= 0.75)
    -------------------------------------------------------------------------- */
 function initGoogleScrolly() {
-  const sectionEl = document.getElementById('avis-google');
-  const chapters = Array.from(document.querySelectorAll('[data-google-step]'));
+  const runwayEl = document.getElementById('google-runway');
+  const progressFill = document.getElementById('google-progress-fill');
   const dotBtns = Array.from(document.querySelectorAll('[data-google-goto]'));
   const rankView = document.getElementById('google-rank-view');
   const loopView = document.getElementById('google-loop-view');
@@ -630,14 +571,12 @@ function initGoogleScrolly() {
   const rowRating = document.getElementById('google-row-rating');
   const anonRows = Array.from(document.querySelectorAll('[data-anon-row]'));
 
-  const progressFill = document.getElementById('google-progress-fill');
-  const mobileTime = document.getElementById('google-mobile-time');
-  const mobileTitle = document.getElementById('google-mobile-title');
-  const mobileDesc = document.getElementById('google-mobile-desc');
-  const mobileCount = document.getElementById('google-mobile-count');
-  const nextBtn = document.getElementById('google-next-btn');
+  const stepTimeEl = document.getElementById('google-step-time');
+  const stepTitleEl = document.getElementById('google-step-title');
+  const stepDescEl = document.getElementById('google-step-desc');
+  const stepCountEl = document.getElementById('google-step-count');
 
-  if (chapters.length === 0 || !rankView || !loopView) return;
+  if (!runwayEl || !rankView || !loopView) return;
 
   let activeStep = -1;
   let curRating = 4.3;
@@ -645,7 +584,6 @@ function initGoogleScrolly() {
   let scoreRaf = null;
   let scoreGuard = null;
   let animRunId = 0;
-  let manualLockUntil = 0;
 
   function applyMetrics(ratingVal, reviewsVal, state) {
     const ratingStr = formatMontantFr(ratingVal, 1);
@@ -728,15 +666,12 @@ function initGoogleScrolly() {
   }
 
   function setStep(idx) {
-    const target = Math.max(0, Math.min(GOOGLE_STEPS.length - 1, Number(idx) || 0));
+    const target = clamp(Number(idx) || 0, 0, GOOGLE_STEPS.length - 1);
     if (target === activeStep) return;
     activeStep = target;
 
     const state = GOOGLE_STEPS[target];
 
-    chapters.forEach((ch) => {
-      ch.classList.toggle('is-active', Number(ch.dataset.googleStep) === target);
-    });
     dotBtns.forEach((btn) => {
       btn.setAttribute('aria-selected', Number(btn.dataset.googleGoto) === target ? 'true' : 'false');
     });
@@ -751,62 +686,35 @@ function initGoogleScrolly() {
       animateMetricsTo(state);
     }
 
-    if (progressFill) progressFill.style.width = `${((target + 1) / GOOGLE_STEPS.length) * 100}%`;
-    if (mobileTime) mobileTime.textContent = state.time;
-    if (mobileTitle) mobileTitle.textContent = state.title;
-    if (mobileDesc) mobileDesc.textContent = state.desc;
-    if (mobileCount) mobileCount.textContent = `${target + 1} / ${GOOGLE_STEPS.length}`;
-    if (nextBtn) {
-      nextBtn.innerHTML = target === GOOGLE_STEPS.length - 1
-        ? '<span>Revenir au début</span><span aria-hidden="true">&circlearrowleft;</span>'
-        : '<span>Étape suivante</span><span aria-hidden="true">&rarr;</span>';
-    }
+    if (stepTimeEl) stepTimeEl.textContent = state.time;
+    if (stepTitleEl) stepTitleEl.textContent = state.title;
+    if (stepDescEl) stepDescEl.textContent = state.desc;
+    if (stepCountEl) stepCountEl.textContent = `${target + 1} / ${GOOGLE_STEPS.length}`;
   }
+
+  const runway = bindStickyRunway({
+    runwayEl,
+    progressEl: progressFill,
+    stepCount: 4,
+    thresholds: [0.25, 0.5, 0.75],
+    onStep: setStep
+  });
 
   dotBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.googleGoto) || 0;
-      manualLockUntil = Date.now() + 850;
-      setStep(idx);
-      if (!isMobileMode() && chapters[idx]) {
-        chapters[idx].scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
-      }
-    });
+    btn.addEventListener('click', () => runway.scrollToStep(btn.dataset.googleGoto));
   });
 
-  chapters.forEach((ch) => {
-    ch.addEventListener('click', () => {
-      manualLockUntil = Date.now() + 850;
-      setStep(ch.dataset.googleStep);
-    });
-  });
-
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      setStep((activeStep + 1) % GOOGLE_STEPS.length);
-    });
-  }
-
-  desktopScrollSyncers.push(() => {
-    if (!sectionEl || Date.now() < manualLockUntil) return;
-    const rect = sectionEl.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-    setStep(pickDeterministicChapterIndex(chapters));
-  });
-
-  attachMobileAutoAdvance(sectionEl, () => Math.max(0, activeStep), GOOGLE_STEPS.length, setStep);
-
-  // Initialisation immédiate sans animation
   const initState = GOOGLE_STEPS[0];
   applyRowPositions(initState);
   applyMetrics(initState.rating, initState.reviews, initState);
   setStep(0);
+  if (prefersReducedMotion() && progressFill) {
+    progressFill.style.transform = 'scaleX(0.25)';
+  }
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 4 — Aperçu nom de salon (JAMAIS synchronisé avec #demo ni modale),
-            Mockup iPhone (1 seul écran visible + slide iOS), T600 interactif,
-            Interface produit (zéro bouton + overlay) + Lightbox HD
+   ACTE 4 — Aperçu nom salon, iPhone 1 écran, T600 (0,75 s vers 5 ★), Galerie
    -------------------------------------------------------------------------- */
 function initPreviewSalonName() {
   const input = document.getElementById('preview-salon-input');
@@ -830,7 +738,7 @@ function initIphoneClientPreview() {
   let currentStep = 0;
 
   function setStep(idx, animate = true) {
-    const target = Math.max(0, Math.min(panels.length - 1, Number(idx) || 0));
+    const target = clamp(Number(idx) || 0, 0, panels.length - 1);
     const direction = target >= currentStep ? 'slide-next' : 'slide-prev';
     currentStep = target;
 
@@ -861,6 +769,7 @@ function initIphoneClientPreview() {
 function initInteractiveT600() {
   const stage = document.getElementById('t600-stage');
   const tapBtn = document.getElementById('t600-tap-btn');
+  const nextBar = document.getElementById('t600-next-bar');
   if (!stage || !tapBtn) return;
 
   const states = Array.from(stage.querySelectorAll('[data-t600-state]'));
@@ -885,22 +794,30 @@ function initInteractiveT600() {
     });
   }
 
+  function triggerPaidProgressBar() {
+    if (!nextBar) return;
+    nextBar.classList.remove('is-running');
+    void nextBar.offsetWidth;
+    nextBar.classList.add('is-running');
+  }
+
   tapBtn.addEventListener('click', () => {
     clearTimers();
     if (prefersReducedMotion()) {
       showState('paid');
-      timers.push(window.setTimeout(() => showState('pulse'), 900));
+      timers.push(window.setTimeout(() => showState('pulse'), 750));
       return;
     }
     showState('nfc');
     timers.push(
       window.setTimeout(() => {
         showState('paid');
+        triggerPaidProgressBar();
         timers.push(
           window.setTimeout(() => {
             setLitStars(0);
             showState('pulse');
-          }, 1100)
+          }, 750)
         );
       }, 500)
     );
@@ -926,6 +843,7 @@ function initInteractiveT600() {
     btn.addEventListener('click', () => {
       clearTimers();
       setLitStars(0);
+      if (nextBar) nextBar.classList.remove('is-running');
       showState('panier');
     });
   });
@@ -1074,7 +992,7 @@ function initLightbox() {
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 5 — Simulateur Rentabilité (double barre + breakeven) & Tarifs
+   ACTE 5 — Simulateur Rentabilité & Tarifs
    -------------------------------------------------------------------------- */
 function initRoiSimulator() {
   const lapinsInput = document.getElementById('roi-lapins');
@@ -1099,8 +1017,8 @@ function initRoiSimulator() {
   }
 
   function updateRoi() {
-    const lapins = Math.max(1, Math.min(12, Number(lapinsInput.value) || 2));
-    const ticket = Math.max(30, Math.min(120, Number(ticketInput.value) || 55));
+    const lapins = clamp(Number(lapinsInput.value) || 2, 1, 12);
+    const ticket = clamp(Number(ticketInput.value) || 55, 30, 120);
     const monthly = lapins * ticket;
     const yearly = monthly * 12;
     const isMonthly = appState.billingMode === 'mensuel';
@@ -1127,15 +1045,12 @@ function initRoiSimulator() {
         : `Rentabilisé dès le ${breakevenCount}e rendez-vous sauvé`;
     }
 
-    // Double barre comparative animée en direct
     const maxRef = Math.max(proCost, monthly, 160);
     if (barCost) {
-      const costPct = Math.max(12, Math.min(100, (proCost / maxRef) * 100));
-      barCost.style.width = `${costPct.toFixed(1)}%`;
+      barCost.style.width = `${clamp((proCost / maxRef) * 100, 12, 100).toFixed(1)}%`;
     }
     if (barGain) {
-      const gainPct = Math.max(14, Math.min(100, (monthly / maxRef) * 100));
-      barGain.style.width = `${gainPct.toFixed(1)}%`;
+      barGain.style.width = `${clamp((monthly / maxRef) * 100, 14, 100).toFixed(1)}%`;
     }
   }
 
@@ -1218,7 +1133,7 @@ function initPricingAndBillingToggle() {
 }
 
 /* --------------------------------------------------------------------------
-   MODALE DE DÉMO STUDIO (Desktop centrée / Mobile bottom sheet) + Focus trap
+   MODALE DE DÉMO STUDIO (Desktop centrée / Mobile bottom sheet safe-area)
    -------------------------------------------------------------------------- */
 function initDemoModal() {
   const modal = document.getElementById('demo-modal');

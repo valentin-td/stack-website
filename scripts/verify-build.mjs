@@ -177,7 +177,8 @@ const indexForbiddenPatterns = [
   { label: 'Prefixe 03 ·', regex: /03\s*·/ },
   { label: 'Prefixe 04 ·', regex: /04\s*·/ },
   { label: 'Prefixe 05 ·', regex: /05\s*·/ },
-  { label: 'Bouton hotspot + en overlay', regex: /hotspot-pin|data-hotspot-id/i }
+  { label: 'Bouton hotspot + en overlay', regex: /hotspot-pin|data-hotspot-id/i },
+  { label: 'Bouton Etape suivante', regex: /Étape suivante/i }
 ];
 
 for (const { label, regex } of indexForbiddenPatterns) {
@@ -197,10 +198,14 @@ for (const expected of [
   'Tout Essentiel inclus',
   'Tout Pro inclus',
   'SMS en option',
+  'id="compta-runway"',
+  'id="google-runway"',
   'id="demo-modal"',
+  'Réserver une démo',
   'id="modal-demo-form"',
   'id="demo-form"',
   'id="t600-tap-btn"',
+  'id="t600-next-bar"',
   'id="roi-breakeven"',
   'id="roi-bar-cost"',
   'id="roi-bar-gain"',

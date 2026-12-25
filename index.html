@@ -159,7 +159,7 @@
   <main>
 
     <!-- ====================================================================
-         ACTE 1 — HERO CINÉMATIQUE (Résultat avant matériel)
+         ACTE 1 — HERO CINÉMATIQUE
          ==================================================================== -->
     <section id="hero" class="band band-oled band-grain hero-act" aria-labelledby="hero-heading">
       <div class="hero-ambient" aria-hidden="true"></div>
@@ -177,27 +177,26 @@
           </div>
         </div>
 
-        <!-- Composition produit vivante avec micro-animation d'ouverture -->
         <div id="hero-stage" class="hero-stage" aria-label="Aperçu en direct des résultats STACK">
           <article class="hero-float-card hero-card-compta" data-parallax="0.16">
             <div class="hero-card-head">
-              <span class="hero-card-label">Clôture du soir · 19:30</span>
+              <span class="hero-card-label tnum">Clôture du soir · 19:30</span>
               <span class="hero-pill-ok">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                 <span>Équilibrée</span>
               </span>
             </div>
-            <div id="hero-gap-figure" class="hero-card-figure mono nowrap">0,00&nbsp;€ d'écart</div>
+            <div id="hero-gap-figure" class="hero-card-figure tnum nowrap">0,00&nbsp;€ d'écart</div>
             <p class="hero-card-meta">CB comptoir, acomptes en ligne et espèces rapprochés · Bilan PDF + FEC prêts.</p>
           </article>
 
           <article class="hero-float-card hero-card-google" data-parallax="-0.12">
             <div class="hero-card-head">
               <span class="hero-card-label">Fiche Google du salon</span>
-              <span class="hero-delta mono">+152 avis</span>
+              <span class="hero-delta tnum">+152 avis</span>
             </div>
             <div class="hero-google-row">
-              <strong class="hero-google-score mono">4,9</strong>
+              <strong class="hero-google-score tnum">4,9</strong>
               <span id="hero-stars" class="hero-stars" aria-label="Note de 4,9 sur 5">
                 <svg class="hero-star" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 <svg class="hero-star" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -213,11 +212,11 @@
           <article class="hero-float-card hero-card-booking" data-parallax="0.10">
             <div class="hero-card-head">
               <span class="hero-card-label">Agenda · Réservation directe</span>
-              <span class="hero-time-chip mono">22:48</span>
+              <span class="hero-time-chip tnum">22:48</span>
             </div>
             <div class="hero-booking-line">
               <strong>Balayage Minéral + Patine</strong>
-              <span class="mono nowrap hero-booking-amt">Acompte 43,50&nbsp;€</span>
+              <span class="tnum nowrap hero-booking-amt">Acompte 43,50&nbsp;€</span>
             </div>
             <p class="hero-card-meta">Créneau verrouillé sans commission · Rappel SMS programmé 24&nbsp;h avant.</p>
           </article>
@@ -226,7 +225,7 @@
     </section>
 
     <!-- ====================================================================
-         ACTE 2 — COMPTABILITÉ À 19H30 (Scrollytelling desktop / Guidé mobile)
+         ACTE 2 — SCROLLYTELLING STICKY FLUIDE (MOBILE + DESKTOP) : COMPTA
          ==================================================================== -->
     <section id="comptabilite" class="band band-graphite band-grain scroll-target" aria-labelledby="compta-heading">
       <div class="container">
@@ -236,149 +235,124 @@
           <p class="act-lead">Plus de dimanche soir passé à pointer les tickets CB, recompter la caisse ou courir après les justificatifs avant d'écrire au comptable.</p>
         </div>
 
-        <div id="scrolly-compta" class="scrolly-grid" data-scrolly-compta>
-          <div class="scrolly-sticky-col">
+        <!-- Piste de scroll calibrée (~260vh mobile / ~280vh desktop) + 1 seul sticky -->
+        <div id="compta-runway" class="scrolly-runway scrolly-runway-3">
+          <div class="scrolly-sticky-box">
             <div class="scrolly-stage compta-stage" aria-live="polite">
               <div class="stage-topbar">
-                <span class="stage-title mono">CLÔTURE AUTOMATIQUE</span>
                 <div class="stage-step-dots" role="tablist" aria-label="Étapes de la clôture comptable">
                   <button type="button" role="tab" class="stage-dot-btn" data-compta-goto="0" aria-selected="true">Avant</button>
                   <button type="button" role="tab" class="stage-dot-btn" data-compta-goto="1" aria-selected="false">19h30</button>
                   <button type="button" role="tab" class="stage-dot-btn" data-compta-goto="2" aria-selected="false">1er du mois</button>
                 </div>
+                <span id="compta-step-count" class="stage-counter tnum">1 / 3</span>
               </div>
 
-              <div class="compta-canvas">
-                <!-- Étape 0 : Avant -->
-                <div class="compta-scene" data-compta-scene="0">
-                  <div class="chaos-stack">
-                    <div class="chaos-slip chaos-slip-1">
-                      <span class="mono">21:42 · Ticket TPE #412</span>
-                      <span class="chaos-warn">Montant différent en caisse</span>
-                    </div>
-                    <div class="chaos-slip chaos-slip-2">
-                      <span class="mono">21:55 · Relevé CB banque</span>
-                      <span class="chaos-warn">Acomptes à pointer à la main</span>
-                    </div>
-                    <div class="chaos-slip chaos-slip-3">
-                      <span class="mono">22:18 · Feuille tableur</span>
-                      <span class="chaos-warn">Écart de caisse introuvable</span>
-                    </div>
-                  </div>
-                  <p class="scene-footnote">Des heures perdues chaque semaine sur un travail que le logiciel peut régler seul.</p>
-                </div>
-
-                <!-- Étape 1 : 19h30 (atterrissage garanti 0,00 € d'écart) -->
-                <div class="compta-scene" data-compta-scene="1" hidden>
-                  <div class="reconcile-header">
-                    <div>
-                      <span class="reconcile-tag">Exemple de journée</span>
-                      <strong id="compta-total" class="reconcile-total mono nowrap">1&nbsp;250,00&nbsp;€</strong>
-                    </div>
-                    <div class="reconcile-delta">
-                      <span class="reconcile-delta-label">Écart constaté</span>
-                      <strong id="compta-gap-counter" class="reconcile-gap mono nowrap">0,00&nbsp;€ d'écart</strong>
-                    </div>
-                  </div>
-
-                  <div class="reconcile-flows">
-                    <div class="reconcile-row">
-                      <span>CB comptoir (T600)</span>
-                      <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-white" style="--w: 68%;"></span></div>
-                      <span id="compta-cb" class="mono nowrap">850,00&nbsp;€</span>
-                    </div>
-                    <div class="reconcile-row">
-                      <span>Acomptes en ligne</span>
-                      <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-emerald" style="--w: 21%;"></span></div>
-                      <span id="compta-acompte" class="mono nowrap">262,50&nbsp;€</span>
-                    </div>
-                    <div class="reconcile-row">
-                      <span>Espèces enregistrées</span>
-                      <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-muted" style="--w: 11%;"></span></div>
-                      <span id="compta-especes" class="mono nowrap">137,50&nbsp;€</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Étape 2 : 1er du mois -->
-                <div class="compta-scene" data-compta-scene="2" hidden>
-                  <div class="fec-dossier">
-                    <div class="fec-badge-ok">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                      <span>Transmis automatiquement · 1er du mois à <span class="mono nowrap">08:00</span></span>
-                    </div>
-                    <div class="fec-files">
-                      <div class="fec-file">
-                        <span class="fec-ext mono">PDF</span>
-                        <div>
-                          <strong>Bilan mensuel du salon</strong>
-                          <span>Synthèse CA, TVA, moyens de paiement et clôtures Z</span>
-                        </div>
-                      </div>
-                      <div class="fec-file">
-                        <span class="fec-ext mono">FEC</span>
-                        <div>
-                          <strong>Export comptable prêt à importer</strong>
-                          <span>Écritures équilibrées au format attendu par votre cabinet</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="fec-route mono">
-                      <span>STACK</span>
-                      <span class="fec-route-line" aria-hidden="true"></span>
-                      <span>Votre expert-comptable</span>
-                    </div>
-                  </div>
-                </div>
+              <!-- Fine barre de progression continue pilotée par le scroll -->
+              <div class="stage-progress-track" aria-hidden="true">
+                <div id="compta-progress-fill" class="stage-progress-fill"></div>
               </div>
 
-              <!-- Légende active + progression + bouton Étape suivante (mode guidé mobile < 768px) -->
-              <div class="stage-mobile-guide">
-                <div class="stage-progress-track" aria-hidden="true">
-                  <div id="compta-progress-fill" class="stage-progress-fill" style="width: 33.33%;"></div>
+              <div class="scrolly-body-split">
+                <div class="compta-canvas">
+                  <!-- Étape 0 : Avant -->
+                  <div class="compta-scene" data-compta-scene="0">
+                    <div class="chaos-stack">
+                      <div class="chaos-slip">
+                        <span class="tnum">21:42 · Ticket TPE #412</span>
+                        <span class="chaos-warn">Montant différent en caisse</span>
+                      </div>
+                      <div class="chaos-slip">
+                        <span class="tnum">21:55 · Relevé CB banque</span>
+                        <span class="chaos-warn">Acomptes à pointer à la main</span>
+                      </div>
+                      <div class="chaos-slip">
+                        <span class="tnum">22:18 · Feuille tableur</span>
+                        <span class="chaos-warn">Écart de caisse introuvable</span>
+                      </div>
+                    </div>
+                    <p class="scene-footnote">Des heures perdues chaque semaine sur un travail que le logiciel peut régler seul.</p>
+                  </div>
+
+                  <!-- Étape 1 : 19h30 (atterrissage garanti 0,00 € d'écart) -->
+                  <div class="compta-scene" data-compta-scene="1" hidden>
+                    <div class="reconcile-header">
+                      <div>
+                        <span class="reconcile-tag">Exemple de journée</span>
+                        <strong id="compta-total" class="reconcile-total tnum nowrap">1&nbsp;250,00&nbsp;€</strong>
+                      </div>
+                      <div class="reconcile-delta">
+                        <span class="reconcile-delta-label">Écart constaté</span>
+                        <strong id="compta-gap-counter" class="reconcile-gap tnum nowrap">0,00&nbsp;€ d'écart</strong>
+                      </div>
+                    </div>
+
+                    <div class="reconcile-flows">
+                      <div class="reconcile-row">
+                        <span>CB comptoir (T600)</span>
+                        <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-white" style="--w: 68%;"></span></div>
+                        <span id="compta-cb" class="tnum nowrap">850,00&nbsp;€</span>
+                      </div>
+                      <div class="reconcile-row">
+                        <span>Acomptes en ligne</span>
+                        <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-emerald" style="--w: 21%;"></span></div>
+                        <span id="compta-acompte" class="tnum nowrap">262,50&nbsp;€</span>
+                      </div>
+                      <div class="reconcile-row">
+                        <span>Espèces enregistrées</span>
+                        <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-muted" style="--w: 11%;"></span></div>
+                        <span id="compta-especes" class="tnum nowrap">137,50&nbsp;€</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Étape 2 : 1er du mois -->
+                  <div class="compta-scene" data-compta-scene="2" hidden>
+                    <div class="fec-dossier">
+                      <div class="fec-badge-ok">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Transmis automatiquement · 1er du mois à <span class="tnum nowrap">08:00</span></span>
+                      </div>
+                      <div class="fec-files">
+                        <div class="fec-file">
+                          <span class="fec-ext mono">PDF</span>
+                          <div>
+                            <strong>Bilan mensuel du salon</strong>
+                            <span>Synthèse CA, TVA, moyens de paiement et clôtures Z</span>
+                          </div>
+                        </div>
+                        <div class="fec-file">
+                          <span class="fec-ext mono">FEC</span>
+                          <div>
+                            <strong>Export comptable prêt à importer</strong>
+                            <span>Écritures équilibrées au format attendu par votre cabinet</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="fec-route">
+                        <span>STACK</span>
+                        <span class="fec-route-line" aria-hidden="true"></span>
+                        <span>Votre expert-comptable</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="stage-mobile-caption">
-                  <span id="compta-mobile-time" class="chapter-time mono">21:45 · Avant</span>
-                  <h3 id="compta-mobile-title">Fini les soirées à recompter et pointer</h3>
-                  <p id="compta-mobile-desc">Entre les tickets du terminal, les acomptes en ligne et les espèces, vérifier la caisse en fin de journée mangeait votre soirée. STACK relie chaque encaissement à la source.</p>
-                </div>
-                <div class="stage-mobile-footer">
-                  <span id="compta-mobile-count" class="stage-mobile-count mono">1 / 3</span>
-                  <button id="compta-next-btn" type="button" class="stage-next-btn">
-                    <span>Étape suivante</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </button>
+
+                <!-- Texte explicatif court de l'étape active (synchronisé mobile + desktop) -->
+                <div class="stage-caption-panel">
+                  <span id="compta-step-time" class="stage-step-time tnum">21:45 · Avant</span>
+                  <h3 id="compta-step-title" class="stage-step-title">Fini les soirées à recompter et pointer</h3>
+                  <p id="compta-step-desc" class="stage-step-desc">Entre les tickets du terminal, les acomptes en ligne et les espèces, vérifier la caisse en fin de journée mangeait votre soirée. STACK relie chaque encaissement à la source.</p>
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Chapitres desktop (course généreuse 75vh, masqués sur mobile < 768px) -->
-          <div class="scrolly-chapters">
-            <article class="scrolly-chapter is-active" data-compta-step="0">
-              <span class="chapter-time mono">21:45 · Avant</span>
-              <h3>Fini les soirées à recompter et pointer</h3>
-              <p>Entre les tickets du terminal, les acomptes en ligne et les espèces, vérifier la caisse en fin de journée mangeait votre soirée. STACK relie chaque encaissement à la source.</p>
-            </article>
-
-            <article class="scrolly-chapter" data-compta-step="1">
-              <span class="chapter-time mono">19:30 · Clôture Z</span>
-              <h3>Les trois flux tombent juste sur 0,00&nbsp;€ d'écart</h3>
-              <p>Carte bancaire, acomptes déjà versés et espèces se réconcilient en direct. Un tap en fin de journée suffit pour valider la clôture sans calculatrice.</p>
-            </article>
-
-            <article class="scrolly-chapter" data-compta-step="2">
-              <span class="chapter-time mono">1er du mois · 08:00</span>
-              <h3>Votre comptable reçoit tout sans que vous y pensiez</h3>
-              <p>Chaque début de mois, votre bilan PDF et votre export FEC partent automatiquement vers votre cabinet comptable. Rien à télécharger, rien à oublier.</p>
-            </article>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         ACTE 3 — AVIS GOOGLE (4 états stricts) & ÉCOUTE CLIENT À CHAUD
+         ACTE 3 — SCROLLYTELLING STICKY FLUIDE (MOBILE + DESKTOP) : GOOGLE
          ==================================================================== -->
     <section id="avis-google" class="band band-ivory scroll-target" aria-labelledby="google-heading">
       <div class="container">
@@ -388,162 +362,133 @@
           <p class="act-lead">Juste après le passage en caisse, STACK prend le pouls de votre client pendant que le résultat est encore frais dans le miroir.</p>
         </div>
 
-        <div id="scrolly-google" class="scrolly-grid scrolly-grid-reverse" data-scrolly-google>
-          <div class="scrolly-sticky-col">
-            <div class="scrolly-stage google-stage">
+        <!-- Piste de scroll calibrée (~340vh mobile / ~360vh desktop) + 1 seul sticky -->
+        <div id="google-runway" class="scrolly-runway scrolly-runway-4">
+          <div class="scrolly-sticky-box">
+            <div class="scrolly-stage google-stage" aria-live="polite">
               <div class="stage-topbar stage-topbar-light">
-                <span class="stage-title mono">SIMULATION · VISIBILITÉ LOCALE</span>
                 <div class="stage-step-dots stage-step-dots-light" role="tablist" aria-label="Étapes de la réputation Google">
                   <button type="button" role="tab" class="stage-dot-btn" data-google-goto="0" aria-selected="true">Départ</button>
                   <button type="button" role="tab" class="stage-dot-btn" data-google-goto="1" aria-selected="false">Progression</button>
                   <button type="button" role="tab" class="stage-dot-btn" data-google-goto="2" aria-selected="false">En tête</button>
                   <button type="button" role="tab" class="stage-dot-btn" data-google-goto="3" aria-selected="false">Écoute</button>
                 </div>
+                <span id="google-step-count" class="stage-counter stage-counter-light tnum">1 / 4</span>
               </div>
 
-              <!-- Vue classement local (étapes 0, 1, 2 — zéro ligne #1 vide) -->
-              <div id="google-rank-view" class="google-rank-view">
-                <div class="google-profile-card">
-                  <div class="google-profile-top">
-                    <div>
-                      <strong class="google-salon-name" data-salon-name>Atelier 24</strong>
-                      <span class="google-salon-cat">Salon de coiffure · Ouvert</span>
-                    </div>
-                    <span id="google-rank-pill" class="google-rank-pill mono">5e position</span>
-                  </div>
-                  <div class="google-score-line">
-                    <strong id="google-score-num" class="google-score-big mono">4,3</strong>
-                    <div class="google-stars-wrap" aria-hidden="true">
-                      <div class="google-stars-bg">★★★★★</div>
-                      <div id="google-stars-fill" class="google-stars-fill" style="width: 86%;">★★★★★</div>
-                    </div>
-                    <span id="google-reviews-count" class="google-reviews-count mono">(34 avis)</span>
-                  </div>
-                </div>
-
-                <div class="google-local-list" aria-label="Simulation de classement local Salon de coiffure à proximité">
-                  <span class="google-local-heading">Salon de coiffure à proximité</span>
-                  <div class="google-list-track">
-                    <div id="google-moving-row" class="google-rank-row is-target">
-                      <span id="google-row-pos" class="google-row-pos mono">#5</span>
-                      <strong data-salon-name>Atelier 24</strong>
-                      <span id="google-row-rating" class="mono google-row-score">4,3 ★</span>
-                    </div>
-                    <div class="google-rank-row is-anon" data-anon-row="0">
-                      <span class="google-row-pos mono">#1</span>
-                      <span class="anon-bar" style="width: 58%;"></span>
-                      <span class="mono anon-score">4,8 ★</span>
-                    </div>
-                    <div class="google-rank-row is-anon" data-anon-row="1">
-                      <span class="google-row-pos mono">#2</span>
-                      <span class="anon-bar" style="width: 46%;"></span>
-                      <span class="mono anon-score">4,6 ★</span>
-                    </div>
-                    <div class="google-rank-row is-anon" data-anon-row="2">
-                      <span class="google-row-pos mono">#3</span>
-                      <span class="anon-bar" style="width: 54%;"></span>
-                      <span class="mono anon-score">4,5 ★</span>
-                    </div>
-                    <div class="google-rank-row is-anon" data-anon-row="3">
-                      <span class="google-row-pos mono">#4</span>
-                      <span class="anon-bar" style="width: 42%;"></span>
-                      <span class="mono anon-score">4,4 ★</span>
-                    </div>
-                  </div>
-                </div>
+              <!-- Fine barre de progression continue pilotée par le scroll -->
+              <div class="stage-progress-track stage-progress-track-light" aria-hidden="true">
+                <div id="google-progress-fill" class="stage-progress-fill"></div>
               </div>
 
-              <!-- Étape 3 : Boucle d'écoute client à chaud (conforme DGCCRF/Google) -->
-              <div id="google-loop-view" class="google-loop-view" hidden>
-                <div class="pulse-origin">
-                  <span class="pulse-origin-label">Prise de pouls immédiate après le passage en caisse</span>
-                  <strong>Comment s'est passée votre visite chez <span data-salon-name>Atelier 24</span> ?</strong>
-                </div>
-
-                <div class="pulse-branches">
-                  <div class="pulse-branch is-positive">
-                    <div class="pulse-branch-head">
-                      <span class="pulse-branch-stars mono">4 – 5 ★</span>
-                      <span class="pulse-branch-tag is-emerald">Client ravi</span>
+              <div class="scrolly-body-split">
+                <div class="google-stage-visual">
+                  <!-- Vue classement local (étapes 0, 1, 2 — zéro ligne #1 vide) -->
+                  <div id="google-rank-view" class="google-rank-view">
+                    <div class="google-profile-card">
+                      <div class="google-profile-top">
+                        <div>
+                          <strong class="google-salon-name" data-salon-name>Atelier 24</strong>
+                          <span class="google-salon-cat">Salon de coiffure · Simulation</span>
+                        </div>
+                        <span id="google-rank-pill" class="google-rank-pill tnum">5e position</span>
+                      </div>
+                      <div class="google-score-line">
+                        <strong id="google-score-num" class="google-score-big tnum">4,3</strong>
+                        <div class="google-stars-wrap" aria-hidden="true">
+                          <div class="google-stars-bg">★★★★★</div>
+                          <div id="google-stars-fill" class="google-stars-fill" style="width: 86%;">★★★★★</div>
+                        </div>
+                        <span id="google-reviews-count" class="google-reviews-count tnum">(34 avis)</span>
+                      </div>
                     </div>
-                    <h4>Redirection en 1 tap vers Google</h4>
-                    <p>Le client satisfait accède immédiatement à votre fiche Google pour partager son expérience pendant qu'elle est encore fraîche.</p>
+
+                    <div class="google-local-list" aria-label="Simulation de classement local Salon de coiffure à proximité">
+                      <span class="google-local-heading">Salon de coiffure à proximité</span>
+                      <div class="google-list-track">
+                        <div id="google-moving-row" class="google-rank-row is-target">
+                          <span id="google-row-pos" class="google-row-pos tnum">#5</span>
+                          <strong data-salon-name>Atelier 24</strong>
+                          <span id="google-row-rating" class="tnum google-row-score">4,3 ★</span>
+                        </div>
+                        <div class="google-rank-row is-anon" data-anon-row="0">
+                          <span class="google-row-pos tnum">#1</span>
+                          <span class="anon-bar" style="width: 58%;"></span>
+                          <span class="tnum anon-score">4,8 ★</span>
+                        </div>
+                        <div class="google-rank-row is-anon" data-anon-row="1">
+                          <span class="google-row-pos tnum">#2</span>
+                          <span class="anon-bar" style="width: 46%;"></span>
+                          <span class="tnum anon-score">4,6 ★</span>
+                        </div>
+                        <div class="google-rank-row is-anon" data-anon-row="2">
+                          <span class="google-row-pos tnum">#3</span>
+                          <span class="anon-bar" style="width: 54%;"></span>
+                          <span class="tnum anon-score">4,5 ★</span>
+                        </div>
+                        <div class="google-rank-row is-anon" data-anon-row="3">
+                          <span class="google-row-pos tnum">#4</span>
+                          <span class="anon-bar" style="width: 42%;"></span>
+                          <span class="tnum anon-score">4,4 ★</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div class="pulse-branch is-care">
-                    <div class="pulse-branch-head">
-                      <span class="pulse-branch-stars mono">1 – 3 ★</span>
-                      <span class="pulse-branch-tag">Client mitigé</span>
+                  <!-- Étape 3 : Boucle d'écoute client à chaud (conforme DGCCRF/Google) -->
+                  <div id="google-loop-view" class="google-loop-view" hidden>
+                    <div class="pulse-origin">
+                      <span class="pulse-origin-label">Prise de pouls immédiate après le passage en caisse</span>
+                      <strong>Comment s'est passée votre visite chez <span data-salon-name>Atelier 24</span>&nbsp;?</strong>
                     </div>
-                    <h4>Canal de retour privé vers le gérant</h4>
-                    <p>Un espace d'écoute direct vous transmet le retour en interne pour comprendre ce qui a manqué et rattraper la relation avec attention.</p>
+
+                    <div class="pulse-branches">
+                      <div class="pulse-branch is-positive">
+                        <div class="pulse-branch-head">
+                          <span class="pulse-branch-stars tnum">4 – 5 ★</span>
+                          <span class="pulse-branch-tag is-emerald">Client ravi</span>
+                        </div>
+                        <h4>Redirection en 1 tap vers Google</h4>
+                        <p>Le client satisfait accède immédiatement à votre fiche Google pour partager son expérience pendant qu'elle est encore fraîche.</p>
+                      </div>
+
+                      <div class="pulse-branch is-care">
+                        <div class="pulse-branch-head">
+                          <span class="pulse-branch-stars tnum">1 – 3 ★</span>
+                          <span class="pulse-branch-tag">Client mitigé</span>
+                        </div>
+                        <h4>Canal de retour privé vers le gérant</h4>
+                        <p>Un espace d'écoute direct vous transmet le retour en interne pour comprendre ce qui a manqué et rattraper la relation avec attention.</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Légende active + progression + bouton Étape suivante (mode guidé mobile < 768px) -->
-              <div class="stage-mobile-guide stage-mobile-guide-light">
-                <div class="stage-progress-track stage-progress-track-light" aria-hidden="true">
-                  <div id="google-progress-fill" class="stage-progress-fill" style="width: 25%;"></div>
-                </div>
-                <div class="stage-mobile-caption">
-                  <span id="google-mobile-time" class="chapter-time mono">Départ · 5e position</span>
-                  <h3 id="google-mobile-title">Des clients ravis qui oublient de laisser un avis</h3>
-                  <p id="google-mobile-desc">La majorité de vos clients sortent enchantés mais n'ouvrent jamais Google une fois rentrés chez eux. Votre fiche reste sous-exposée malgré la qualité de votre travail.</p>
-                </div>
-                <div class="stage-mobile-footer">
-                  <span id="google-mobile-count" class="stage-mobile-count mono">1 / 4</span>
-                  <button id="google-next-btn" type="button" class="stage-next-btn stage-next-btn-light">
-                    <span>Étape suivante</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </button>
+                <!-- Texte explicatif court de l'étape active -->
+                <div class="stage-caption-panel stage-caption-panel-light">
+                  <span id="google-step-time" class="stage-step-time stage-step-time-light tnum">Départ · 5e position</span>
+                  <h3 id="google-step-title" class="stage-step-title">Des clients ravis qui oublient de laisser un avis</h3>
+                  <p id="google-step-desc" class="stage-step-desc">La majorité de vos clients sortent enchantés mais n'ouvrent jamais Google une fois rentrés chez eux. Votre fiche reste sous-exposée malgré la qualité de votre travail.</p>
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Chapitres desktop (4 états stricts dans l'ordre) -->
-          <div class="scrolly-chapters scrolly-chapters-light">
-            <article class="scrolly-chapter is-active" data-google-step="0">
-              <span class="chapter-time mono">Départ · 5e position</span>
-              <h3>Des clients ravis qui oublient de laisser un avis</h3>
-              <p>La majorité de vos clients sortent enchantés mais n'ouvrent jamais Google une fois rentrés chez eux. Votre fiche reste sous-exposée malgré la qualité de votre travail.</p>
-            </article>
-
-            <article class="scrolly-chapter" data-google-step="1">
-              <span class="chapter-time mono">Progression · 2e position</span>
-              <h3>Les avis récents font grimper votre note chaque semaine</h3>
-              <p>En sollicitant vos clients juste après l'encaissement, votre volume d'avis authentiques décolle et votre salon dépasse progressivement les fiches voisines sur Google Maps.</p>
-            </article>
-
-            <article class="scrolly-chapter" data-google-step="2">
-              <span class="chapter-time mono">En tête · 1re position</span>
-              <h3>Votre salon passe en haut des recherches locales</h3>
-              <p>Avec une note solide et un flux continu de retours récents, vous captez les nouveaux clients du quartier directement depuis Google, sans payer de commission à un annuaire.</p>
-            </article>
-
-            <article class="scrolly-chapter" data-google-step="3">
-              <span class="chapter-time mono">Écoute à chaud</span>
-              <h3>Un dialogue direct avec chaque client qui sort du fauteuil</h3>
-              <p>Les clients ravis publient sur votre fiche Google en un geste. Si un détail n'a pas été parfait, le canal de retour privé vous alerte immédiatement pour échanger et fidéliser.</p>
-            </article>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         ACTE 4 — MARQUE CLIENT (iPhone corrigé) + T600 INTERACTIF + LOGICIEL
+         ACTE 4 — MARQUE CLIENT (iPhone poli iOS) + T600 INTERACTIF + LOGICIEL
          ==================================================================== -->
     <section id="produit" class="band band-oled band-grain scroll-target" aria-labelledby="brand-heading">
       <div class="container">
-        <!-- Temps 1 : Mockup iPhone taille réelle (1 seul écran visible à la fois) -->
+        <!-- Temps 1 : Mockup iPhone taille réelle -->
         <div class="act4-block">
           <div class="client-split">
             <div class="client-copy">
               <p class="act-kicker">Réservation directe à votre nom</p>
               <h2 id="brand-heading" class="act-title">Vos clients réservent chez vous, jamais chez le voisin.</h2>
-              <p class="act-lead">Votre lien s'ouvre sur une page rapide à votre seule image : aucun concurrent suggéré à côté de vos créneaux, acompte anti-lapin encaissé en 30 secondes et rappel SMS programmé automatiquement.</p>
+              <p class="act-lead">Votre lien s'ouvre sur une page rapide à votre seule image&nbsp;: aucun concurrent suggéré à côté de vos créneaux, acompte anti-lapin encaissé en 30 secondes et rappel SMS programmé automatiquement.</p>
 
               <!-- Micro-personnalisation isolée (ne pré-remplit JAMAIS les formulaires démo) -->
               <div class="preview-name-control">
@@ -564,7 +509,7 @@
                 <div class="iphone-notch" aria-hidden="true"></div>
                 <div class="iphone-screen">
                   <div class="iphone-status">
-                    <span class="mono">09:41</span>
+                    <span class="tnum">09:41</span>
                     <span class="iphone-example-badge">Aperçu interactif</span>
                   </div>
 
@@ -573,7 +518,6 @@
                     <span class="iphone-brand-meta">Réservation directe · 0&nbsp;% commission</span>
                   </div>
 
-                  <!-- Viewport fixe à 1 seul panneau visible à la fois + slide iOS 280ms -->
                   <div class="iphone-viewport">
                     <div class="iphone-panel is-active" data-iphone-panel="0" aria-hidden="false">
                       <p class="iphone-step-title">1. Choisissez une prestation</p>
@@ -582,21 +526,21 @@
                           <strong>Coupe Femme + Soin</strong>
                           <span>60&nbsp;min · Acompte 30&nbsp;%</span>
                         </div>
-                        <span class="mono nowrap">55,00&nbsp;€</span>
+                        <span class="iphone-price tnum nowrap">55,00&nbsp;€</span>
                       </button>
                       <button type="button" class="iphone-option" data-iphone-goto="1">
                         <div>
                           <strong>Balayage Minéral + Patine</strong>
                           <span>120&nbsp;min · Acompte 30&nbsp;%</span>
                         </div>
-                        <span class="mono nowrap">145,00&nbsp;€</span>
+                        <span class="iphone-price tnum nowrap">145,00&nbsp;€</span>
                       </button>
                       <button type="button" class="iphone-option" data-iphone-goto="1">
                         <div>
                           <strong>Coupe Homme &amp; Barbe</strong>
                           <span>45&nbsp;min · Acompte 30&nbsp;%</span>
                         </div>
-                        <span class="mono nowrap">39,00&nbsp;€</span>
+                        <span class="iphone-price tnum nowrap">39,00&nbsp;€</span>
                       </button>
                       <button type="button" class="iphone-next-btn" data-iphone-goto="1">Choisir un créneau &rarr;</button>
                     </div>
@@ -612,10 +556,10 @@
                         <span class="iphone-day">Sam 26</span>
                       </div>
                       <div class="iphone-slots">
-                        <button type="button" class="iphone-slot" data-iphone-goto="2">10:30</button>
-                        <button type="button" class="iphone-slot is-active" data-iphone-goto="2">14:00</button>
-                        <button type="button" class="iphone-slot" data-iphone-goto="2">15:30</button>
-                        <button type="button" class="iphone-slot" data-iphone-goto="2">17:00</button>
+                        <button type="button" class="iphone-slot tnum" data-iphone-goto="2">10:30</button>
+                        <button type="button" class="iphone-slot tnum is-active" data-iphone-goto="2">14:00</button>
+                        <button type="button" class="iphone-slot tnum" data-iphone-goto="2">15:30</button>
+                        <button type="button" class="iphone-slot tnum" data-iphone-goto="2">17:00</button>
                       </div>
                       <button type="button" class="iphone-next-btn" data-iphone-goto="2">Sécuriser avec l'acompte &rarr;</button>
                     </div>
@@ -628,22 +572,22 @@
                       <div class="iphone-recap-card">
                         <div class="iphone-recap-row">
                           <span>Coupe Femme + Soin</span>
-                          <span class="mono nowrap">55,00&nbsp;€</span>
+                          <span class="tnum nowrap">55,00&nbsp;€</span>
                         </div>
                         <div class="iphone-recap-row">
                           <span>Vendredi · 14:00</span>
-                          <span class="mono">60 min</span>
+                          <span class="tnum">60&nbsp;min</span>
                         </div>
                         <div class="iphone-recap-row is-emerald">
                           <span>Acompte en ligne (30&nbsp;%)</span>
-                          <strong class="mono nowrap">16,50&nbsp;€</strong>
+                          <strong class="tnum nowrap">16,50&nbsp;€</strong>
                         </div>
                         <div class="iphone-recap-row is-muted">
                           <span>Reste à régler au salon</span>
-                          <span class="mono nowrap">38,50&nbsp;€</span>
+                          <span class="tnum nowrap">38,50&nbsp;€</span>
                         </div>
                       </div>
-                      <button type="button" class="iphone-next-btn is-emerald" data-iphone-goto="3">Confirmer (<span class="nowrap">16,50&nbsp;€</span>)</button>
+                      <button type="button" class="iphone-next-btn is-emerald" data-iphone-goto="3">Confirmer (<span class="tnum nowrap">16,50&nbsp;€</span>)</button>
                     </div>
 
                     <div class="iphone-panel" data-iphone-panel="3" aria-hidden="true" hidden>
@@ -652,7 +596,7 @@
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                         </span>
                         <strong>Rendez-vous confirmé</strong>
-                        <p>Vendredi à <span class="mono nowrap">14:00</span> chez <span data-salon-name>Atelier 24</span></p>
+                        <p>Vendredi à <span class="tnum nowrap">14:00</span> chez <span data-salon-name>Atelier 24</span></p>
                       </div>
                       <p class="iphone-helper">Rappel SMS programmé 24&nbsp;h avant sous le nom du salon · Zéro concurrent affiché.</p>
                       <button type="button" class="iphone-reset-btn" data-iphone-goto="0">Recommencer le parcours</button>
@@ -672,7 +616,7 @@
           </div>
         </div>
 
-        <!-- Temps 2 : Terminal T600 inclus à 0 € (interactif en un tap) -->
+        <!-- Temps 2 : Terminal T600 inclus à 0 € (transition 0,75s immanquable vers 5 ★) -->
         <div class="t600-feature-band">
           <div class="t600-feature-grid">
             <div class="t600-halo-wrap">
@@ -703,15 +647,15 @@
                       <div class="t600-panier-rows">
                         <div class="t600-panier-row">
                           <span>Coupe Femme + Soin</span>
-                          <span class="mono nowrap">55,00&nbsp;€</span>
+                          <span class="tnum nowrap">55,00&nbsp;€</span>
                         </div>
                         <div class="t600-panier-row is-emerald">
                           <span>Acompte déjà versé (30&nbsp;%)</span>
-                          <span class="mono nowrap">-16,50&nbsp;€</span>
+                          <span class="tnum nowrap">-16,50&nbsp;€</span>
                         </div>
                         <div class="t600-panier-total">
                           <span class="t600-panier-total-label">Reste à payer</span>
-                          <span class="t600-panier-total-amount nowrap">38,50&nbsp;€</span>
+                          <span class="t600-panier-total-amount tnum nowrap">38,50&nbsp;€</span>
                         </div>
                       </div>
 
@@ -734,21 +678,27 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
                       </div>
                       <strong class="t600-center-title">Lecture sans contact…</strong>
-                      <span class="t600-center-sub mono nowrap">38,50&nbsp;€</span>
+                      <span class="t600-center-sub tnum nowrap">38,50&nbsp;€</span>
                     </div>
 
-                    <!-- État 2 : Paiement validé (1,1 s) -->
+                    <!-- État 2 : Paiement validé + barre 0,75 s vers écoute client -->
                     <div class="t600-state t600-state-center" data-t600-state="paid" hidden>
                       <div class="t600-paid-check" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                       </div>
-                      <strong class="t600-center-title">Paiement validé · <span class="mono nowrap">38,50&nbsp;€</span></strong>
-                      <span class="t600-center-sub">Acompte de <span class="mono nowrap">16,50&nbsp;€</span> déjà déduit</span>
+                      <strong class="t600-center-title">Paiement validé · <span class="tnum nowrap">38,50&nbsp;€</span></strong>
+                      <span class="t600-center-sub">Acompte de <span class="tnum nowrap">16,50&nbsp;€</span> déjà déduit</span>
+                      <div class="t600-next-cue">
+                        <span>Écoute client en cours…</span>
+                        <div class="t600-next-track" aria-hidden="true">
+                          <span id="t600-next-bar" class="t600-next-bar"></span>
+                        </div>
+                      </div>
                     </div>
 
                     <!-- État 3 : Prise de pouls 5 étoiles interactives -->
                     <div class="t600-state t600-state-center" data-t600-state="pulse" hidden>
-                      <strong class="t600-center-title">Comment s'est passé votre rendez-vous ?</strong>
+                      <strong class="t600-center-title">Comment s'est passé votre rendez-vous&nbsp;?</strong>
                       <div class="t600-star-picker" role="group" aria-label="Noter le rendez-vous de 1 à 5 étoiles">
                         <button type="button" class="t600-star-btn" data-t600-rate="1" aria-label="1 étoile">★</button>
                         <button type="button" class="t600-star-btn" data-t600-rate="2" aria-label="2 étoiles">★</button>
@@ -781,9 +731,8 @@
             </div>
 
             <div class="t600-feature-copy">
-              <p class="act-kicker">Et au comptoir</p>
-              <h3 class="t600-feature-title">Le terminal T600 est inclus à <span class="nowrap">0&nbsp;€</span>.</h3>
-              <p class="act-lead">Touchez <strong>Approchez votre carte</strong> sur le terminal ci-contre pour tester le parcours : l'acompte est déjà déduit (<span class="mono nowrap">55,00&nbsp;€ &rarr; 38,50&nbsp;€</span>), l'encaissement passe en un tap puis la prise de pouls s'affiche automatiquement.</p>
+              <h3 class="t600-feature-title">Au comptoir, le terminal T600 est inclus à <span class="nowrap">0&nbsp;€</span>.</h3>
+              <p class="act-lead">Touchez <strong>Approchez votre carte</strong> sur le terminal ci-contre pour tester le parcours&nbsp;: l'acompte est déjà déduit (<span class="tnum nowrap">55,00&nbsp;€ &rarr; 38,50&nbsp;€</span>), l'encaissement passe en un tap puis la prise de pouls s'affiche automatiquement.</p>
               <ul class="t600-feature-list">
                 <li>Zéro location mensuelle de TPE bancaire</li>
                 <li>Zéro montant retapé à la main, zéro erreur de saisie</li>
@@ -796,7 +745,7 @@
     </section>
 
     <!-- ====================================================================
-         SUITE ACTE 4 — DANS LE LOGICIEL AU QUOTIDIEN (Zéro bouton + overlay)
+         SUITE ACTE 4 — DANS LE LOGICIEL AU QUOTIDIEN
          ==================================================================== -->
     <section id="interface" class="band band-white scroll-target" aria-labelledby="interface-heading">
       <div class="container">
@@ -831,7 +780,6 @@
             </button>
           </div>
 
-          <!-- Hauteur strictement uniforme entre les 4 onglets (zéro saut de page) -->
           <div class="app-window-body">
             <!-- Panel 0 : Agenda -->
             <div id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda" class="tour-panel is-active" data-tour-panel="agenda">
@@ -839,7 +787,6 @@
                 <img src="/assets/tour/tour-agenda.png" alt="Interface Agenda STACK par collaborateur" class="tour-shot-img" width="1380" height="907" loading="lazy" decoding="async">
               </button>
 
-              <!-- Aperçu mobile natif ultra-lisible (< 768px) -->
               <div class="mobile-ui-preview" aria-label="Aperçu mobile de l'Agenda STACK">
                 <div class="mui-head">
                   <strong>Planning du jour · Vendredi</strong>
@@ -847,34 +794,34 @@
                 </div>
                 <div class="mui-agenda-list">
                   <div class="mui-agenda-slot is-deposit">
-                    <span class="mono mui-slot-time">09:30</span>
+                    <span class="tnum mui-slot-time">09:30</span>
                     <div class="mui-slot-main">
                       <strong>Camille M. · Balayage Minéral</strong>
-                      <span>Léa · 120 min</span>
+                      <span>Léa · 120&nbsp;min</span>
                     </div>
                     <span class="mui-badge-ok">Acompte OK</span>
                   </div>
                   <div class="mui-agenda-slot is-deposit">
-                    <span class="mono mui-slot-time">11:00</span>
+                    <span class="tnum mui-slot-time">11:00</span>
                     <div class="mui-slot-main">
                       <strong>Julien R. · Coupe &amp; Barbe</strong>
-                      <span>Thomas · 45 min</span>
+                      <span>Thomas · 45&nbsp;min</span>
                     </div>
                     <span class="mui-badge-ok">Acompte OK</span>
                   </div>
                   <div class="mui-agenda-slot">
-                    <span class="mono mui-slot-time">14:00</span>
+                    <span class="tnum mui-slot-time">14:00</span>
                     <div class="mui-slot-main">
                       <strong>Inès D. · Coupe Femme + Soin</strong>
-                      <span>Léa · 60 min · SMS 24 h</span>
+                      <span>Léa · 60&nbsp;min · SMS 24&nbsp;h</span>
                     </div>
-                    <span class="mono mui-slot-price">55&nbsp;€</span>
+                    <span class="tnum mui-slot-price">55&nbsp;€</span>
                   </div>
                   <div class="mui-agenda-slot is-open">
-                    <span class="mono mui-slot-time">15:30</span>
+                    <span class="tnum mui-slot-time">15:30</span>
                     <div class="mui-slot-main">
                       <strong>Créneau libre réservable en ligne</strong>
-                      <span>Lien direct 0 % commission</span>
+                      <span>Lien direct 0&nbsp;% commission</span>
                     </div>
                     <span class="mui-chip">Libre</span>
                   </div>
@@ -896,19 +843,19 @@
                 <div class="mui-caisse-ticket">
                   <div class="mui-caisse-row">
                     <span>Coupe Femme + Soin</span>
-                    <span class="mono nowrap">55,00&nbsp;€</span>
+                    <span class="tnum nowrap">55,00&nbsp;€</span>
                   </div>
                   <div class="mui-caisse-row">
-                    <span>Sérum réparateur 100 ml <small>(stock -1)</small></span>
-                    <span class="mono nowrap">24,00&nbsp;€</span>
+                    <span>Sérum réparateur 100&nbsp;ml <small>(stock -1)</small></span>
+                    <span class="tnum nowrap">24,00&nbsp;€</span>
                   </div>
                   <div class="mui-caisse-row is-emerald">
                     <span>Acompte en ligne déjà payé</span>
-                    <span class="mono nowrap">-16,50&nbsp;€</span>
+                    <span class="tnum nowrap">-16,50&nbsp;€</span>
                   </div>
                   <div class="mui-caisse-total">
                     <span>Net envoyé au T600</span>
-                    <strong class="mono nowrap">62,50&nbsp;€</strong>
+                    <strong class="tnum nowrap">62,50&nbsp;€</strong>
                   </div>
                 </div>
                 <div class="mui-caisse-foot">
@@ -931,21 +878,21 @@
                 <div class="mui-kpi-grid">
                   <div class="mui-kpi">
                     <span>CA encaissé</span>
-                    <strong class="mono nowrap">18&nbsp;420&nbsp;€</strong>
+                    <strong class="tnum nowrap">18&nbsp;420&nbsp;€</strong>
                   </div>
                   <div class="mui-kpi">
                     <span>Écart clôtures Z</span>
-                    <strong class="mono nowrap is-emerald">0,00&nbsp;€</strong>
+                    <strong class="tnum nowrap is-emerald">0,00&nbsp;€</strong>
                   </div>
                 </div>
                 <div class="mui-compta-list">
                   <div class="mui-compta-row">
                     <span>CB T600 + Acomptes</span>
-                    <strong class="mono nowrap">89&nbsp;%</strong>
+                    <strong class="tnum nowrap">89&nbsp;%</strong>
                   </div>
                   <div class="mui-compta-row">
                     <span>Envoi comptable PDF + FEC</span>
-                    <strong class="mono nowrap">1er · 08:00</strong>
+                    <strong class="tnum nowrap">1er · 08:00</strong>
                   </div>
                 </div>
               </div>
@@ -968,38 +915,36 @@
                       <strong>Léa · Coloriste senior</strong>
                       <span>Revente + prestations · Code PIN individuel</span>
                     </div>
-                    <strong class="mono nowrap is-emerald">+310&nbsp;€ prime</strong>
+                    <strong class="tnum nowrap is-emerald">+310&nbsp;€ prime</strong>
                   </div>
                   <div class="mui-team-row">
                     <div>
                       <strong>Thomas · Barbier</strong>
-                      <span>Objectif mensuel atteint · 108 %</span>
+                      <span>Objectif mensuel atteint · 108&nbsp;%</span>
                     </div>
-                    <strong class="mono nowrap is-emerald">+245&nbsp;€ prime</strong>
+                    <strong class="tnum nowrap is-emerald">+245&nbsp;€ prime</strong>
                   </div>
                   <div class="mui-team-row">
                     <div>
                       <strong>Clara · Coiffeuse</strong>
                       <span>Primes calculées automatiquement en fin de mois</span>
                     </div>
-                    <strong class="mono nowrap">+180&nbsp;€ prime</strong>
+                    <strong class="tnum nowrap">+180&nbsp;€ prime</strong>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 3 puces descriptives propres sous la vue (zéro pastille + sur les captures) -->
           <div class="tour-highlights-wrap" aria-live="polite">
             <ul id="tour-highlights-list" class="tour-highlights-list">
-              <li><strong>Vue par collaborateur :</strong> filtrez votre équipe en un tap ou bloquez une absence.</li>
-              <li><strong>Acomptes anti-lapin :</strong> chaque réservation en ligne sécurisée verrouille le créneau.</li>
-              <li><strong>Rappels SMS automatiques :</strong> envoyés 24&nbsp;h avant sous le nom de votre salon.</li>
+              <li><strong>Vue par collaborateur&nbsp;:</strong> filtrez votre équipe en un tap ou bloquez une absence.</li>
+              <li><strong>Acomptes anti-lapin&nbsp;:</strong> chaque réservation en ligne sécurisée verrouille le créneau.</li>
+              <li><strong>Rappels SMS automatiques&nbsp;:</strong> envoyés 24&nbsp;h avant sous le nom de votre salon.</li>
             </ul>
           </div>
         </div>
 
-        <!-- Résumé éditorial sobre des fonctionnalités réelles -->
         <div class="features-strip">
           <div class="features-strip-item">
             <h3>Fichier clients &amp; fiches techniques</h3>
@@ -1018,7 +963,7 @@
     </section>
 
     <!-- ====================================================================
-         ACTE 5 — RENTABILITÉ, TARIFS SCULPTURAUX & FAQ RESSERRÉE
+         ACTE 5 — RENTABILITÉ, TARIFS & FAQ (Typographie française soignée)
          ==================================================================== -->
     <section id="tarifs" class="band band-ivory scroll-target" aria-labelledby="pricing-heading">
       <div class="container">
@@ -1027,13 +972,13 @@
           <h2 id="pricing-heading" class="act-title">Deux rendez-vous sauvés par mois suffisent à rentabiliser STACK.</h2>
         </div>
 
-        <!-- Simulateur visuel avec double barre comparative animée -->
+        <!-- Simulateur visuel (sans-serif tabular-nums sur tous les chiffres) -->
         <div class="impact-panel" aria-label="Simulateur de revenu récupéré par l'acompte anti-lapin">
           <div class="impact-sliders">
             <div class="roi-field">
               <div class="roi-field-head">
                 <label for="roi-lapins">Rendez-vous sauvés par mois</label>
-                <output id="roi-lapins-val" for="roi-lapins" class="mono nowrap">2&nbsp;RDV</output>
+                <output id="roi-lapins-val" for="roi-lapins" class="tnum nowrap">2&nbsp;RDV</output>
               </div>
               <input id="roi-lapins" type="range" min="1" max="12" step="1" value="2" class="roi-range">
             </div>
@@ -1041,7 +986,7 @@
             <div class="roi-field">
               <div class="roi-field-head">
                 <label for="roi-ticket">Ticket moyen du salon</label>
-                <output id="roi-ticket-val" for="roi-ticket" class="mono nowrap">55&nbsp;€</output>
+                <output id="roi-ticket-val" for="roi-ticket" class="tnum nowrap">55&nbsp;€</output>
               </div>
               <input id="roi-ticket" type="range" min="30" max="120" step="5" value="55" class="roi-range">
             </div>
@@ -1054,14 +999,13 @@
 
           <div class="impact-readout">
             <span class="impact-label">Revenu récupéré estimé</span>
-            <strong id="roi-yearly-hero" class="impact-giant mono nowrap">+1&nbsp;320&nbsp;€ / an</strong>
+            <strong id="roi-yearly-hero" class="impact-giant tnum nowrap">+1&nbsp;320&nbsp;€ / an</strong>
 
-            <!-- Double barre comparative animée -->
             <div class="roi-bars" aria-label="Comparaison visuelle mensuelle entre l'abonnement Pro et le revenu récupéré">
               <div class="roi-bar-item">
                 <div class="roi-bar-head">
                   <span>Abonnement Pro (<span id="roi-pro-cadence">Annuel</span>)</span>
-                  <strong id="roi-pro-cost" class="mono nowrap">57,50&nbsp;€/mois</strong>
+                  <strong id="roi-pro-cost" class="tnum nowrap">57,50&nbsp;€/mois</strong>
                 </div>
                 <div class="roi-bar-track">
                   <div id="roi-bar-cost" class="roi-bar-fill is-cost" style="width: 32%;"></div>
@@ -1071,7 +1015,7 @@
               <div class="roi-bar-item">
                 <div class="roi-bar-head">
                   <span>Revenu récupéré</span>
-                  <strong id="roi-monthly" class="mono nowrap is-emerald">110&nbsp;€/mois</strong>
+                  <strong id="roi-monthly" class="tnum nowrap is-emerald">110&nbsp;€/mois</strong>
                 </div>
                 <div class="roi-bar-track">
                   <div id="roi-bar-gain" class="roi-bar-fill is-gain" style="width: 62%;"></div>
@@ -1080,13 +1024,12 @@
             </div>
 
             <div class="impact-compare">
-              <span class="impact-net mono nowrap">Solde mensuel estimé : <strong id="roi-net">+52,50&nbsp;€/mois</strong></span>
+              <span class="impact-net tnum nowrap">Solde mensuel estimé&nbsp;: <strong id="roi-net">+52,50&nbsp;€/mois</strong></span>
             </div>
             <p class="impact-note">Estimation indicative hors frais bancaires CB standards · 0&nbsp;% commission STACK.</p>
           </div>
         </div>
 
-        <!-- Micro-réassurance + Toggle directement au-dessus des 3 cartes tarifaires -->
         <div class="pricing-controls-bar">
           <p class="pricing-reassurance-strip">Reprise de vos clients incluse · Mise en route en 1&nbsp;h · Zéro journée fermée</p>
 
@@ -1097,7 +1040,6 @@
           </div>
         </div>
 
-        <!-- 3 cartes tarifaires sculptées (zéro répétition superflue du T600) -->
         <div class="pricing-grid">
           <!-- Essentiel -->
           <article class="plan-card" aria-label="Formule Essentiel">
@@ -1106,8 +1048,8 @@
                 <h3 class="plan-name">Essentiel</h3>
               </div>
               <div class="plan-price-row" data-price-anim>
-                <span class="plan-price" data-plan-price="essentiel">49,17</span>
-                <span class="plan-unit" data-plan-unit="essentiel">&nbsp;€/mois</span>
+                <span class="plan-price tnum" data-plan-price="essentiel">49,17</span>
+                <span class="plan-unit tnum" data-plan-unit="essentiel">&nbsp;€/mois</span>
               </div>
               <p class="plan-subline" data-plan-subline="essentiel">Facturé 590&nbsp;€/an en une fois</p>
               <div class="plan-divider"></div>
@@ -1133,7 +1075,7 @@
             <button type="button" class="btn btn-ghost-dark plan-cta" data-select-plan="essentiel">Choisir Essentiel</button>
           </article>
 
-          <!-- Pro (Relief sombre profond #111111) -->
+          <!-- Pro -->
           <article class="plan-card is-featured" aria-label="Formule Pro">
             <div class="plan-body">
               <div class="plan-header">
@@ -1141,8 +1083,8 @@
                 <span class="plan-badge">Le plus choisi</span>
               </div>
               <div class="plan-price-row" data-price-anim>
-                <span class="plan-price" data-plan-price="pro">57,50</span>
-                <span class="plan-unit" data-plan-unit="pro">&nbsp;€/mois</span>
+                <span class="plan-price tnum" data-plan-price="pro">57,50</span>
+                <span class="plan-unit tnum" data-plan-unit="pro">&nbsp;€/mois</span>
               </div>
               <p class="plan-subline" data-plan-subline="pro">Facturé 690&nbsp;€/an · 2 mois offerts</p>
               <div class="plan-divider"></div>
@@ -1175,8 +1117,8 @@
                 <h3 class="plan-name">Premium</h3>
               </div>
               <div class="plan-price-row" data-price-anim>
-                <span class="plan-price" data-plan-price="premium">82,50</span>
-                <span class="plan-unit" data-plan-unit="premium">&nbsp;€/mois</span>
+                <span class="plan-price tnum" data-plan-price="premium">82,50</span>
+                <span class="plan-unit tnum" data-plan-unit="premium">&nbsp;€/mois</span>
               </div>
               <p class="plan-subline" data-plan-subline="premium">Facturé 990&nbsp;€/an · 2 mois offerts</p>
               <div class="plan-divider"></div>
@@ -1191,7 +1133,7 @@
                 </li>
                 <li>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>IA administrative : scan factures OCR &amp; 5 boîtes e-mail</span>
+                  <span>IA administrative&nbsp;: scan factures OCR &amp; 5 boîtes e-mail</span>
                 </li>
                 <li>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1207,7 +1149,7 @@
           Démo gratuite sans engagement · Abonnement annuel 12 mois (14 jours satisfait ou remboursé) · TPE T600 mis à disposition (<span class="nowrap">0&nbsp;€</span> pour le salon, propriété de STACK la 1re année) · TVA non applicable, art. 293 B du CGI.
         </p>
 
-        <!-- FAQ resserrée à 6 questions décisives -->
+        <!-- FAQ 6 questions avec espaces insécables français avant ?, :, %, € -->
         <div id="faq" class="faq-block scroll-target">
           <div class="faq-head">
             <p class="act-kicker">Questions fréquentes</p>
@@ -1217,17 +1159,17 @@
           <div class="faq-list">
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Comment se passe la reprise de mes clients et de mes rendez-vous depuis mon logiciel actuel ?</span>
+                <span>Comment se passe la reprise de mes clients et de mes rendez-vous depuis mon logiciel actuel&nbsp;?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                <p>L'équipe STACK prépare votre bascule en amont grâce au module Migration Express : import de votre fichier clients, de votre carte de prestations/tarifs et de vos rendez-vous futurs (y compris via export agenda iCal). Votre TPE T600 est expédié préconfiguré partout en France, puis nous faisons la mise en route ensemble en 1 heure sans aucune fermeture.</p>
+                <p>L'équipe STACK prépare votre bascule en amont grâce au module Migration Express&nbsp;: import de votre fichier clients, de votre carte de prestations/tarifs et de vos rendez-vous futurs (y compris via export agenda iCal). Votre TPE T600 est expédié préconfiguré partout en France, puis nous faisons la mise en route ensemble en 1 heure sans aucune fermeture.</p>
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Prenez-vous une commission ? Qu'en est-il des frais bancaires sur les cartes ?</span>
+                <span>Prenez-vous une commission&nbsp;? Qu'en est-il des frais bancaires sur les cartes&nbsp;?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
@@ -1237,17 +1179,17 @@
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Comment mon comptable récupère-t-il mes chiffres chaque mois ?</span>
+                <span>Comment mon comptable récupère-t-il mes chiffres chaque mois&nbsp;?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                <p>Chaque 1er du mois à <span class="mono nowrap">08:00</span>, STACK génère et transmet automatiquement par e-mail à votre cabinet le <strong>bilan mensuel PDF</strong> ainsi que l'<strong>export comptable FEC</strong> complet. Vos clôtures Z et justificatifs restent également accessibles à tout moment dans votre espace.</p>
+                <p>Chaque 1er du mois à <span class="tnum nowrap">08:00</span>, STACK génère et transmet automatiquement par e-mail à votre cabinet le <strong>bilan mensuel PDF</strong> ainsi que l'<strong>export comptable FEC</strong> complet. Vos clôtures Z et justificatifs restent également accessibles à tout moment dans votre espace.</p>
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Comment fonctionnent l'engagement 12 mois, les 14 jours satisfait ou remboursé et le TPE T600 ?</span>
+                <span>Comment fonctionnent l'engagement 12 mois, les 14 jours satisfait ou remboursé et le TPE T600&nbsp;?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
@@ -1257,7 +1199,7 @@
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Je reçois encore des rendez-vous par téléphone ou sur Instagram : puis-je tout gérer au même endroit ?</span>
+                <span>Je reçois encore des rendez-vous par téléphone ou sur Instagram&nbsp;: puis-je tout gérer au même endroit&nbsp;?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
@@ -1267,11 +1209,11 @@
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Combien de collaborateurs puis-je ajouter et que fait concrètement l'IA dans Premium ?</span>
+                <span>Combien de collaborateurs puis-je ajouter et que fait concrètement l'IA dans Premium&nbsp;?</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                <p>La gestion multi-collaborateurs est incluse sans facturation par fauteuil supplémentaire (suivi RH, primes et export paie inclus en <strong>Pro</strong> ; pointeuse PIN, absences et multi-salons en <strong>Premium</strong>). L'IA de Premium couvre deux tâches administratives concrètes : le <strong>scan IA de factures fournisseurs (OCR)</strong> depuis une photo ou un PDF, et l'<strong>assistant IA e-mails (jusqu'à 5 boîtes)</strong> qui détecte vos factures récurrentes et demandes clients à valider en un clic.</p>
+                <p>La gestion multi-collaborateurs est incluse sans facturation par fauteuil supplémentaire (suivi RH, primes et export paie inclus en <strong>Pro</strong> ; pointeuse PIN, absences et multi-salons en <strong>Premium</strong>). L'IA de Premium couvre deux tâches administratives concrètes&nbsp;: le <strong>scan IA de factures fournisseurs (OCR)</strong> depuis une photo ou un PDF, et l'<strong>assistant IA e-mails (jusqu'à 5 boîtes)</strong> qui détecte vos factures récurrentes et demandes clients à valider en un clic.</p>
               </div>
             </details>
           </div>
@@ -1280,23 +1222,20 @@
     </section>
 
     <!-- ====================================================================
-         ACTE 6 — DEMANDE DE DÉMO EN BAS DE PAGE & FOOTER SIGNATURE
+         ACTE 6 — DEMANDE DE DÉMO ÉPURÉE & FOOTER SIGNATURE
          ==================================================================== -->
     <section id="demo" class="band band-oled band-grain scroll-target demo-act" aria-labelledby="demo-heading">
       <div class="container">
         <div class="demo-layout">
           <div class="demo-left">
-            <p class="act-kicker">Passer à l'action</p>
             <h2 id="demo-heading" class="act-title">Voyez STACK sur votre salon en 15 minutes.</h2>
-            <p class="act-lead">15 minutes pour découvrir STACK sur votre salon — en visio partout en France, sans engagement. Reprise de vos clients incluse, mise en route en 1&nbsp;h, zéro journée fermée.</p>
+            <p class="act-lead">15&nbsp;min en visio pour découvrir STACK sur votre salon, sans engagement. Abonnement annuel 12 mois avec 14 jours satisfait ou remboursé.</p>
 
-            <div class="demo-mail-box" aria-label="Contact e-mail direct STACK">
-              <span class="demo-mail-label">Vous préférez écrire directement ?</span>
-              <div class="demo-mail-row">
-                <a href="mailto:contact@stack-app.fr" class="demo-mail-link mono">contact@stack-app.fr</a>
-                <button type="button" class="copy-btn-dark" data-copy-value="contact@stack-app.fr" aria-label="Copier l'adresse e-mail contact@stack-app.fr">Copier</button>
-              </div>
-            </div>
+            <p class="demo-mail-inline">
+              Ou écrivez directement à
+              <a href="mailto:contact@stack-app.fr" class="demo-mail-link">contact@stack-app.fr</a>
+              <button type="button" class="copy-inline-btn" data-copy-value="contact@stack-app.fr" aria-label="Copier l'adresse e-mail contact@stack-app.fr">Copier</button>
+            </p>
           </div>
 
           <div class="demo-right">
@@ -1336,7 +1275,7 @@
                   name="telephone"
                   type="tel"
                   inputmode="tel"
-                  class="field-input mono"
+                  class="field-input tnum"
                   placeholder="06 12 34 56 78"
                   maxlength="18"
                   required
@@ -1360,7 +1299,7 @@
               </p>
 
               <div class="demo-fallback-alert" data-form-fallback role="alert" hidden>
-                La requête n'a pas pu aboutir depuis votre connexion. Écrivez-nous directement en un clic :
+                La requête n'a pas pu aboutir depuis votre connexion. Écrivez-nous directement en un clic&nbsp;:
                 <div class="demo-fallback-links">
                   <a data-form-mailto href="mailto:contact@stack-app.fr">contact@stack-app.fr</a>
                 </div>
@@ -1373,7 +1312,7 @@
                 <span>Demande enregistrée</span>
               </div>
               <p class="demo-confirm-text">
-                Merci pour <strong data-confirm-salon>votre salon</strong>. L'équipe STACK vous recontacte au <strong data-confirm-tel class="mono nowrap"></strong> sous <span class="nowrap">24&nbsp;h</span> ouvrées pour fixer votre démo de <span class="nowrap">15&nbsp;minutes</span>.
+                Merci pour <strong data-confirm-salon>votre salon</strong>. L'équipe STACK vous recontacte au <strong data-confirm-tel class="tnum nowrap"></strong> sous <span class="nowrap">24&nbsp;h</span> ouvrées pour fixer votre démo de <span class="nowrap">15&nbsp;minutes</span>.
               </p>
             </div>
           </div>
@@ -1388,7 +1327,7 @@
                 <span class="brand-logo-wordmark">STACK</span>
               </a>
               <p class="footer-tagline">Comptabilité automatique, avis Google et agenda sans commission pour salons de coiffure et barbershops.</p>
-              <a href="mailto:contact@stack-app.fr" class="footer-mail mono">contact@stack-app.fr</a>
+              <a href="mailto:contact@stack-app.fr" class="footer-mail">contact@stack-app.fr</a>
             </div>
 
             <div class="footer-col">
@@ -1424,30 +1363,31 @@
   </main>
 
   <!-- ====================================================================
-       MODALE DE DEMANDE DE DÉMO (Desktop centrée / Bottom sheet mobile)
+       MODALE DE DEMANDE DE DÉMO — DESIGN STUDIO (Zéro look IA)
        ==================================================================== -->
   <div id="demo-modal" class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title" hidden>
     <div id="demo-modal-backdrop" class="demo-modal-backdrop" aria-hidden="true"></div>
     <div class="demo-modal-sheet" role="document">
       <div class="demo-modal-handle" aria-hidden="true"></div>
 
-      <div class="demo-modal-header">
-        <div>
-          <p class="demo-modal-kicker">Démo personnalisée · 15 minutes</p>
-          <h2 id="demo-modal-title" class="demo-modal-title">Découvrez STACK sur votre salon.</h2>
+      <div class="demo-modal-topbar">
+        <div class="demo-modal-brand">
+          <img src="/assets/stack-client-mark.png" alt="" class="demo-modal-mark" width="512" height="512" aria-hidden="true">
+          <span class="demo-modal-wordmark">STACK</span>
         </div>
         <button id="demo-modal-close" type="button" class="demo-modal-close" aria-label="Fermer la fenêtre de demande de démo">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <p class="demo-modal-reassurance">Reprise de vos clients incluse · Mise en route en 1&nbsp;h · Zéro journée fermée</p>
+      <h2 id="demo-modal-title" class="demo-modal-title">Réserver une démo</h2>
+      <p class="demo-modal-subtitle">15&nbsp;min en visio pour voir STACK sur votre salon, sans engagement.</p>
 
       <!-- Pilule formule évoquée (affichée si ouverte depuis Tarifs) -->
       <div id="modal-plan-bar" class="demo-plan-bar" hidden>
         <div class="demo-plan-summary">
-          <span>Formule évoquée :</span>
-          <strong id="modal-plan-summary-text" class="mono">Pro · Annuel</strong>
+          <span>Formule évoquée&nbsp;:</span>
+          <strong id="modal-plan-summary-text">Pro · Annuel</strong>
           <button id="modal-plan-clear" type="button" class="demo-plan-clear" aria-label="Effacer la formule évoquée">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
@@ -1498,7 +1438,7 @@
             name="telephone"
             type="tel"
             inputmode="tel"
-            class="field-input mono"
+            class="field-input tnum"
             placeholder="06 12 34 56 78"
             maxlength="18"
             required
@@ -1518,7 +1458,7 @@
         </button>
 
         <div class="demo-fallback-alert" data-form-fallback role="alert" hidden>
-          La requête n'a pas pu aboutir depuis votre connexion. Écrivez-nous directement :
+          La requête n'a pas pu aboutir depuis votre connexion. Écrivez-nous directement&nbsp;:
           <div class="demo-fallback-links">
             <a data-form-mailto href="mailto:contact@stack-app.fr">contact@stack-app.fr</a>
           </div>
@@ -1531,14 +1471,15 @@
           <span>Demande enregistrée</span>
         </div>
         <p class="demo-confirm-text">
-          Merci pour <strong data-confirm-salon>votre salon</strong>. L'équipe STACK vous recontacte au <strong data-confirm-tel class="mono nowrap"></strong> sous <span class="nowrap">24&nbsp;h</span> ouvrées pour fixer votre démo de <span class="nowrap">15&nbsp;minutes</span>.
+          Merci pour <strong data-confirm-salon>votre salon</strong>. L'équipe STACK vous recontacte au <strong data-confirm-tel class="tnum nowrap"></strong> sous <span class="nowrap">24&nbsp;h</span> ouvrées pour fixer votre démo de <span class="nowrap">15&nbsp;minutes</span>.
         </p>
       </div>
 
-      <div class="demo-modal-footer">
-        <a href="mailto:contact@stack-app.fr" class="demo-modal-mail mono">contact@stack-app.fr</a>
-        <button type="button" class="copy-btn-dark" data-copy-value="contact@stack-app.fr" aria-label="Copier l'adresse e-mail contact@stack-app.fr">Copier</button>
-      </div>
+      <p class="demo-modal-contact">
+        Ou écrivez directement à
+        <a href="mailto:contact@stack-app.fr" class="demo-mail-link">contact@stack-app.fr</a>
+        <button type="button" class="copy-inline-btn" data-copy-value="contact@stack-app.fr" aria-label="Copier l'adresse e-mail contact@stack-app.fr">Copier</button>
+      </p>
     </div>
   </div>
 
