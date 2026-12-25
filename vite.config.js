@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 
-const DEFAULT_APP_URL = 'https://app.stack-app.fr';
+const DEFAULT_APP_URL = 'https://stack-app.fr';
 
 function normalizeUrl(raw, fallback = DEFAULT_APP_URL) {
   const trimmed = String(raw || '').trim();
@@ -22,14 +22,9 @@ function injectAppUrlHtmlPlugin(resolvedAppUrl) {
   return {
     name: 'stack-inject-app-url',
     transformIndexHtml(html) {
-      // Remplace l'attribut href de chaque ancre portant data-app-link directement au build
-      return html.replace(
-        /(<a\b[^>]*\bhref=")([^"]*)("[^>]*\bdata-app-link\b[^>]*>)/gi,
-        `$1${resolvedAppUrl}$3`
-      ).replace(
-        /(<a\b[^>]*\bdata-app-link\b[^>]*\bhref=")([^"]*)("[^>]*>)/gi,
-        `$1${resolvedAppUrl}$3`
-      );
+      return html
+        .replace(/(<a\b[^>]*\bhref=")([^"]*)("[^>]*\bdata-app-link\b[^>]*>)/gi, `$1${resolvedAppUrl}$3`)
+        .replace(/(<a\b[^>]*\bdata-app-link\b[^>]*\bhref=")([^"]*)("[^>]*>)/gi, `$1${resolvedAppUrl}$3`);
     }
   };
 }

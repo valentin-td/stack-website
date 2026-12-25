@@ -30,18 +30,26 @@ assert.equal(isValidPhoneFr('06 12 34'), false);
 const qrSvg = buildSalonQrSvg('Atelier 24');
 assert.ok(qrSvg.startsWith('<svg') && qrSvg.endsWith('</svg>'), 'buildSalonQrSvg doit produire un SVG valide');
 
-// 2. Verification des dimensions propres des 4 captures produit recadrees dans public/assets/tour/
+// 2. Verification des dimensions propres des PNG (OG + 4 desktop + 4 mobile)
 function readPngSize(filePath) {
   const buf = fs.readFileSync(filePath);
   assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `PNG invalide : ${filePath}`);
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }
 
+const ogPublicPath = path.join(rootDir, 'public/assets/og-stack.png');
+assert.ok(fs.existsSync(ogPublicPath), 'Image OpenGraph manquante : public/assets/og-stack.png');
+assert.deepEqual(readPngSize(ogPublicPath), { width: 1200, height: 630 }, 'og-stack.png doit mesurer 1200x630');
+
 const expectedTourSizes = {
   'tour-agenda.png': { width: 1380, height: 907 },
   'tour-caisse.png': { width: 1380, height: 909 },
   'tour-compta.png': { width: 1380, height: 901 },
-  'tour-equipe.png': { width: 1168, height: 767 }
+  'tour-equipe.png': { width: 1168, height: 767 },
+  'tour-agenda-mobile.png': { width: 868, height: 750 },
+  'tour-caisse-mobile.png': { width: 560, height: 877 },
+  'tour-compta-mobile.png': { width: 840, height: 532 },
+  'tour-equipe-mobile.png': { width: 840, height: 552 }
 };
 
 for (const [fileName, exp] of Object.entries(expectedTourSizes)) {
@@ -72,11 +80,16 @@ const requiredFiles = [
   'robots.txt',
   'sitemap.xml',
   '_redirects',
+  'assets/og-stack.png',
   'assets/t600-frame.png',
   'assets/tour/tour-agenda.png',
   'assets/tour/tour-caisse.png',
   'assets/tour/tour-compta.png',
-  'assets/tour/tour-equipe.png'
+  'assets/tour/tour-equipe.png',
+  'assets/tour/tour-agenda-mobile.png',
+  'assets/tour/tour-caisse-mobile.png',
+  'assets/tour/tour-compta-mobile.png',
+  'assets/tour/tour-equipe-mobile.png'
 ];
 
 for (const relPath of requiredFiles) {
@@ -116,15 +129,18 @@ function collectTextFiles(dir) {
 const textFiles = collectTextFiles(distDir);
 assert.ok(textFiles.length >= 7, 'dist/ doit contenir les pages HTML, CSS, JS et fichiers SEO');
 
-// 7. Garde-fous stricts : zero concurrent, zero NF525 / LNE / 286 CGI, zero placeholder, zero emoji
+// 7. Garde-fous stricts : zero concurrent, zero NF525 / LNE / 286 CGI, zero placeholder, zero ✓ 0 SMS, zero emoji
 const forbiddenPatterns = [
   { label: 'Planity', regex: /planity/i },
+  { label: 'Booksy', regex: /booksy/i },
+  { label: 'Sweb', regex: /\bsweb\b/i },
   { label: 'Treatwell', regex: /treatwell/i },
   { label: 'Kiute', regex: /kiute/i },
   { label: 'NF525', regex: /nf\s*525/i },
   { label: 'LNE', regex: /\blne\b/i },
   { label: '286 CGI', regex: /286\s*(,\s*i-3[°o]?\s*bis\s*)?(du\s*)?cgi/i },
   { label: 'Placeholder legal', regex: /\[À COMPLÉTER/i },
+  { label: 'Coche 0 SMS', regex: /✓\s*0\s*SMS/i },
   { label: 'Emoji', regex: /\p{Extended_Pictographic}/u }
 ];
 
@@ -140,36 +156,37 @@ for (const file of textFiles) {
   }
 }
 
-// 8. Verification des tarifs exacts et inclusions Pro / Premium dans dist/index.html
+// 8. Verification Option B, tarifs exacts et inclusions dans dist/index.html
 const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 for (const tariff of ['49,17', '590', '57,50', '690', '82,50', '990']) {
-  assert.ok(
-    indexHtml.includes(tariff),
-    `Tarif attendu (${tariff}) absent de dist/index.html`
-  );
+  assert.ok(indexHtml.includes(tariff), `Tarif attendu (${tariff}) absent de dist/index.html`);
 }
 assert.ok(indexHtml.includes('Tout Essentiel inclus'), 'Mention "Tout Essentiel inclus" absente de dist/index.html');
 assert.ok(indexHtml.includes('Tout Pro inclus'), 'Mention "Tout Pro inclus" absente de dist/index.html');
+assert.ok(indexHtml.includes('SMS en option'), 'Mention "SMS en option" absente de dist/index.html');
+assert.ok(indexHtml.includes('rel="canonical" href="https://site.stack-app.fr/"'), 'Canonical Option B manquant dans dist/index.html');
+assert.ok(indexHtml.includes('property="og:url" content="https://site.stack-app.fr/"'), 'og:url Option B manquant dans dist/index.html');
+assert.ok(indexHtml.includes('property="og:image" content="https://site.stack-app.fr/assets/og-stack.png"'), 'og:image Option B manquant dans dist/index.html');
 
 // 9. Verification des informations legales reelles dans mentions-legales/index.html
 const mentionsHtml = fs.readFileSync(path.join(distDir, 'mentions-legales/index.html'), 'utf8');
 assert.ok(mentionsHtml.includes('130 737 240 00015'), 'SIRET reel manquant dans mentions-legales');
 assert.ok(mentionsHtml.includes('32 rue du Goujon, 67000 Strasbourg'), 'Adresse professionnelle manquante dans mentions-legales');
-assert.ok(mentionsHtml.includes('https://stack-app.fr'), 'URL vitrine manquante dans mentions-legales');
-assert.ok(mentionsHtml.includes('https://app.stack-app.fr'), 'URL application manquante dans mentions-legales');
+assert.ok(mentionsHtml.includes('https://site.stack-app.fr'), 'URL vitrine Option B manquante dans mentions-legales');
+assert.ok(mentionsHtml.includes('https://stack-app.fr'), 'URL application Option B manquante dans mentions-legales');
 
-// 10. Verification sitemap & robots
+// 10. Verification sitemap & robots (Option B)
 const robotsTxt = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
-assert.ok(robotsTxt.includes('https://stack-app.fr/sitemap.xml'), 'robots.txt doit pointer vers sitemap.xml');
+assert.ok(robotsTxt.includes('https://site.stack-app.fr/sitemap.xml'), 'robots.txt doit pointer vers https://site.stack-app.fr/sitemap.xml');
 
 const sitemapXml = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
 for (const url of [
-  'https://stack-app.fr/',
-  'https://stack-app.fr/mentions-legales/',
-  'https://stack-app.fr/cgv/',
-  'https://stack-app.fr/confidentialite/'
+  'https://site.stack-app.fr/',
+  'https://site.stack-app.fr/mentions-legales/',
+  'https://site.stack-app.fr/cgv/',
+  'https://site.stack-app.fr/confidentialite/'
 ]) {
   assert.ok(sitemapXml.includes(`<loc>${url}</loc>`), `URL manquante dans sitemap.xml : ${url}`);
 }
 
-console.log('OK — Tous les controles studio stack-website (MPA 4 pages + 404, liens Connexion, PNG recadres, SEO, formatMontantFr, tarifs, garde-fous) ont reussi.');
+console.log('OK — Tous les controles vitrine studio Option B (MPA 4 pages + 404, og-stack.png, liens Connexion, 8 PNG tour, SEO, formatMontantFr, tarifs, garde-fous) ont reussi.');

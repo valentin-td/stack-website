@@ -1,3 +1,3 @@
-# Redirections Render Static Site (a reproduire dans Render > Redirects/Rewrites)
-/apercu/*  https://app.stack-app.fr/apercu/:splat  302
-/login     https://app.stack-app.fr/               302
+# Redirections Render Static Site (Option B : site sur site.stack-app.fr, app sur stack-app.fr)
+/apercu/*  https://stack-app.fr/apercu/:splat  302
+/login     https://stack-app.fr/               302

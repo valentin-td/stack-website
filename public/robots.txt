@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stack-app.fr/sitemap.xml
+Sitemap: https://site.stack-app.fr/sitemap.xml

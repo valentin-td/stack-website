@@ -1,4 +1,4 @@
-export const DEFAULT_APP_URL = 'https://app.stack-app.fr';
+export const DEFAULT_APP_URL = 'https://stack-app.fr';
 
 /**
  * Normalise une URL d'application ou d'API (ajoute https:// si absent,

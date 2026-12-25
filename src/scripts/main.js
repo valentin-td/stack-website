@@ -64,7 +64,7 @@ const PRICING_DATA = {
     essentiel: {
       price: formatMontantFr(49.17, 2),
       unit: '\u00A0€/mois',
-      subline: `Uniquement en paiement annuel (${formatEuroFr(590)}/an)`
+      subline: `Facturation annuelle uniquement · ${formatEuroFr(590)}/an`
     },
     pro: {
       price: formatMontantFr(69, 0),
@@ -106,7 +106,8 @@ const TERMINAL_CAPTIONS = {
 const appState = {
   activeTourIndex: 0,
   billingMode: 'annuel',
-  selectedPlan: null
+  selectedPlan: null,
+  updateRoiUi: null
 };
 
 function prefersReducedMotion() {
@@ -126,6 +127,32 @@ function bindImageFallbacks() {
   });
 }
 
+function initOptionalFounderPhotos() {
+  document.querySelectorAll('img[data-optional-photo]').forEach((img) => {
+    const markLoaded = () => {
+      if (img.naturalWidth > 0) {
+        img.classList.add('is-loaded');
+        const wrap = img.closest('[data-optional-photo-wrap]');
+        if (wrap) {
+          if (img.classList.contains('founder-real-photo')) {
+            wrap.classList.add('has-founder-photo');
+          } else if (img.classList.contains('founder-counter-photo')) {
+            wrap.classList.add('has-counter-photo');
+          }
+        }
+      }
+    };
+    img.addEventListener('load', markLoaded);
+    img.addEventListener('error', () => {
+      img.remove();
+    });
+    if (img.complete) {
+      if (img.naturalWidth > 0) markLoaded();
+      else img.remove();
+    }
+  });
+}
+
 function preloadTourImagesOnIdle() {
   const run = () => {
     TOUR_SCREENS.slice(1).forEach((item) => {
@@ -139,6 +166,20 @@ function preloadTourImagesOnIdle() {
   } else {
     window.setTimeout(run, 600);
   }
+}
+
+function initClotureAmounts() {
+  // Exemple de journée cohérent au centime près : 850 + 262,50 + 137,50 = 1 250,00 €
+  const map = {
+    'cloture-total-amount': formatEuroFr(1250, 2),
+    'cloture-amt-cb': formatEuroFr(850, 2),
+    'cloture-amt-acompte': formatEuroFr(262.5, 2),
+    'cloture-amt-especes': formatEuroFr(137.5, 2)
+  };
+  Object.entries(map).forEach(([id, txt]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  });
 }
 
 function initScrollProgressAndSpy() {
@@ -163,7 +204,7 @@ function initScrollProgressAndSpy() {
       progressBar.style.transform = `scaleX(${ratio})`;
     }
 
-    const offset = scrollTop + 140;
+    const offset = scrollTop + 150;
     let activeId = null;
     for (const sec of sections) {
       const top = sec.el.offsetTop;
@@ -198,30 +239,36 @@ function initScrollProgressAndSpy() {
 function initMobileNav() {
   const toggleBtn = document.getElementById('mobile-menu-toggle');
   const drawer = document.getElementById('mobile-nav-drawer');
+  const backdrop = document.getElementById('mobile-nav-backdrop');
   if (!toggleBtn || !drawer) return;
 
   function closeDrawer() {
     drawer.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    document.body.classList.remove('mobile-nav-open');
     toggleBtn.setAttribute('aria-expanded', 'false');
     toggleBtn.setAttribute('aria-label', 'Ouvrir le menu de navigation');
   }
 
   function openDrawer() {
     drawer.hidden = false;
+    if (backdrop) backdrop.hidden = false;
+    document.body.classList.add('mobile-nav-open');
     toggleBtn.setAttribute('aria-expanded', 'true');
     toggleBtn.setAttribute('aria-label', 'Fermer le menu de navigation');
   }
 
   toggleBtn.addEventListener('click', () => {
-    if (drawer.hidden) {
-      openDrawer();
-    } else {
-      closeDrawer();
-    }
+    if (drawer.hidden) openDrawer();
+    else closeDrawer();
   });
 
+  if (backdrop) {
+    backdrop.addEventListener('click', closeDrawer);
+  }
+
   drawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => closeDrawer());
+    link.addEventListener('click', closeDrawer);
   });
 
   document.addEventListener('keydown', (e) => {
@@ -231,17 +278,46 @@ function initMobileNav() {
     }
   });
 
-  document.addEventListener('click', (e) => {
-    if (!drawer.hidden && !drawer.contains(e.target) && !toggleBtn.contains(e.target)) {
-      closeDrawer();
-    }
-  });
-
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 768 && !drawer.hidden) {
       closeDrawer();
     }
   });
+}
+
+function initMobileStickyBar() {
+  const bar = document.getElementById('mobile-sticky-cta');
+  const hero = document.getElementById('hero');
+  const demo = document.getElementById('demo');
+  const footer = document.getElementById('site-footer');
+  if (!bar || !hero || typeof window.IntersectionObserver !== 'function') return;
+
+  let heroVisible = true;
+  let demoVisible = false;
+  let footerVisible = false;
+
+  function syncBar() {
+    const isMobile = window.innerWidth < 768;
+    const shouldShow = isMobile && !heroVisible && !demoVisible && !footerVisible && !document.body.classList.contains('mobile-nav-open');
+    bar.hidden = !shouldShow;
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === hero) heroVisible = entry.isIntersecting;
+        if (entry.target === demo) demoVisible = entry.isIntersecting;
+        if (entry.target === footer) footerVisible = entry.isIntersecting;
+      });
+      syncBar();
+    },
+    { threshold: 0.05 }
+  );
+
+  io.observe(hero);
+  if (demo) io.observe(demo);
+  if (footer) io.observe(footer);
+  window.addEventListener('resize', syncBar, { passive: true });
 }
 
 function initChameleonSync() {
@@ -277,13 +353,13 @@ function initChameleonSync() {
     const cleaned = String(rawName || '').trim().slice(0, 60);
     const displayName = cleaned || DEFAULT_SALON_NAME;
     const slug = slugifySalon(displayName);
-    const qrMarkup = buildSalonQrSvg(`https://stack-app.fr/r/${slug}`);
+    const qrMarkup = buildSalonQrSvg(`https://site.stack-app.fr/#exemple-${slug}`);
 
     nameTargets.forEach((el) => {
       el.textContent = displayName;
     });
     slugTargets.forEach((el) => {
-      el.textContent = `stack-app.fr/r/${slug}`;
+      el.textContent = `Aperçu · /r/${slug}`;
     });
     qrTargets.forEach((el) => {
       el.innerHTML = qrMarkup;
@@ -294,6 +370,7 @@ function initChameleonSync() {
       chip.classList.toggle('is-active', isMatch);
     });
 
+    // Pré-remplit #demo UNIQUEMENT lors d'une saisie manuelle dans l'input du Hero
     if (syncDemoField && demoSalonInput && !userEditedDemoField) {
       demoSalonInput.value = cleaned;
     }
@@ -311,14 +388,14 @@ function initChameleonSync() {
     });
   }
 
+  // Clic sur une puce d'exemple : met à jour le T600, le QR, la Clôture Z et l'iPhone, JAMAIS le formulaire #demo
   presetChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       const preset = chip.dataset.presetSalon;
       if (heroInput) {
         heroInput.value = preset;
       }
-      userEditedDemoField = false;
-      applySalonName(preset, { syncDemoField: true, flash: true });
+      applySalonName(preset, { syncDemoField: false, flash: true });
     });
   });
 }
@@ -328,6 +405,7 @@ function initTourGallery(openLightboxByIndex) {
   const indicator = document.getElementById('tour-tab-indicator');
   const windowTitleEl = document.getElementById('app-window-title');
   const zoomBtn = document.getElementById('tour-zoom-btn');
+  const mobileZoomBtns = Array.from(document.querySelectorAll('[data-open-active-lightbox]'));
   if (!tabList) return;
 
   const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
@@ -386,11 +464,18 @@ function initTourGallery(openLightboxByIndex) {
     });
   });
 
-  if (zoomBtn && typeof openLightboxByIndex === 'function') {
-    zoomBtn.addEventListener('click', () => {
-      openLightboxByIndex(appState.activeTourIndex, zoomBtn);
-    });
+  const openActive = (triggerEl) => {
+    if (typeof openLightboxByIndex === 'function') {
+      openLightboxByIndex(appState.activeTourIndex, triggerEl);
+    }
+  };
+
+  if (zoomBtn) {
+    zoomBtn.addEventListener('click', () => openActive(zoomBtn));
   }
+  mobileZoomBtns.forEach((btn) => {
+    btn.addEventListener('click', () => openActive(btn));
+  });
 
   const initialTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
   if (initialTab) {
@@ -502,7 +587,7 @@ function initTerminalShowcase() {
   if (buttons.length === 0) return;
 
   function setState(stateKey) {
-    const key = TERMINAL_CAPTIONS[stateKey] ? stateKey : 'accueil';
+    const key = TERMINAL_CAPTIONS[stateKey] ? stateKey : 'panier';
     buttons.forEach((btn) => {
       const active = btn.dataset.terminalState === key;
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -520,7 +605,88 @@ function initTerminalShowcase() {
     btn.addEventListener('click', () => setState(btn.dataset.terminalState));
   });
 
-  setState('accueil');
+  // Ouvre par défaut sur 02 · Panier pour éviter la répétition visuelle avec l'accueil du Hero
+  setState('panier');
+}
+
+function initIphoneClientPreview() {
+  const stepButtons = Array.from(document.querySelectorAll('[data-iphone-step]'));
+  const panels = Array.from(document.querySelectorAll('[data-iphone-panel]'));
+  const gotoButtons = Array.from(document.querySelectorAll('[data-iphone-goto]'));
+  if (stepButtons.length === 0 || panels.length === 0) return;
+
+  function setStep(idx) {
+    const target = Math.max(0, Math.min(panels.length - 1, Number(idx) || 0));
+    stepButtons.forEach((btn) => {
+      const active = Number(btn.dataset.iphoneStep) === target;
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    panels.forEach((panel) => {
+      panel.hidden = Number(panel.dataset.iphonePanel) !== target;
+    });
+  }
+
+  stepButtons.forEach((btn) => {
+    btn.addEventListener('click', () => setStep(btn.dataset.iphoneStep));
+  });
+  gotoButtons.forEach((btn) => {
+    btn.addEventListener('click', () => setStep(btn.dataset.iphoneGoto));
+  });
+
+  setStep(0);
+}
+
+function initRoiSimulator() {
+  const lapinsInput = document.getElementById('roi-lapins');
+  const ticketInput = document.getElementById('roi-ticket');
+  const lapinsOut = document.getElementById('roi-lapins-val');
+  const ticketOut = document.getElementById('roi-ticket-val');
+  const monthlyOut = document.getElementById('roi-monthly');
+  const yearlyOut = document.getElementById('roi-yearly');
+  const proCadenceOut = document.getElementById('roi-pro-cadence');
+  const proCostOut = document.getElementById('roi-pro-cost');
+  const netOut = document.getElementById('roi-net');
+  const costBar = document.getElementById('roi-bar-cost');
+  if (!lapinsInput || !ticketInput) return;
+
+  function updateRangeFill(input) {
+    const min = Number(input.min) || 0;
+    const max = Number(input.max) || 100;
+    const val = Number(input.value) || min;
+    const pct = ((val - min) / (max - min)) * 100;
+    input.style.setProperty('--range-pct', `${pct}%`);
+  }
+
+  function updateRoi() {
+    const lapins = Math.max(1, Math.min(12, Number(lapinsInput.value) || 2));
+    const ticket = Math.max(30, Math.min(120, Number(ticketInput.value) || 55));
+    const monthly = lapins * ticket;
+    const yearly = monthly * 12;
+    const isMonthly = appState.billingMode === 'mensuel';
+    const proCost = isMonthly ? 69 : 57.5;
+    const net = monthly - proCost;
+    const costPct = Math.min(100, Math.max(8, Math.round((proCost / Math.max(monthly, proCost)) * 100)));
+
+    updateRangeFill(lapinsInput);
+    updateRangeFill(ticketInput);
+
+    if (lapinsOut) lapinsOut.textContent = `${lapins}\u00A0RDV`;
+    if (ticketOut) ticketOut.textContent = formatEuroFr(ticket, 0);
+    if (monthlyOut) monthlyOut.textContent = formatEuroFr(monthly, 0);
+    if (yearlyOut) yearlyOut.textContent = `${formatEuroFr(yearly, 0)}/an`;
+    if (proCadenceOut) proCadenceOut.textContent = isMonthly ? 'Mensuel' : 'Annuel';
+    if (proCostOut) proCostOut.textContent = `${formatEuroFr(proCost, isMonthly ? 0 : 2)}/mois`;
+    if (costBar) costBar.style.width = `${costPct}%`;
+    if (netOut) {
+      const sign = net >= 0 ? '+' : '';
+      netOut.textContent = `${sign}${formatEuroFr(net, 2)}/mois`;
+    }
+  }
+
+  appState.updateRoiUi = updateRoi;
+  lapinsInput.addEventListener('input', updateRoi);
+  ticketInput.addEventListener('input', updateRoi);
+  updateRoi();
 }
 
 function initPricingAndDemoPlanSelector() {
@@ -595,6 +761,10 @@ function initPricingAndDemoPlanSelector() {
       if (unitEl) unitEl.textContent = values.unit;
       if (subEl) subEl.textContent = values.subline;
     });
+
+    if (typeof appState.updateRoiUi === 'function') {
+      appState.updateRoiUi();
+    }
 
     renderDemoPlanBar();
   }
@@ -719,6 +889,7 @@ function initScrollReveals() {
 
   document.documentElement.classList.add('reveal-ready');
 
+  // Déclenchement très anticipé (rootMargin +160px, threshold 0.01) pour zéro vide blanc au scroll
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -728,7 +899,7 @@ function initScrollReveals() {
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
+    { threshold: 0.01, rootMargin: '0px 0px 160px 0px' }
   );
 
   revealNodes.forEach((node) => observer.observe(node));
@@ -743,7 +914,7 @@ function initScrollReveals() {
           }
         });
       },
-      { threshold: 0.35 }
+      { threshold: 0.1, rootMargin: '0px 0px 120px 0px' }
     );
     barObserver.observe(clotureBar);
   }
@@ -816,7 +987,6 @@ function initDemoForm() {
     submitBtn.textContent = 'Envoi en cours...';
 
     try {
-      // Schema strict 100% compatible avec POST /api/public/site/demo-request
       const response = await fetch(`${API_URL}/api/public/site/demo-request`, {
         method: 'POST',
         headers: {
@@ -863,13 +1033,18 @@ function initDemoForm() {
 document.addEventListener('DOMContentLoaded', () => {
   bindAppLinks(document);
   bindImageFallbacks();
+  initOptionalFounderPhotos();
+  initClotureAmounts();
   preloadTourImagesOnIdle();
   initScrollProgressAndSpy();
   initMobileNav();
+  initMobileStickyBar();
   initChameleonSync();
   const openLightboxByIndex = initLightbox();
   initTourGallery(openLightboxByIndex);
   initTerminalShowcase();
+  initIphoneClientPreview();
+  initRoiSimulator();
   initPricingAndDemoPlanSelector();
   initCopyButtons();
   initScrollReveals();
