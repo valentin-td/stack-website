@@ -9,6 +9,81 @@ import { bindAppLinks, getApiUrl } from '../lib/appUrl.js';
 const API_URL = getApiUrl();
 const DEFAULT_SALON_NAME = 'Atelier 24';
 
+const COMPTA_STEPS = [
+  {
+    time: '21:45 · Avant',
+    title: 'Fini les soirées à recompter et pointer',
+    desc: 'Entre les tickets du terminal, les acomptes en ligne et les espèces, vérifier la caisse en fin de journée mangeait votre soirée. STACK relie chaque encaissement à la source.'
+  },
+  {
+    time: '19:30 · Clôture Z',
+    title: 'Les trois flux tombent juste sur 0,00\u00A0€ d’écart',
+    desc: 'Carte bancaire, acomptes déjà versés et espèces se réconcilient en direct. Un tap en fin de journée suffit pour valider la clôture sans calculatrice.'
+  },
+  {
+    time: '1er du mois · 08:00',
+    title: 'Votre comptable reçoit tout sans que vous y pensiez',
+    desc: 'Chaque début de mois, votre bilan PDF et votre export FEC partent automatiquement vers votre cabinet comptable. Rien à télécharger, rien à oublier.'
+  }
+];
+
+const GOOGLE_STEPS = [
+  {
+    time: 'Départ · 5e position',
+    title: 'Des clients ravis qui oublient de laisser un avis',
+    desc: 'La majorité de vos clients sortent enchantés mais n’ouvrent jamais Google une fois rentrés chez eux. Votre fiche reste sous-exposée malgré la qualité de votre travail.',
+    rank: 5,
+    rankLabel: '5e position',
+    rating: 4.3,
+    reviews: 34,
+    // Position (0..4) de notre salon et des 4 lignes anonymes (zéro trou sur #1)
+    targetSlot: 4,
+    anonSlots: [0, 1, 2, 3],
+    anonRanks: [1, 2, 3, 4],
+    mode: 'rank'
+  },
+  {
+    time: 'Progression · 2e position',
+    title: 'Les avis récents font grimper votre note chaque semaine',
+    desc: 'En sollicitant vos clients juste après l’encaissement, votre volume d’avis authentiques décolle et votre salon dépasse progressivement les fiches voisines sur Google Maps.',
+    rank: 2,
+    rankLabel: '2e position',
+    rating: 4.7,
+    reviews: 112,
+    // La ligne anonyme #1 reste bien affichée en position 0 (#1) !
+    targetSlot: 1,
+    anonSlots: [0, 2, 3, 4],
+    anonRanks: [1, 3, 4, 5],
+    mode: 'rank'
+  },
+  {
+    time: 'En tête · 1re position',
+    title: 'Votre salon passe en haut des recherches locales',
+    desc: 'Avec une note solide et un flux continu de retours récents, vous captez les nouveaux clients du quartier directement depuis Google, sans payer de commission à un annuaire.',
+    rank: 1,
+    rankLabel: '1re position',
+    rating: 4.9,
+    reviews: 186,
+    targetSlot: 0,
+    anonSlots: [1, 2, 3, 4],
+    anonRanks: [2, 3, 4, 5],
+    mode: 'rank'
+  },
+  {
+    time: 'Écoute à chaud',
+    title: 'Un dialogue direct avec chaque client qui sort du fauteuil',
+    desc: 'Les clients ravis publient sur votre fiche Google en un geste. Si un détail n’a pas été parfait, le canal de retour privé vous alerte immédiatement pour échanger et fidéliser.',
+    rank: 1,
+    rankLabel: '1re position',
+    rating: 4.9,
+    reviews: 186,
+    targetSlot: 0,
+    anonSlots: [1, 2, 3, 4],
+    anonRanks: [2, 3, 4, 5],
+    mode: 'loop'
+  }
+];
+
 const TOUR_SCREENS = [
   {
     key: 'agenda',
@@ -16,7 +91,11 @@ const TOUR_SCREENS = [
     src: '/assets/tour/tour-agenda.png',
     alt: 'Capture réelle de l’agenda STACK',
     caption: '1 / 4 · Agenda — Planning collaborateurs et acomptes anti-lapin',
-    defaultHotspot: 'ag-1'
+    highlights: [
+      '<strong>Vue par collaborateur :</strong> filtrez votre équipe en un tap ou bloquez une absence.',
+      '<strong>Acomptes anti-lapin :</strong> chaque réservation en ligne sécurisée verrouille le créneau.',
+      '<strong>Rappels SMS automatiques :</strong> envoyés 24\u00A0h avant sous le nom de votre salon.'
+    ]
   },
   {
     key: 'caisse',
@@ -24,7 +103,11 @@ const TOUR_SCREENS = [
     src: '/assets/tour/tour-caisse.png',
     alt: 'Capture réelle de la caisse STACK',
     caption: '2 / 4 · Caisse — Encaissement relié en direct au TPE T600',
-    defaultHotspot: 'ca-1'
+    highlights: [
+      '<strong>Acompte déjà déduit :</strong> le reste à payer exact part sur le T600 en un tap.',
+      '<strong>Revente produits &amp; stocks :</strong> scannez un produit, le stock se met à jour seul.',
+      '<strong>Tickets &amp; fidélité :</strong> historique client et cartes cadeaux synchronisés.'
+    ]
   },
   {
     key: 'compta',
@@ -32,7 +115,11 @@ const TOUR_SCREENS = [
     src: '/assets/tour/tour-compta.png',
     alt: 'Capture réelle de la comptabilité STACK',
     caption: '3 / 4 · Comptabilité — Clôture Z, bilan PDF et export FEC mensuel',
-    defaultHotspot: 'co-1'
+    highlights: [
+      '<strong>Clôture Z à 0,00\u00A0€ d’écart :</strong> CB, acomptes et espèces rapprochés sans tableur.',
+      '<strong>Pilotage en direct :</strong> chiffre d’affaires, dépenses et marge visibles à l’instant.',
+      '<strong>Envoi comptable auto :</strong> bilan PDF + export FEC transmis chaque 1er à 08:00.'
+    ]
   },
   {
     key: 'equipe',
@@ -40,20 +127,13 @@ const TOUR_SCREENS = [
     src: '/assets/tour/tour-equipe.png',
     alt: 'Capture réelle de l’écran Équipe et Primes STACK',
     caption: '4 / 4 · Équipe — Suivi collaborateurs, codes PIN et primes',
-    defaultHotspot: 'eq-1'
+    highlights: [
+      '<strong>Performances individuelles :</strong> suivez CA prestations et revente par collaborateur.',
+      '<strong>Primes &amp; export paie :</strong> calcul automatique sans feuille Excel en fin de mois.',
+      '<strong>Accès PIN dédiés :</strong> droits sur-mesure, absences et pointeuse en Premium.'
+    ]
   }
 ];
-
-const HOTSPOT_COPY = {
-  'ag-1': '<strong>Vue par collaborateur :</strong> filtrez votre équipe en un tap, bloquez une absence ou ajoutez un rendez-vous pris par téléphone en 3 secondes.',
-  'ag-2': '<strong>Créneaux verrouillés par acompte :</strong> chaque réservation en ligne sécurisée apparaît directement dans le planning avec son rappel SMS programmé.',
-  'ca-1': '<strong>Revente produits &amp; stocks :</strong> ajoutez un soin ou un produit au ticket ; le stock se met à jour automatiquement.',
-  'ca-2': '<strong>Encaissement relié au T600 :</strong> l’acompte est déjà déduit, un tap pousse le reste à payer exact sur le terminal.',
-  'co-1': '<strong>Pilotage en temps réel :</strong> chiffre d’affaires, dépenses et marge nette calculés sans tableur.',
-  'co-2': '<strong>Clôture Z &amp; export FEC :</strong> le bilan PDF et les écritures comptables partent seuls vers votre cabinet chaque 1er du mois.',
-  'eq-1': '<strong>Indicateurs individuels :</strong> suivez rendez-vous, chiffre d’affaires et satisfaction pour chaque membre de l’équipe.',
-  'eq-2': '<strong>Primes &amp; accès PIN :</strong> calcul transparent des primes sur prestations et ventes, avec accès dédié par collaborateur.'
-};
 
 const PRICING_DATA = {
   annuel: {
@@ -102,11 +182,19 @@ const appState = {
   activeTourIndex: 0,
   billingMode: 'annuel',
   selectedPlan: null,
-  updateRoiUi: null
+  updateRoiUi: null,
+  renderModalPlanBar: null,
+  openDemoModal: null
 };
+
+const desktopScrollSyncers = [];
 
 function prefersReducedMotion() {
   return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function isMobileMode() {
+  return window.innerWidth < 768;
 }
 
 function bindImageFallbacks() {
@@ -116,9 +204,7 @@ function bindImageFallbacks() {
       if (target) target.classList.add('is-fallback');
     };
     img.addEventListener('error', markFallback);
-    if (img.complete && img.naturalWidth === 0) {
-      markFallback();
-    }
+    if (img.complete && img.naturalWidth === 0) markFallback();
   });
 }
 
@@ -138,7 +224,44 @@ function preloadTourImagesOnIdle() {
 }
 
 /* --------------------------------------------------------------------------
-   Navigation, scroll progress, scrollspy & subtle Hero parallax (60 fps rAF)
+   ACTE 1 — Masquage double bouton Hero / Navbar + micro-animation Hero
+   -------------------------------------------------------------------------- */
+function initHeroVisibilityAndIntro() {
+  const heroCta = document.getElementById('hero-cta-primary');
+  if (heroCta && typeof window.IntersectionObserver === 'function') {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          document.body.classList.toggle('hero-cta-visible', entry.isIntersecting);
+        });
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(heroCta);
+  } else {
+    document.body.classList.remove('hero-cta-visible');
+  }
+
+  // Micro-animation d'ouverture : compteur Hero qui se cale sur 0,00 € d'écart
+  const heroGap = document.getElementById('hero-gap-figure');
+  if (heroGap && !prefersReducedMotion()) {
+    const startVal = 18.4;
+    const duration = 480;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = p >= 1 ? 0 : startVal * (1 - eased);
+      heroGap.textContent = `${formatEuroFr(val < 0.05 ? 0 : val, 2)} d'écart`;
+      if (p < 1) window.requestAnimationFrame(tick);
+      else heroGap.textContent = `${formatEuroFr(0, 2)} d'écart`;
+    };
+    window.requestAnimationFrame(tick);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Moteur Scroll 60 fps (barre de progression, scrollspy, parallaxe, scrolly desktop)
    -------------------------------------------------------------------------- */
 function initScrollEngine() {
   const progressBar = document.getElementById('scroll-progress-bar');
@@ -180,11 +303,10 @@ function initScrollEngine() {
       else sec.link.removeAttribute('aria-current');
     });
 
-    // Léger parallaxe Hero sur desktop (zéro jitter iOS, désactivé si reduced-motion)
     if (!prefersReducedMotion() && window.innerWidth >= 960 && scrollY < 900) {
       heroCards.forEach((card) => {
         const speed = Number(card.dataset.parallax) || 0;
-        card.style.transform = `translate3d(0, ${Math.round(scrollY * speed * -0.25)}px, 0)`;
+        card.style.transform = `translate3d(0, ${Math.round(scrollY * speed * -0.22)}px, 0)`;
       });
     } else if (heroCards.length > 0) {
       heroCards.forEach((card) => {
@@ -192,12 +314,16 @@ function initScrollEngine() {
       });
     }
 
-    // Révélation subtile du filigrane géant STACK en bas de page
+    // Révélation subtile du filigrane sculptural STACK en pied de page
     if (watermark && !prefersReducedMotion()) {
       const rect = watermark.getBoundingClientRect();
       const vis = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / 260));
-      watermark.style.opacity = (0.015 + vis * 0.04).toFixed(3);
-      watermark.style.transform = `translate3d(0, ${Math.round((1 - vis) * 16)}px, 0)`;
+      watermark.style.transform = `translate3d(0, ${Math.round((1 - vis) * 14)}px, 0)`;
+    }
+
+    // Scrollytelling déterministe STRICTEMENT sur desktop (>= 768px)
+    if (!isMobileMode()) {
+      desktopScrollSyncers.forEach((fn) => fn());
     }
   }
 
@@ -241,7 +367,7 @@ function initMobileNav() {
   });
 
   if (backdrop) backdrop.addEventListener('click', closeDrawer);
-  drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+  drawer.querySelectorAll('a, button').forEach((el) => el.addEventListener('click', closeDrawer));
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !drawer.hidden) {
@@ -255,17 +381,97 @@ function initMobileNav() {
   });
 }
 
+/* Helper déterministe : quel chapitre est le plus proche de 42% du viewport */
+function pickDeterministicChapterIndex(chapters) {
+  const focusY = window.innerHeight * 0.42;
+  let bestIdx = 0;
+  let bestDist = Infinity;
+  chapters.forEach((ch, idx) => {
+    const rect = ch.getBoundingClientRect();
+    const center = rect.top + rect.height * 0.5;
+    const dist = Math.abs(center - focusY);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
+}
+
+/* Helper lecture auto lente sur mobile (4,5s), mise en pause dès tout toucher/clic */
+function attachMobileAutoAdvance(sectionEl, getStep, stepCount, onAdvance) {
+  if (!sectionEl || prefersReducedMotion()) return;
+  let paused = false;
+  let visible = false;
+  let timerId = null;
+
+  const stopForever = () => {
+    paused = true;
+    if (timerId) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  sectionEl.addEventListener('pointerdown', stopForever, { passive: true });
+  sectionEl.addEventListener('touchstart', stopForever, { passive: true });
+  sectionEl.addEventListener('click', stopForever);
+
+  const syncTimer = () => {
+    if (paused || !visible || !isMobileMode()) {
+      if (timerId) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+      return;
+    }
+    if (!timerId) {
+      timerId = window.setInterval(() => {
+        if (paused || !visible || !isMobileMode()) {
+          window.clearInterval(timerId);
+          timerId = null;
+          return;
+        }
+        onAdvance((getStep() + 1) % stepCount);
+      }, 4500);
+    }
+  };
+
+  if (typeof window.IntersectionObserver === 'function') {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          visible = entry.isIntersecting;
+          syncTimer();
+        });
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(sectionEl);
+  }
+
+  window.addEventListener('resize', syncTimer, { passive: true });
+}
+
 /* --------------------------------------------------------------------------
-   ACTE 2 — Scrollytelling Sticky Comptabilité (0,00 € d'écart + FEC 08:00)
+   ACTE 2 — Clôture automatique (3 étapes strictes, atterrissage garanti 0,00 €)
    -------------------------------------------------------------------------- */
 function initComptaScrolly() {
+  const sectionEl = document.getElementById('comptabilite');
   const chapters = Array.from(document.querySelectorAll('[data-compta-step]'));
   const scenes = Array.from(document.querySelectorAll('[data-compta-scene]'));
   const dotBtns = Array.from(document.querySelectorAll('[data-compta-goto]'));
   const gapEl = document.getElementById('compta-gap-counter');
+
+  const progressFill = document.getElementById('compta-progress-fill');
+  const mobileTime = document.getElementById('compta-mobile-time');
+  const mobileTitle = document.getElementById('compta-mobile-title');
+  const mobileDesc = document.getElementById('compta-mobile-desc');
+  const mobileCount = document.getElementById('compta-mobile-count');
+  const nextBtn = document.getElementById('compta-next-btn');
+
   if (chapters.length === 0 || scenes.length === 0) return;
 
-  // Formatage Safari-safe des montants de la journée d'exemple
   const amtMap = {
     'compta-total': formatEuroFr(1250, 2),
     'compta-cb': formatEuroFr(850, 2),
@@ -279,31 +485,66 @@ function initComptaScrolly() {
 
   let activeStep = -1;
   let counterRaf = null;
+  let counterGuard = null;
+  let animRunId = 0;
+  let manualLockUntil = 0;
+
+  function cancelGapAnim() {
+    animRunId += 1;
+    if (counterRaf) {
+      window.cancelAnimationFrame(counterRaf);
+      counterRaf = null;
+    }
+    if (counterGuard) {
+      window.clearTimeout(counterGuard);
+      counterGuard = null;
+    }
+    if (gapEl) {
+      gapEl.textContent = `${formatEuroFr(0, 2)} d'écart`;
+    }
+  }
 
   function animateGapToZero() {
+    cancelGapAnim();
     if (!gapEl) return;
-    if (counterRaf) window.cancelAnimationFrame(counterRaf);
+    const finalLabel = `${formatEuroFr(0, 2)} d'écart`;
     if (prefersReducedMotion()) {
-      gapEl.textContent = `${formatEuroFr(0, 2)} d'écart`;
+      gapEl.textContent = finalLabel;
       return;
     }
-    const startVal = 47.5;
-    const duration = 560;
+    const runId = animRunId;
+    const startVal = 36.4;
+    const duration = 300;
     const t0 = performance.now();
     const tick = (now) => {
+      if (runId !== animRunId) return;
       const p = Math.min(1, (now - t0) / duration);
+      if (p >= 1) {
+        gapEl.textContent = finalLabel;
+        counterRaf = null;
+        return;
+      }
       const eased = 1 - Math.pow(1 - p, 3);
       const cur = startVal * (1 - eased);
       gapEl.textContent = `${formatEuroFr(cur < 0.05 ? 0 : cur, 2)} d'écart`;
-      if (p < 1) counterRaf = window.requestAnimationFrame(tick);
+      counterRaf = window.requestAnimationFrame(tick);
     };
     counterRaf = window.requestAnimationFrame(tick);
+    counterGuard = window.setTimeout(() => {
+      if (runId === animRunId) {
+        if (counterRaf) window.cancelAnimationFrame(counterRaf);
+        counterRaf = null;
+        gapEl.textContent = finalLabel;
+      }
+    }, duration + 40);
   }
 
   function setStep(idx) {
-    const target = Math.max(0, Math.min(scenes.length - 1, Number(idx) || 0));
+    const target = Math.max(0, Math.min(COMPTA_STEPS.length - 1, Number(idx) || 0));
     if (target === activeStep) return;
     activeStep = target;
+
+    cancelGapAnim();
 
     chapters.forEach((ch) => {
       ch.classList.toggle('is-active', Number(ch.dataset.comptaStep) === target);
@@ -311,11 +552,22 @@ function initComptaScrolly() {
     scenes.forEach((sc) => {
       const show = Number(sc.dataset.comptaScene) === target;
       sc.hidden = !show;
-      sc.classList.toggle('is-active', show);
     });
     dotBtns.forEach((btn) => {
       btn.setAttribute('aria-selected', Number(btn.dataset.comptaGoto) === target ? 'true' : 'false');
     });
+
+    const meta = COMPTA_STEPS[target];
+    if (progressFill) progressFill.style.width = `${((target + 1) / COMPTA_STEPS.length) * 100}%`;
+    if (mobileTime) mobileTime.textContent = meta.time;
+    if (mobileTitle) mobileTitle.textContent = meta.title;
+    if (mobileDesc) mobileDesc.textContent = meta.desc;
+    if (mobileCount) mobileCount.textContent = `${target + 1} / ${COMPTA_STEPS.length}`;
+    if (nextBtn) {
+      nextBtn.innerHTML = target === COMPTA_STEPS.length - 1
+        ? '<span>Revenir au début</span><span aria-hidden="true">&circlearrowleft;</span>'
+        : '<span>Étape suivante</span><span aria-hidden="true">&rarr;</span>';
+    }
 
     if (target === 1) {
       animateGapToZero();
@@ -323,37 +575,47 @@ function initComptaScrolly() {
   }
 
   dotBtns.forEach((btn) => {
-    btn.addEventListener('click', () => setStep(btn.dataset.comptaGoto));
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.comptaGoto) || 0;
+      manualLockUntil = Date.now() + 850;
+      setStep(idx);
+      if (!isMobileMode() && chapters[idx]) {
+        chapters[idx].scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
   });
 
   chapters.forEach((ch) => {
-    ch.addEventListener('click', () => setStep(ch.dataset.comptaStep));
+    ch.addEventListener('click', () => {
+      manualLockUntil = Date.now() + 850;
+      setStep(ch.dataset.comptaStep);
+    });
   });
 
-  if (typeof window.IntersectionObserver === 'function') {
-    const io = new IntersectionObserver(
-      (entries) => {
-        let best = null;
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
-            best = entry;
-          }
-        });
-        if (best) setStep(best.target.dataset.comptaStep);
-      },
-      { threshold: [0.35, 0.65], rootMargin: '-28% 0px -28% 0px' }
-    );
-    chapters.forEach((ch) => io.observe(ch));
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      setStep((activeStep + 1) % COMPTA_STEPS.length);
+    });
   }
+
+  desktopScrollSyncers.push(() => {
+    if (!sectionEl || Date.now() < manualLockUntil) return;
+    const rect = sectionEl.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    setStep(pickDeterministicChapterIndex(chapters));
+  });
+
+  attachMobileAutoAdvance(sectionEl, () => Math.max(0, activeStep), COMPTA_STEPS.length, setStep);
 
   setStep(0);
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 3 — Scrollytelling Sticky Avis Google (4,3 -> 4,9 & rang 5e -> 1er)
+   ACTE 3 — Visibilité locale Google (4 états stricts, zéro ligne #1 vide)
             + Boucle d'écoute client à chaud
    -------------------------------------------------------------------------- */
 function initGoogleScrolly() {
+  const sectionEl = document.getElementById('avis-google');
   const chapters = Array.from(document.querySelectorAll('[data-google-step]'));
   const dotBtns = Array.from(document.querySelectorAll('[data-google-goto]'));
   const rankView = document.getElementById('google-rank-view');
@@ -368,67 +630,109 @@ function initGoogleScrolly() {
   const rowRating = document.getElementById('google-row-rating');
   const anonRows = Array.from(document.querySelectorAll('[data-anon-row]'));
 
+  const progressFill = document.getElementById('google-progress-fill');
+  const mobileTime = document.getElementById('google-mobile-time');
+  const mobileTitle = document.getElementById('google-mobile-title');
+  const mobileDesc = document.getElementById('google-mobile-desc');
+  const mobileCount = document.getElementById('google-mobile-count');
+  const nextBtn = document.getElementById('google-next-btn');
+
   if (chapters.length === 0 || !rankView || !loopView) return;
 
   let activeStep = -1;
+  let curRating = 4.3;
+  let curReviews = 34;
   let scoreRaf = null;
+  let scoreGuard = null;
+  let animRunId = 0;
+  let manualLockUntil = 0;
 
-  function renderGoogleProgress(progress) {
-    // progress 0 => 4,3 (34 avis, 5e) ; progress 1 => 4,9 (186 avis, 1er)
-    const p = Math.min(1, Math.max(0, progress));
-    const rating = 4.3 + 0.6 * p;
-    const reviews = Math.round(34 + 152 * p);
-    const rankNum = Math.max(1, Math.round(5 - 4 * p));
-    const ratingStr = formatMontantFr(rating, 1);
-
+  function applyMetrics(ratingVal, reviewsVal, state) {
+    const ratingStr = formatMontantFr(ratingVal, 1);
     if (scoreNum) scoreNum.textContent = ratingStr;
-    if (starsFill) starsFill.style.width = `${(rating / 5) * 100}%`;
-    if (reviewsCount) reviewsCount.textContent = `(${reviews} avis)`;
-    if (rankPill) {
-      rankPill.textContent = rankNum === 1 ? '1re position' : `${rankNum}e position`;
-      rankPill.classList.toggle('is-first', rankNum === 1);
-    }
-    if (rowPos) rowPos.textContent = `#${rankNum}`;
+    if (starsFill) starsFill.style.width = `${(ratingVal / 5) * 100}%`;
+    if (reviewsCount) reviewsCount.textContent = `(${Math.round(reviewsVal)} avis)`;
     if (rowRating) rowRating.textContent = `${ratingStr} ★`;
+    if (rankPill) {
+      rankPill.textContent = state.rankLabel;
+      rankPill.classList.toggle('is-first', state.rank === 1);
+    }
+    if (rowPos) rowPos.textContent = `#${state.rank}`;
+  }
 
-    // Déplacement physique fluide du salon de la 5e place à la 1re place
+  function applyRowPositions(state) {
     const rowHeight = 44;
     if (movingRow) {
-      const yOffset = (1 - p) * (rowHeight * 4);
-      movingRow.style.transform = `translate3d(0, ${yOffset.toFixed(1)}px, 0)`;
-      movingRow.classList.toggle('is-winner', p > 0.75);
+      movingRow.style.transform = `translate3d(0, ${state.targetSlot * rowHeight}px, 0)`;
+      movingRow.classList.toggle('is-winner', state.rank === 1);
     }
     anonRows.forEach((row, idx) => {
-      // Quand p passe de 0 -> 1, les 4 lignes anonymes descendent d'un cran (0 -> 44px)
-      const shift = p * rowHeight;
-      row.style.transform = `translate3d(0, ${(idx * rowHeight + shift).toFixed(1)}px, 0)`;
+      const slot = state.anonSlots[idx] ?? idx;
+      const rankNum = state.anonRanks[idx] ?? idx + 1;
+      row.style.transform = `translate3d(0, ${slot * rowHeight}px, 0)`;
       const posEl = row.querySelector('.google-row-pos');
-      if (posEl) posEl.textContent = `#${idx + (p > 0.5 ? 2 : 1)}`;
+      if (posEl) posEl.textContent = `#${rankNum}`;
     });
   }
 
-  function animateGoogleTo(targetP) {
-    if (scoreRaf) window.cancelAnimationFrame(scoreRaf);
+  function animateMetricsTo(state) {
+    animRunId += 1;
+    if (scoreRaf) {
+      window.cancelAnimationFrame(scoreRaf);
+      scoreRaf = null;
+    }
+    if (scoreGuard) {
+      window.clearTimeout(scoreGuard);
+      scoreGuard = null;
+    }
     if (prefersReducedMotion()) {
-      renderGoogleProgress(targetP);
+      curRating = state.rating;
+      curReviews = state.reviews;
+      applyMetrics(state.rating, state.reviews, state);
       return;
     }
-    const startP = targetP === 1 ? 0 : 1;
-    const duration = 760;
+    const runId = animRunId;
+    const fromRating = curRating;
+    const fromReviews = curReviews;
+    const toRating = state.rating;
+    const toReviews = state.reviews;
+    const duration = 300;
     const t0 = performance.now();
+
     const tick = (now) => {
-      const t = Math.min(1, (now - t0) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      renderGoogleProgress(startP + (targetP - startP) * eased);
-      if (t < 1) scoreRaf = window.requestAnimationFrame(tick);
+      if (runId !== animRunId) return;
+      const p = Math.min(1, (now - t0) / duration);
+      if (p >= 1) {
+        curRating = toRating;
+        curReviews = toReviews;
+        applyMetrics(toRating, toReviews, state);
+        scoreRaf = null;
+        return;
+      }
+      const eased = 1 - Math.pow(1 - p, 3);
+      curRating = fromRating + (toRating - fromRating) * eased;
+      curReviews = fromReviews + (toReviews - fromReviews) * eased;
+      applyMetrics(curRating, curReviews, state);
+      scoreRaf = window.requestAnimationFrame(tick);
     };
     scoreRaf = window.requestAnimationFrame(tick);
+    scoreGuard = window.setTimeout(() => {
+      if (runId === animRunId) {
+        if (scoreRaf) window.cancelAnimationFrame(scoreRaf);
+        scoreRaf = null;
+        curRating = toRating;
+        curReviews = toReviews;
+        applyMetrics(toRating, toReviews, state);
+      }
+    }, duration + 40);
   }
 
   function setStep(idx) {
-    const target = Math.max(0, Math.min(2, Number(idx) || 0));
+    const target = Math.max(0, Math.min(GOOGLE_STEPS.length - 1, Number(idx) || 0));
     if (target === activeStep) return;
     activeStep = target;
+
+    const state = GOOGLE_STEPS[target];
 
     chapters.forEach((ch) => {
       ch.classList.toggle('is-active', Number(ch.dataset.googleStep) === target);
@@ -437,45 +741,72 @@ function initGoogleScrolly() {
       btn.setAttribute('aria-selected', Number(btn.dataset.googleGoto) === target ? 'true' : 'false');
     });
 
-    if (target === 0) {
-      rankView.hidden = false;
-      loopView.hidden = true;
-      renderGoogleProgress(0);
-    } else if (target === 1) {
-      rankView.hidden = false;
-      loopView.hidden = true;
-      animateGoogleTo(1);
-    } else {
+    if (state.mode === 'loop') {
       rankView.hidden = true;
       loopView.hidden = false;
+    } else {
+      rankView.hidden = false;
+      loopView.hidden = true;
+      applyRowPositions(state);
+      animateMetricsTo(state);
+    }
+
+    if (progressFill) progressFill.style.width = `${((target + 1) / GOOGLE_STEPS.length) * 100}%`;
+    if (mobileTime) mobileTime.textContent = state.time;
+    if (mobileTitle) mobileTitle.textContent = state.title;
+    if (mobileDesc) mobileDesc.textContent = state.desc;
+    if (mobileCount) mobileCount.textContent = `${target + 1} / ${GOOGLE_STEPS.length}`;
+    if (nextBtn) {
+      nextBtn.innerHTML = target === GOOGLE_STEPS.length - 1
+        ? '<span>Revenir au début</span><span aria-hidden="true">&circlearrowleft;</span>'
+        : '<span>Étape suivante</span><span aria-hidden="true">&rarr;</span>';
     }
   }
 
-  dotBtns.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.googleGoto)));
-  chapters.forEach((ch) => ch.addEventListener('click', () => setStep(ch.dataset.googleStep)));
+  dotBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.googleGoto) || 0;
+      manualLockUntil = Date.now() + 850;
+      setStep(idx);
+      if (!isMobileMode() && chapters[idx]) {
+        chapters[idx].scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
+  });
 
-  if (typeof window.IntersectionObserver === 'function') {
-    const io = new IntersectionObserver(
-      (entries) => {
-        let best = null;
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
-            best = entry;
-          }
-        });
-        if (best) setStep(best.target.dataset.googleStep);
-      },
-      { threshold: [0.35, 0.65], rootMargin: '-28% 0px -28% 0px' }
-    );
-    chapters.forEach((ch) => io.observe(ch));
+  chapters.forEach((ch) => {
+    ch.addEventListener('click', () => {
+      manualLockUntil = Date.now() + 850;
+      setStep(ch.dataset.googleStep);
+    });
+  });
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      setStep((activeStep + 1) % GOOGLE_STEPS.length);
+    });
   }
 
+  desktopScrollSyncers.push(() => {
+    if (!sectionEl || Date.now() < manualLockUntil) return;
+    const rect = sectionEl.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    setStep(pickDeterministicChapterIndex(chapters));
+  });
+
+  attachMobileAutoAdvance(sectionEl, () => Math.max(0, activeStep), GOOGLE_STEPS.length, setStep);
+
+  // Initialisation immédiate sans animation
+  const initState = GOOGLE_STEPS[0];
+  applyRowPositions(initState);
+  applyMetrics(initState.rating, initState.reviews, initState);
   setStep(0);
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 4 — Aperçu nom de salon (JAMAIS synchronisé avec #demo), iPhone,
-            Interface + Hotspots + Lightbox
+   ACTE 4 — Aperçu nom de salon (JAMAIS synchronisé avec #demo ni modale),
+            Mockup iPhone (1 seul écran visible + slide iOS), T600 interactif,
+            Interface produit (zéro bouton + overlay) + Lightbox HD
    -------------------------------------------------------------------------- */
 function initPreviewSalonName() {
   const input = document.getElementById('preview-salon-input');
@@ -496,32 +827,122 @@ function initIphoneClientPreview() {
   const gotoButtons = Array.from(document.querySelectorAll('[data-iphone-goto]'));
   if (stepButtons.length === 0 || panels.length === 0) return;
 
-  function setStep(idx) {
+  let currentStep = 0;
+
+  function setStep(idx, animate = true) {
     const target = Math.max(0, Math.min(panels.length - 1, Number(idx) || 0));
+    const direction = target >= currentStep ? 'slide-next' : 'slide-prev';
+    currentStep = target;
+
     stepButtons.forEach((btn) => {
       btn.setAttribute('aria-selected', Number(btn.dataset.iphoneStep) === target ? 'true' : 'false');
     });
+
     panels.forEach((panel) => {
-      panel.hidden = Number(panel.dataset.iphonePanel) !== target;
+      const isMatch = Number(panel.dataset.iphonePanel) === target;
+      panel.hidden = !isMatch;
+      panel.setAttribute('aria-hidden', isMatch ? 'false' : 'true');
+      panel.classList.remove('slide-next', 'slide-prev', 'is-active');
+      if (isMatch) {
+        panel.classList.add('is-active');
+        if (animate && !prefersReducedMotion()) {
+          void panel.offsetWidth;
+          panel.classList.add(direction);
+        }
+      }
     });
   }
 
-  stepButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneStep)));
-  gotoButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneGoto)));
-  setStep(0);
+  stepButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneStep, true)));
+  gotoButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneGoto, true)));
+  setStep(0, false);
 }
 
-function initTourGalleryAndHotspots(openLightboxByIndex) {
+function initInteractiveT600() {
+  const stage = document.getElementById('t600-stage');
+  const tapBtn = document.getElementById('t600-tap-btn');
+  if (!stage || !tapBtn) return;
+
+  const states = Array.from(stage.querySelectorAll('[data-t600-state]'));
+  const starBtns = Array.from(stage.querySelectorAll('[data-t600-rate]'));
+  const replayBtns = Array.from(stage.querySelectorAll('[data-t600-replay]'));
+  let timers = [];
+
+  function clearTimers() {
+    timers.forEach((id) => window.clearTimeout(id));
+    timers = [];
+  }
+
+  function showState(name) {
+    states.forEach((el) => {
+      el.hidden = el.dataset.t600State !== name;
+    });
+  }
+
+  function setLitStars(count) {
+    starBtns.forEach((btn) => {
+      btn.classList.toggle('is-lit', Number(btn.dataset.t600Rate) <= count);
+    });
+  }
+
+  tapBtn.addEventListener('click', () => {
+    clearTimers();
+    if (prefersReducedMotion()) {
+      showState('paid');
+      timers.push(window.setTimeout(() => showState('pulse'), 900));
+      return;
+    }
+    showState('nfc');
+    timers.push(
+      window.setTimeout(() => {
+        showState('paid');
+        timers.push(
+          window.setTimeout(() => {
+            setLitStars(0);
+            showState('pulse');
+          }, 1100)
+        );
+      }, 500)
+    );
+  });
+
+  starBtns.forEach((btn) => {
+    const rating = Number(btn.dataset.t600Rate) || 5;
+    btn.addEventListener('mouseenter', () => setLitStars(rating));
+    btn.addEventListener('focus', () => setLitStars(rating));
+    btn.addEventListener('click', () => {
+      clearTimers();
+      setLitStars(rating);
+      showState(rating >= 4 ? 'google' : 'private');
+    });
+  });
+
+  const starPicker = stage.querySelector('.t600-star-picker');
+  if (starPicker) {
+    starPicker.addEventListener('mouseleave', () => setLitStars(0));
+  }
+
+  replayBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clearTimers();
+      setLitStars(0);
+      showState('panier');
+    });
+  });
+
+  showState('panier');
+}
+
+function initTourGallery(openLightboxByIndex) {
   const tabList = document.getElementById('tour-tabs');
   const indicator = document.getElementById('tour-tab-indicator');
   const windowTitleEl = document.getElementById('app-window-title');
   const zoomBtn = document.getElementById('tour-zoom-btn');
-  const readoutEl = document.getElementById('hotspot-readout-text');
+  const highlightsList = document.getElementById('tour-highlights-list');
   if (!tabList) return;
 
   const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('[data-tour-panel]'));
-  const hotspotPins = Array.from(document.querySelectorAll('[data-hotspot-id]'));
 
   function positionIndicator(activeTab) {
     if (!indicator || !activeTab) return;
@@ -529,18 +950,6 @@ function initTourGalleryAndHotspots(openLightboxByIndex) {
     const tabRect = activeTab.getBoundingClientRect();
     indicator.style.width = `${tabRect.width}px`;
     indicator.style.transform = `translateX(${tabRect.left - listRect.left + tabList.scrollLeft}px)`;
-  }
-
-  function selectHotspot(id) {
-    const pin = hotspotPins.find((p) => p.dataset.hotspotId === id);
-    if (!pin) return;
-    const group = pin.dataset.hotspotGroup;
-    hotspotPins
-      .filter((p) => p.dataset.hotspotGroup === group)
-      .forEach((p) => p.classList.toggle('is-active', p.dataset.hotspotId === id));
-    if (readoutEl && HOTSPOT_COPY[id]) {
-      readoutEl.innerHTML = HOTSPOT_COPY[id];
-    }
   }
 
   function activateTab(key) {
@@ -563,7 +972,9 @@ function initTourGalleryAndHotspots(openLightboxByIndex) {
     });
 
     if (windowTitleEl) windowTitleEl.textContent = screen.windowTitle;
-    selectHotspot(screen.defaultHotspot);
+    if (highlightsList) {
+      highlightsList.innerHTML = screen.highlights.map((item) => `<li>${item}</li>`).join('');
+    }
     positionIndicator(activeBtn);
   }
 
@@ -578,14 +989,6 @@ function initTourGalleryAndHotspots(openLightboxByIndex) {
         next.focus();
       }
     });
-  });
-
-  hotspotPins.forEach((pin) => {
-    pin.addEventListener('click', (e) => {
-      e.stopPropagation();
-      selectHotspot(pin.dataset.hotspotId);
-    });
-    pin.addEventListener('mouseenter', () => selectHotspot(pin.dataset.hotspotId));
   });
 
   if (zoomBtn && typeof openLightboxByIndex === 'function') {
@@ -671,7 +1074,7 @@ function initLightbox() {
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 5 — Simulateur d'impact & Tarifs sculpturaux
+   ACTE 5 — Simulateur Rentabilité (double barre + breakeven) & Tarifs
    -------------------------------------------------------------------------- */
 function initRoiSimulator() {
   const lapinsInput = document.getElementById('roi-lapins');
@@ -683,6 +1086,9 @@ function initRoiSimulator() {
   const proCadenceOut = document.getElementById('roi-pro-cadence');
   const proCostOut = document.getElementById('roi-pro-cost');
   const netOut = document.getElementById('roi-net');
+  const breakevenOut = document.getElementById('roi-breakeven');
+  const barCost = document.getElementById('roi-bar-cost');
+  const barGain = document.getElementById('roi-bar-gain');
   if (!lapinsInput || !ticketInput) return;
 
   function updateRangeFill(input) {
@@ -700,6 +1106,7 @@ function initRoiSimulator() {
     const isMonthly = appState.billingMode === 'mensuel';
     const proCost = isMonthly ? 69 : 57.5;
     const net = monthly - proCost;
+    const breakevenCount = Math.max(1, Math.ceil(proCost / ticket));
 
     updateRangeFill(lapinsInput);
     updateRangeFill(ticketInput);
@@ -714,6 +1121,22 @@ function initRoiSimulator() {
       const sign = net >= 0 ? '+' : '';
       netOut.textContent = `${sign}${formatEuroFr(net, 2)}/mois`;
     }
+    if (breakevenOut) {
+      breakevenOut.textContent = breakevenCount === 1
+        ? 'Rentabilisé dès le 1er rendez-vous sauvé'
+        : `Rentabilisé dès le ${breakevenCount}e rendez-vous sauvé`;
+    }
+
+    // Double barre comparative animée en direct
+    const maxRef = Math.max(proCost, monthly, 160);
+    if (barCost) {
+      const costPct = Math.max(12, Math.min(100, (proCost / maxRef) * 100));
+      barCost.style.width = `${costPct.toFixed(1)}%`;
+    }
+    if (barGain) {
+      const gainPct = Math.max(14, Math.min(100, (monthly / maxRef) * 100));
+      barGain.style.width = `${gainPct.toFixed(1)}%`;
+    }
   }
 
   appState.updateRoiUi = updateRoi;
@@ -722,18 +1145,12 @@ function initRoiSimulator() {
   updateRoi();
 }
 
-function initPricingAndDemoPlanSelector() {
+function initPricingAndBillingToggle() {
   const toggleWrap = document.getElementById('billing-toggle');
   const slider = document.getElementById('billing-slider');
   const toggleButtons = Array.from(document.querySelectorAll('[data-billing-mode]'));
   const priceRows = Array.from(document.querySelectorAll('[data-price-anim]'));
   const planCtas = Array.from(document.querySelectorAll('[data-select-plan]'));
-
-  const demoPlanBar = document.getElementById('demo-plan-bar');
-  const demoPlanSummaryText = document.getElementById('demo-plan-summary-text');
-  const demoPlanClear = document.getElementById('demo-plan-clear');
-  const demoPlanPills = Array.from(document.querySelectorAll('[data-demo-plan]'));
-  const demoCadencePills = Array.from(document.querySelectorAll('[data-demo-cadence]'));
 
   function positionBillingSlider(activeBtn) {
     if (!toggleWrap || !slider || !activeBtn) return;
@@ -741,28 +1158,6 @@ function initPricingAndDemoPlanSelector() {
     const btnRect = activeBtn.getBoundingClientRect();
     slider.style.width = `${btnRect.width}px`;
     slider.style.transform = `translateX(${btnRect.left - wrapRect.left - 4}px)`;
-  }
-
-  function renderDemoPlanBar() {
-    if (!demoPlanBar) return;
-    if (!appState.selectedPlan) {
-      demoPlanBar.hidden = true;
-      return;
-    }
-    demoPlanBar.hidden = false;
-    const effectiveCadence = appState.selectedPlan === 'essentiel' ? 'annuel' : appState.billingMode;
-    const cadenceLabel = effectiveCadence === 'mensuel' ? 'Mensuel' : 'Annuel';
-    if (demoPlanSummaryText) {
-      demoPlanSummaryText.textContent = `${PLAN_LABELS[appState.selectedPlan] || 'Pro'} · ${cadenceLabel}`;
-    }
-    demoPlanPills.forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.demoPlan === appState.selectedPlan);
-    });
-    demoCadencePills.forEach((btn) => {
-      const isEssentielMensuel = appState.selectedPlan === 'essentiel' && btn.dataset.demoCadence === 'mensuel';
-      btn.disabled = isEssentielMensuel;
-      btn.classList.toggle('is-active', btn.dataset.demoCadence === effectiveCadence);
-    });
   }
 
   function applyBilling(mode, animate = false) {
@@ -796,49 +1191,20 @@ function initPricingAndDemoPlanSelector() {
     });
 
     if (typeof appState.updateRoiUi === 'function') appState.updateRoiUi();
-    renderDemoPlanBar();
+    if (typeof appState.renderModalPlanBar === 'function') appState.renderModalPlanBar();
   }
 
   toggleButtons.forEach((btn) => btn.addEventListener('click', () => applyBilling(btn.dataset.billingMode, true)));
 
   planCtas.forEach((btn) => {
     btn.addEventListener('click', () => {
-      appState.selectedPlan = btn.dataset.selectPlan;
-      renderDemoPlanBar();
-
-      const demoSection = document.getElementById('demo');
-      if (demoSection) {
-        demoSection.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      if (typeof appState.openDemoModal === 'function') {
+        appState.openDemoModal({ plan: btn.dataset.selectPlan, triggerEl: btn });
       }
-      window.setTimeout(() => {
-        const fields = [
-          document.getElementById('demo-nom-salon'),
-          document.getElementById('demo-ville'),
-          document.getElementById('demo-telephone')
-        ];
-        const firstEmpty = fields.find((f) => f && f.value.trim() === '') || fields[0];
-        if (firstEmpty && !firstEmpty.closest('form')?.hidden) {
-          firstEmpty.focus({ preventScroll: true });
-        }
-      }, prefersReducedMotion() ? 20 : 420);
     });
   });
 
-  demoPlanPills.forEach((btn) => btn.addEventListener('click', () => {
-    appState.selectedPlan = btn.dataset.demoPlan;
-    renderDemoPlanBar();
-  }));
-
-  demoCadencePills.forEach((btn) => btn.addEventListener('click', () => {
-    if (!btn.disabled) applyBilling(btn.dataset.demoCadence, true);
-  }));
-
-  if (demoPlanClear) {
-    demoPlanClear.addEventListener('click', () => {
-      appState.selectedPlan = null;
-      renderDemoPlanBar();
-    });
-  }
+  appState.applyBilling = applyBilling;
 
   applyBilling('annuel', false);
   requestAnimationFrame(() => {
@@ -852,7 +1218,141 @@ function initPricingAndDemoPlanSelector() {
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 6 — Copie e-mail & Formulaire démo (payload API strict)
+   MODALE DE DÉMO STUDIO (Desktop centrée / Mobile bottom sheet) + Focus trap
+   -------------------------------------------------------------------------- */
+function initDemoModal() {
+  const modal = document.getElementById('demo-modal');
+  const backdrop = document.getElementById('demo-modal-backdrop');
+  const closeBtn = document.getElementById('demo-modal-close');
+  const planBar = document.getElementById('modal-plan-bar');
+  const planSummaryText = document.getElementById('modal-plan-summary-text');
+  const planClear = document.getElementById('modal-plan-clear');
+  const planPills = Array.from(document.querySelectorAll('#modal-plan-bar [data-demo-plan]'));
+  const cadencePills = Array.from(document.querySelectorAll('#modal-plan-bar [data-demo-cadence]'));
+
+  if (!modal || !closeBtn) return;
+
+  let lastTrigger = null;
+
+  function renderModalPlanBar() {
+    if (!planBar) return;
+    if (!appState.selectedPlan) {
+      planBar.hidden = true;
+      return;
+    }
+    planBar.hidden = false;
+    const effectiveCadence = appState.selectedPlan === 'essentiel' ? 'annuel' : appState.billingMode;
+    const cadenceLabel = effectiveCadence === 'mensuel' ? 'Mensuel' : 'Annuel';
+    if (planSummaryText) {
+      planSummaryText.textContent = `${PLAN_LABELS[appState.selectedPlan] || 'Pro'} · ${cadenceLabel}`;
+    }
+    planPills.forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.demoPlan === appState.selectedPlan);
+    });
+    cadencePills.forEach((btn) => {
+      const isEssentielMensuel = appState.selectedPlan === 'essentiel' && btn.dataset.demoCadence === 'mensuel';
+      btn.disabled = isEssentielMensuel;
+      btn.classList.toggle('is-active', btn.dataset.demoCadence === effectiveCadence);
+    });
+  }
+
+  function getFocusableElements() {
+    return Array.from(
+      modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => !el.hidden && el.offsetParent !== null);
+  }
+
+  function openDemoModal({ plan = null, triggerEl = null } = {}) {
+    lastTrigger = triggerEl || document.activeElement;
+    appState.selectedPlan = plan || null;
+    renderModalPlanBar();
+
+    modal.hidden = false;
+    const sw = window.innerWidth - document.documentElement.clientWidth;
+    if (sw > 0) document.body.style.paddingRight = `${sw}px`;
+    document.body.style.overflow = 'hidden';
+
+    window.setTimeout(() => {
+      const firstInput = document.getElementById('modal-nom-salon');
+      const formEl = document.getElementById('modal-demo-form');
+      if (firstInput && formEl && !formEl.hidden) {
+        firstInput.focus();
+      } else {
+        closeBtn.focus();
+      }
+    }, 60);
+  }
+
+  function closeDemoModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus();
+    }
+  }
+
+  appState.renderModalPlanBar = renderModalPlanBar;
+  appState.openDemoModal = openDemoModal;
+
+  document.querySelectorAll('[data-open-demo-modal]').forEach((trigger) => {
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      openDemoModal({ plan: null, triggerEl: trigger });
+    });
+  });
+
+  planPills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      appState.selectedPlan = btn.dataset.demoPlan;
+      renderModalPlanBar();
+    });
+  });
+
+  cadencePills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!btn.disabled && typeof appState.applyBilling === 'function') {
+        appState.applyBilling(btn.dataset.demoCadence, true);
+      }
+    });
+  });
+
+  if (planClear) {
+    planClear.addEventListener('click', () => {
+      appState.selectedPlan = null;
+      renderModalPlanBar();
+    });
+  }
+
+  closeBtn.addEventListener('click', closeDemoModal);
+  if (backdrop) backdrop.addEventListener('click', closeDemoModal);
+
+  document.addEventListener('keydown', (e) => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeDemoModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = getFocusableElements();
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   ACTE 6 — Copie e-mail & Connecteur API mutualisé (Modale + Section #demo)
    -------------------------------------------------------------------------- */
 function initCopyButtons() {
   document.querySelectorAll('[data-copy-value]').forEach((btn) => {
@@ -891,22 +1391,21 @@ function initCopyButtons() {
   });
 }
 
-function initDemoForm() {
-  const form = document.getElementById('demo-form');
-  const nomInput = document.getElementById('demo-nom-salon');
-  const villeInput = document.getElementById('demo-ville');
-  const telInput = document.getElementById('demo-telephone');
-  const hpInput = document.getElementById('demo-website');
-  const submitBtn = document.getElementById('demo-submit');
-  const errorBox = document.getElementById('demo-form-error');
-  const fallbackAlert = document.getElementById('demo-fallback');
-  const fallbackMailto = document.getElementById('demo-fallback-mailto');
-  const confirmCard = document.getElementById('demo-confirm');
-  const confirmSalon = document.getElementById('demo-confirm-salon');
-  const confirmTel = document.getElementById('demo-confirm-tel');
-  const demoPlanBar = document.getElementById('demo-plan-bar');
+function bindSharedDemoForm(form) {
+  const container = form.parentElement;
+  const nomInput = form.querySelector('input[name="nom_salon"]');
+  const villeInput = form.querySelector('input[name="ville"]');
+  const telInput = form.querySelector('input[name="telephone"]');
+  const hpInput = form.querySelector('input[name="website"]');
+  const submitBtn = form.querySelector('[data-form-submit]');
+  const errorBox = form.querySelector('[data-form-error]');
+  const fallbackAlert = form.querySelector('[data-form-fallback]');
+  const fallbackMailto = form.querySelector('[data-form-mailto]');
+  const confirmCard = container ? container.querySelector('[data-form-confirm]') : null;
+  const confirmSalon = confirmCard ? confirmCard.querySelector('[data-confirm-salon]') : null;
+  const confirmTel = confirmCard ? confirmCard.querySelector('[data-confirm-tel]') : null;
 
-  if (!form || !nomInput || !villeInput || !telInput || !submitBtn) return;
+  if (!nomInput || !villeInput || !telInput || !submitBtn) return;
 
   telInput.addEventListener('input', () => {
     telInput.value = formatPhoneFr(telInput.value);
@@ -980,7 +1479,8 @@ function initDemoForm() {
       }
 
       form.hidden = true;
-      if (demoPlanBar) demoPlanBar.hidden = true;
+      const modalPlanBar = document.getElementById('modal-plan-bar');
+      if (form.id === 'modal-demo-form' && modalPlanBar) modalPlanBar.hidden = true;
       if (confirmSalon) confirmSalon.textContent = nom_salon;
       if (confirmTel) confirmTel.textContent = telephone;
       if (confirmCard) confirmCard.hidden = false;
@@ -999,20 +1499,27 @@ function initDemoForm() {
   });
 }
 
+function initAllDemoForms() {
+  document.querySelectorAll('form[data-demo-form]').forEach(bindSharedDemoForm);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   bindAppLinks(document);
   bindImageFallbacks();
   preloadTourImagesOnIdle();
-  initScrollEngine();
+  initHeroVisibilityAndIntro();
   initMobileNav();
   initComptaScrolly();
   initGoogleScrolly();
+  initScrollEngine();
   initPreviewSalonName();
   initIphoneClientPreview();
+  initInteractiveT600();
   const openLightboxByIndex = initLightbox();
-  initTourGalleryAndHotspots(openLightboxByIndex);
+  initTourGallery(openLightboxByIndex);
   initRoiSimulator();
-  initPricingAndDemoPlanSelector();
+  initDemoModal();
+  initPricingAndBillingToggle();
   initCopyButtons();
-  initDemoForm();
+  initAllDemoForms();
 });
