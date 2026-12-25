@@ -30,15 +30,45 @@ assert.equal(isValidPhoneFr('06 12 34'), false);
 const qrSvg = buildSalonQrSvg('Atelier 24');
 assert.ok(qrSvg.startsWith('<svg') && qrSvg.endsWith('</svg>'), 'buildSalonQrSvg doit produire un SVG valide');
 
-// 2. Build Vite MPA
+// 2. Verification des dimensions propres des 4 captures produit recadrees dans public/assets/tour/
+function readPngSize(filePath) {
+  const buf = fs.readFileSync(filePath);
+  assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `PNG invalide : ${filePath}`);
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+const expectedTourSizes = {
+  'tour-agenda.png': { width: 1380, height: 907 },
+  'tour-caisse.png': { width: 1380, height: 909 },
+  'tour-compta.png': { width: 1380, height: 901 },
+  'tour-equipe.png': { width: 1168, height: 767 }
+};
+
+for (const [fileName, exp] of Object.entries(expectedTourSizes)) {
+  const fullPath = path.join(rootDir, 'public/assets/tour', fileName);
+  assert.ok(fs.existsSync(fullPath), `Capture manquante : ${fileName}`);
+  const actual = readPngSize(fullPath);
+  assert.deepEqual(
+    actual,
+    exp,
+    `Dimensions inattendues pour ${fileName} : attendu ${exp.width}x${exp.height}, obtenu ${actual.width}x${actual.height}`
+  );
+}
+
+// 3. Build Vite MPA
 execSync('npm run build', { cwd: rootDir, stdio: 'inherit' });
 
-// 3. Verification de presence des 4 pages HTML + fichiers SEO + assets
-const requiredFiles = [
+// 4. Verification de presence des 4 pages HTML + 404.html + fichiers SEO + assets
+const htmlPages = [
   'index.html',
   'mentions-legales/index.html',
   'cgv/index.html',
   'confidentialite/index.html',
+  '404.html'
+];
+
+const requiredFiles = [
+  ...htmlPages,
   'robots.txt',
   'sitemap.xml',
   '_redirects',
@@ -54,7 +84,22 @@ for (const relPath of requiredFiles) {
   assert.ok(fs.existsSync(fullPath), `Fichier attendu absent dans dist/ : ${relPath}`);
 }
 
-// 4. Collecte de tous les fichiers texte generes dans dist/
+// 5. Verification qu'aucun lien Connexion ([data-app-link]) n'est mort (href="" ou href="#")
+for (const page of htmlPages) {
+  const html = fs.readFileSync(path.join(distDir, page), 'utf8');
+  const appLinks = html.match(/<a\b[^>]*\bdata-app-link\b[^>]*>/gi) || [];
+  assert.ok(appLinks.length >= 1, `Aucun lien data-app-link trouve dans dist/${page}`);
+  for (const tag of appLinks) {
+    const hrefMatch = tag.match(/\bhref="([^"]*)"/i);
+    assert.ok(hrefMatch, `Attribut href manquant sur lien data-app-link dans dist/${page}`);
+    const href = hrefMatch[1].trim();
+    assert.notEqual(href, '', `Lien Connexion vide dans dist/${page}`);
+    assert.notEqual(href, '#', `Lien Connexion mort (#) dans dist/${page}`);
+    assert.match(href, /^https?:\/\/[^/\s]+/i, `Lien Connexion invalide (${href}) dans dist/${page}`);
+  }
+}
+
+// 6. Collecte de tous les fichiers texte generes dans dist/
 function collectTextFiles(dir) {
   const results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -69,9 +114,9 @@ function collectTextFiles(dir) {
 }
 
 const textFiles = collectTextFiles(distDir);
-assert.ok(textFiles.length >= 6, 'dist/ doit contenir les pages HTML, CSS, JS et fichiers SEO');
+assert.ok(textFiles.length >= 7, 'dist/ doit contenir les pages HTML, CSS, JS et fichiers SEO');
 
-// 5. Garde-fous stricts : zero concurrent, zero NF525 / LNE / 286 CGI, zero placeholder, zero emoji
+// 7. Garde-fous stricts : zero concurrent, zero NF525 / LNE / 286 CGI, zero placeholder, zero emoji
 const forbiddenPatterns = [
   { label: 'Planity', regex: /planity/i },
   { label: 'Treatwell', regex: /treatwell/i },
@@ -95,7 +140,7 @@ for (const file of textFiles) {
   }
 }
 
-// 6. Verification des tarifs exacts dans index.html
+// 8. Verification des tarifs exacts et inclusions Pro / Premium dans dist/index.html
 const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 for (const tariff of ['49,17', '590', '57,50', '690', '82,50', '990']) {
   assert.ok(
@@ -103,15 +148,17 @@ for (const tariff of ['49,17', '590', '57,50', '690', '82,50', '990']) {
     `Tarif attendu (${tariff}) absent de dist/index.html`
   );
 }
+assert.ok(indexHtml.includes('Tout Essentiel inclus'), 'Mention "Tout Essentiel inclus" absente de dist/index.html');
+assert.ok(indexHtml.includes('Tout Pro inclus'), 'Mention "Tout Pro inclus" absente de dist/index.html');
 
-// 7. Verification des informations legales reelles dans mentions-legales/index.html
+// 9. Verification des informations legales reelles dans mentions-legales/index.html
 const mentionsHtml = fs.readFileSync(path.join(distDir, 'mentions-legales/index.html'), 'utf8');
 assert.ok(mentionsHtml.includes('130 737 240 00015'), 'SIRET reel manquant dans mentions-legales');
 assert.ok(mentionsHtml.includes('32 rue du Goujon, 67000 Strasbourg'), 'Adresse professionnelle manquante dans mentions-legales');
 assert.ok(mentionsHtml.includes('https://stack-app.fr'), 'URL vitrine manquante dans mentions-legales');
 assert.ok(mentionsHtml.includes('https://app.stack-app.fr'), 'URL application manquante dans mentions-legales');
 
-// 8. Verification sitemap & robots
+// 10. Verification sitemap & robots
 const robotsTxt = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
 assert.ok(robotsTxt.includes('https://stack-app.fr/sitemap.xml'), 'robots.txt doit pointer vers sitemap.xml');
 
@@ -125,4 +172,4 @@ for (const url of [
   assert.ok(sitemapXml.includes(`<loc>${url}</loc>`), `URL manquante dans sitemap.xml : ${url}`);
 }
 
-console.log('OK — Tous les controles stack-website (MPA 4 pages, SEO, formatMontantFr, tarifs, garde-fous) ont reussi.');
+console.log('OK — Tous les controles studio stack-website (MPA 4 pages + 404, liens Connexion, PNG recadres, SEO, formatMontantFr, tarifs, garde-fous) ont reussi.');
