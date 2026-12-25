@@ -4,7 +4,7 @@ import {
   formatPhoneFr,
   isValidPhoneFr
 } from '../lib/format.js';
-import { bindAppLinks, getApiUrl } from '../lib/appUrl.js';
+import { bindAppLinks, getApiUrl, getDemoUrl } from '../lib/appUrl.js';
 
 const API_URL = getApiUrl();
 const DEFAULT_SALON_NAME = 'Atelier 24';
@@ -13,17 +13,17 @@ const COMPTA_STEPS = [
   {
     time: '21:45 · Avant',
     title: 'Fini les soirées à recompter et pointer',
-    desc: 'Entre les tickets du terminal, les acomptes en ligne et les espèces, vérifier la caisse en fin de journée mangeait votre soirée. STACK relie chaque encaissement à la source.'
+    desc: 'Entre tickets TPE, acomptes et espèces, vérifier la caisse mangeait votre soirée. STACK relie chaque encaissement à la source.'
   },
   {
     time: '19:30 · Clôture Z',
     title: 'Les trois flux tombent juste sur 0,00\u00A0€ d’écart',
-    desc: 'Carte bancaire, acomptes déjà versés et espèces se réconcilient en direct. Un tap en fin de journée suffit pour valider la clôture sans calculatrice.'
+    desc: 'Carte bancaire, acomptes en ligne et espèces se réconcilient en direct. Un tap suffit pour valider la clôture sans calculatrice.'
   },
   {
     time: '1er du mois · 08:00',
     title: 'Votre comptable reçoit tout sans que vous y pensiez',
-    desc: 'Chaque début de mois, votre bilan PDF et votre export FEC partent automatiquement vers votre cabinet comptable. Rien à télécharger, rien à oublier.'
+    desc: 'Chaque début de mois, bilan PDF et export FEC partent seuls vers votre cabinet comptable. Rien à télécharger, rien à oublier.'
   }
 ];
 
@@ -31,7 +31,7 @@ const GOOGLE_STEPS = [
   {
     time: 'Départ · 5e position',
     title: 'Des clients ravis qui oublient de laisser un avis',
-    desc: 'La majorité de vos clients sortent enchantés mais n’ouvrent jamais Google une fois rentrés chez eux. Votre fiche reste sous-exposée malgré la qualité de votre travail.',
+    desc: 'La majorité de vos clients sortent enchantés mais n’ouvrent jamais Google chez eux. Votre fiche reste sous-exposée.',
     rank: 5,
     rankLabel: '5e position',
     rating: 4.3,
@@ -44,7 +44,7 @@ const GOOGLE_STEPS = [
   {
     time: 'Progression · 2e position',
     title: 'Les avis récents font grimper votre note chaque semaine',
-    desc: 'En sollicitant vos clients juste après l’encaissement, votre volume d’avis authentiques décolle et votre salon dépasse progressivement les fiches voisines sur Google Maps.',
+    desc: 'En prenant le pouls juste après l’encaissement, votre volume d’avis authentiques décolle et vous dépassez les fiches voisines.',
     rank: 2,
     rankLabel: '2e position',
     rating: 4.7,
@@ -57,7 +57,7 @@ const GOOGLE_STEPS = [
   {
     time: 'En tête · 1re position',
     title: 'Votre salon passe en haut des recherches locales',
-    desc: 'Avec une note solide et un flux continu de retours récents, vous captez les nouveaux clients du quartier directement depuis Google, sans payer de commission à un annuaire.',
+    desc: 'Note solide et avis récents en continu : vous captez les nouveaux clients du quartier directement depuis Google, sans commission.',
     rank: 1,
     rankLabel: '1re position',
     rating: 4.9,
@@ -70,7 +70,7 @@ const GOOGLE_STEPS = [
   {
     time: 'Écoute à chaud',
     title: 'Un dialogue direct avec chaque client qui sort du fauteuil',
-    desc: 'Les clients ravis publient sur votre fiche Google en un geste. Si un détail n’a pas été parfait, le canal de retour privé vous alerte immédiatement pour échanger et fidéliser.',
+    desc: 'Les clients ravis publient sur Google en 1 tap. Un client mitigé accède à un retour privé pour rattraper la relation en interne.',
     rank: 1,
     rankLabel: '1re position',
     rating: 4.9,
@@ -121,7 +121,7 @@ const TOUR_SCREENS = [
   },
   {
     key: 'equipe',
-    windowTitle: 'STACK — Équipe & Primes',
+    windowTitle: 'STACK — Équipe',
     src: '/assets/tour/tour-equipe.png',
     alt: 'Capture réelle de l’écran Équipe et Primes STACK',
     caption: '4 / 4 · Équipe — Suivi collaborateurs, codes PIN et primes',
@@ -186,14 +186,28 @@ const appState = {
   applyBilling: null
 };
 
-const runwaySyncers = [];
+const scrollSyncers = [];
 
 function prefersReducedMotion() {
   return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function isDesktopSplit() {
+  return window.innerWidth >= 1024;
+}
+
 function clamp(val, min, max) {
   return Math.min(max, Math.max(min, val));
+}
+
+function computeInitials(name) {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'A2';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
 function bindImageFallbacks() {
@@ -222,6 +236,47 @@ function preloadTourImagesOnIdle() {
   }
 }
 
+/* Scroll fluide uniquement au clic sur ancre (zéro scroll-behavior: smooth sur html) */
+function initSmoothAnchors() {
+  document.querySelectorAll('a[data-smooth-anchor]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('#')) return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      const top = Math.max(0, target.getBoundingClientRect().top + (window.scrollY || 0) - 72);
+      window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  });
+}
+
+/* Lien optionnel vers futur simulateur public via VITE_DEMO_URL (masqué par défaut) */
+function initOptionalDemoLink() {
+  const demoUrl = getDemoUrl();
+  const link = document.getElementById('optional-demo-link');
+  if (!link) return;
+  if (demoUrl) {
+    link.href = demoUrl;
+    link.hidden = false;
+  } else {
+    link.hidden = true;
+  }
+}
+
+/* Reflet lumineux directionnel sur T600 & carte Pro (desktop uniquement) */
+function initDesktopSpotlights() {
+  if (prefersReducedMotion()) return;
+  if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+  document.querySelectorAll('[data-spotlight]').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+      card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+    });
+  });
+}
+
 /* --------------------------------------------------------------------------
    ACTE 1 — Masquage double bouton Hero / Navbar + micro-animation Hero
    -------------------------------------------------------------------------- */
@@ -245,7 +300,7 @@ function initHeroVisibilityAndIntro() {
   if (heroGap && !prefersReducedMotion()) {
     const finalLabel = `${formatEuroFr(0, 2)} d'écart`;
     const startVal = 18.4;
-    const duration = 420;
+    const duration = 360;
     const t0 = performance.now();
     const tick = (now) => {
       const p = Math.min(1, (now - t0) / duration);
@@ -263,7 +318,7 @@ function initHeroVisibilityAndIntro() {
 }
 
 /* --------------------------------------------------------------------------
-   Moteur Scroll 60 fps (passive: true + rAF) — Mobile & Desktop
+   Moteur Scroll 60 fps (passive: true + rAF)
    -------------------------------------------------------------------------- */
 function initScrollEngine() {
   const progressBar = document.getElementById('scroll-progress-bar');
@@ -304,7 +359,7 @@ function initScrollEngine() {
       else sec.link.removeAttribute('aria-current');
     });
 
-    if (!prefersReducedMotion() && window.innerWidth >= 960 && scrollY < 900) {
+    if (!prefersReducedMotion() && isDesktopSplit() && scrollY < 900) {
       heroCards.forEach((card) => {
         const speed = Number(card.dataset.parallax) || 0;
         card.style.transform = `translate3d(0, ${Math.round(scrollY * speed * -0.22)}px, 0)`;
@@ -321,9 +376,8 @@ function initScrollEngine() {
       watermark.style.transform = `translate3d(0, ${Math.round((1 - vis) * 14)}px, 0)`;
     }
 
-    // Scrollytelling sticky déterministe sur mobile ET desktop
     if (!prefersReducedMotion()) {
-      runwaySyncers.forEach((sync) => sync());
+      scrollSyncers.forEach((sync) => sync());
     }
   }
 
@@ -381,19 +435,43 @@ function initMobileNav() {
   });
 }
 
-/* Helper scrollytelling unifié : scroll progress continu -> seuils nets -> clic fluide */
-function bindStickyRunway({ runwayEl, progressEl, stepCount, thresholds, onStep }) {
-  if (!runwayEl) return { scrollToStep: () => {} };
+/* Contrôleur hybride : 2 colonnes chapitres sur PC (>= 1024px) / piste svh sur mobile (< 1024px) */
+function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, thresholds, onStep }) {
+  if (!runwayEl) return { jumpToStep: () => {} };
+  let manualLockUntil = 0;
 
   function syncFromScroll() {
+    if (Date.now() < manualLockUntil) return;
     const rect = runwayEl.getBoundingClientRect();
-    const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
-    const progress = clamp(-rect.top / scrollable, 0, 1);
 
-    if (progressEl) {
-      progressEl.style.transform = `scaleX(${Math.max(0.03, progress).toFixed(4)})`;
+    if (isDesktopSplit() && chapters.length === stepCount) {
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      const focusY = window.innerHeight * 0.42;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      chapters.forEach((ch, idx) => {
+        const cr = ch.getBoundingClientRect();
+        const dist = Math.abs((cr.top + cr.height * 0.5) - focusY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+      const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
+      const progress = clamp(-rect.top / scrollable, 0, 1);
+      if (progressEl) {
+        progressEl.style.transform = `scaleX(${Math.max(0.05, progress).toFixed(4)})`;
+      }
+      onStep(bestIdx);
+      return;
     }
 
+    // Mode Mobile / Tablette (< 1024px) : piste SVH stable
+    const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
+    const progress = clamp(-rect.top / scrollable, 0, 1);
+    if (progressEl) {
+      progressEl.style.transform = `scaleX(${Math.max(0.04, progress).toFixed(4)})`;
+    }
     let step = stepCount - 1;
     for (let i = 0; i < thresholds.length; i += 1) {
       if (progress < thresholds[i]) {
@@ -404,33 +482,42 @@ function bindStickyRunway({ runwayEl, progressEl, stepCount, thresholds, onStep 
     onStep(step);
   }
 
-  function scrollToStep(idx) {
+  function jumpToStep(idx) {
     const target = clamp(Number(idx) || 0, 0, stepCount - 1);
     if (prefersReducedMotion()) {
       onStep(target);
-      if (progressEl) {
-        progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
-      }
+      if (progressEl) progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
       return;
     }
+
+    if (isDesktopSplit() && chapters[target]) {
+      manualLockUntil = Date.now() + 700;
+      onStep(target);
+      if (progressEl) progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
+      const cr = chapters[target].getBoundingClientRect();
+      const targetY = Math.max(0, Math.round(cr.top + (window.scrollY || 0) - window.innerHeight * 0.32));
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      return;
+    }
+
     const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
     const runwayTop = runwayEl.getBoundingClientRect().top + scrollY;
     const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
-    // Cible exactement le milieu de la plage de scroll de l'étape choisie (zéro conflit)
     const midProgress = (target + 0.5) / stepCount;
     const targetY = Math.round(runwayTop + midProgress * scrollable);
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   }
 
-  runwaySyncers.push(syncFromScroll);
-  return { scrollToStep, syncFromScroll };
+  scrollSyncers.push(syncFromScroll);
+  return { jumpToStep, syncFromScroll };
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 2 — Scrollytelling Sticky Comptabilité (3 étapes : < 0.33 / < 0.66 / >= 0.66)
+   ACTE 2 — Comptabilité automatisée (3 étapes, atterrissage garanti 0,00 € <= 300ms)
    -------------------------------------------------------------------------- */
 function initComptaScrolly() {
   const runwayEl = document.getElementById('compta-runway');
+  const chapters = Array.from(document.querySelectorAll('[data-compta-chapter]'));
   const progressFill = document.getElementById('compta-progress-fill');
   const scenes = Array.from(document.querySelectorAll('[data-compta-scene]'));
   const dotBtns = Array.from(document.querySelectorAll('[data-compta-goto]'));
@@ -483,8 +570,8 @@ function initComptaScrolly() {
       return;
     }
     const runId = animRunId;
-    const startVal = 36.4;
-    const duration = 300;
+    const startVal = 34.8;
+    const duration = 280;
     const t0 = performance.now();
     const tick = (now) => {
       if (runId !== animRunId) return;
@@ -506,18 +593,28 @@ function initComptaScrolly() {
         counterRaf = null;
         gapEl.textContent = finalLabel;
       }
-    }, duration + 40);
+    }, duration + 30);
   }
 
   function setStep(idx) {
     const target = clamp(Number(idx) || 0, 0, COMPTA_STEPS.length - 1);
     if (target === activeStep) return;
+    const dirClass = target >= activeStep ? 'scene-dir-next' : 'scene-dir-prev';
     activeStep = target;
 
     cancelGapAnim();
 
+    chapters.forEach((ch) => {
+      ch.classList.toggle('is-active', Number(ch.dataset.comptaChapter) === target);
+    });
     scenes.forEach((sc) => {
-      sc.hidden = Number(sc.dataset.comptaScene) !== target;
+      const show = Number(sc.dataset.comptaScene) === target;
+      sc.hidden = !show;
+      sc.classList.remove('scene-dir-next', 'scene-dir-prev');
+      if (show && !prefersReducedMotion()) {
+        void sc.offsetWidth;
+        sc.classList.add(dirClass);
+      }
     });
     dotBtns.forEach((btn) => {
       btn.setAttribute('aria-selected', Number(btn.dataset.comptaGoto) === target ? 'true' : 'false');
@@ -534,17 +631,17 @@ function initComptaScrolly() {
     }
   }
 
-  const runway = bindStickyRunway({
+  const controller = bindHybridScrolly({
     runwayEl,
+    chapters,
     progressEl: progressFill,
     stepCount: 3,
     thresholds: [0.33, 0.66],
     onStep: setStep
   });
 
-  dotBtns.forEach((btn) => {
-    btn.addEventListener('click', () => runway.scrollToStep(btn.dataset.comptaGoto));
-  });
+  dotBtns.forEach((btn) => btn.addEventListener('click', () => controller.jumpToStep(btn.dataset.comptaGoto)));
+  chapters.forEach((ch) => ch.addEventListener('click', () => controller.jumpToStep(ch.dataset.comptaChapter)));
 
   setStep(0);
   if (prefersReducedMotion() && progressFill) {
@@ -553,15 +650,17 @@ function initComptaScrolly() {
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 3 — Scrollytelling Sticky Google (4 étapes : < 0.25 / < 0.50 / < 0.75 / >= 0.75)
+   ACTE 3 — Visibilité locale Google (4 étapes strictes, 0 valeur bloquée)
    -------------------------------------------------------------------------- */
 function initGoogleScrolly() {
   const runwayEl = document.getElementById('google-runway');
+  const chapters = Array.from(document.querySelectorAll('[data-google-chapter]'));
   const progressFill = document.getElementById('google-progress-fill');
   const dotBtns = Array.from(document.querySelectorAll('[data-google-goto]'));
   const rankView = document.getElementById('google-rank-view');
   const loopView = document.getElementById('google-loop-view');
 
+  const profileCard = document.getElementById('google-profile-card');
   const scoreNum = document.getElementById('google-score-num');
   const starsFill = document.getElementById('google-stars-fill');
   const reviewsCount = document.getElementById('google-reviews-count');
@@ -585,6 +684,10 @@ function initGoogleScrolly() {
   let scoreGuard = null;
   let animRunId = 0;
 
+  function getRowHeight() {
+    return window.innerWidth < 1024 ? 39 : 43;
+  }
+
   function applyMetrics(ratingVal, reviewsVal, state) {
     const ratingStr = formatMontantFr(ratingVal, 1);
     if (scoreNum) scoreNum.textContent = ratingStr;
@@ -595,19 +698,22 @@ function initGoogleScrolly() {
       rankPill.textContent = state.rankLabel;
       rankPill.classList.toggle('is-first', state.rank === 1);
     }
+    if (profileCard) {
+      profileCard.classList.toggle('is-winner', state.rank === 1);
+    }
     if (rowPos) rowPos.textContent = `#${state.rank}`;
   }
 
   function applyRowPositions(state) {
-    const rowHeight = 44;
+    const rh = getRowHeight();
     if (movingRow) {
-      movingRow.style.transform = `translate3d(0, ${state.targetSlot * rowHeight}px, 0)`;
+      movingRow.style.transform = `translate3d(0, ${state.targetSlot * rh}px, 0)`;
       movingRow.classList.toggle('is-winner', state.rank === 1);
     }
     anonRows.forEach((row, idx) => {
       const slot = state.anonSlots[idx] ?? idx;
       const rankNum = state.anonRanks[idx] ?? idx + 1;
-      row.style.transform = `translate3d(0, ${slot * rowHeight}px, 0)`;
+      row.style.transform = `translate3d(0, ${slot * rh}px, 0)`;
       const posEl = row.querySelector('.google-row-pos');
       if (posEl) posEl.textContent = `#${rankNum}`;
     });
@@ -634,7 +740,7 @@ function initGoogleScrolly() {
     const fromReviews = curReviews;
     const toRating = state.rating;
     const toReviews = state.reviews;
-    const duration = 300;
+    const duration = 280;
     const t0 = performance.now();
 
     const tick = (now) => {
@@ -662,7 +768,7 @@ function initGoogleScrolly() {
         curReviews = toReviews;
         applyMetrics(toRating, toReviews, state);
       }
-    }, duration + 40);
+    }, duration + 30);
   }
 
   function setStep(idx) {
@@ -672,6 +778,9 @@ function initGoogleScrolly() {
 
     const state = GOOGLE_STEPS[target];
 
+    chapters.forEach((ch) => {
+      ch.classList.toggle('is-active', Number(ch.dataset.googleChapter) === target);
+    });
     dotBtns.forEach((btn) => {
       btn.setAttribute('aria-selected', Number(btn.dataset.googleGoto) === target ? 'true' : 'false');
     });
@@ -692,17 +801,22 @@ function initGoogleScrolly() {
     if (stepCountEl) stepCountEl.textContent = `${target + 1} / ${GOOGLE_STEPS.length}`;
   }
 
-  const runway = bindStickyRunway({
+  const controller = bindHybridScrolly({
     runwayEl,
+    chapters,
     progressEl: progressFill,
     stepCount: 4,
     thresholds: [0.25, 0.5, 0.75],
     onStep: setStep
   });
 
-  dotBtns.forEach((btn) => {
-    btn.addEventListener('click', () => runway.scrollToStep(btn.dataset.googleGoto));
-  });
+  dotBtns.forEach((btn) => btn.addEventListener('click', () => controller.jumpToStep(btn.dataset.googleGoto)));
+  chapters.forEach((ch) => ch.addEventListener('click', () => controller.jumpToStep(ch.dataset.googleChapter)));
+
+  window.addEventListener('resize', () => {
+    const curState = GOOGLE_STEPS[Math.max(0, activeStep)] || GOOGLE_STEPS[0];
+    applyRowPositions(curState);
+  }, { passive: true });
 
   const initState = GOOGLE_STEPS[0];
   applyRowPositions(initState);
@@ -714,11 +828,12 @@ function initGoogleScrolly() {
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 4 — Aperçu nom salon, iPhone 1 écran, T600 (0,75 s vers 5 ★), Galerie
+   ACTE 4 — Aperçu nom salon, iPhone fidèle STACK Client, T600, Vraies captures
    -------------------------------------------------------------------------- */
 function initPreviewSalonName() {
   const input = document.getElementById('preview-salon-input');
   const targets = document.querySelectorAll('[data-salon-name]');
+  const initialsEl = document.getElementById('rp-salon-initials');
   if (!input) return;
 
   input.addEventListener('input', () => {
@@ -726,13 +841,16 @@ function initPreviewSalonName() {
     targets.forEach((el) => {
       el.textContent = val;
     });
+    if (initialsEl) {
+      initialsEl.textContent = computeInitials(val);
+    }
   });
 }
 
 function initIphoneClientPreview() {
   const stepButtons = Array.from(document.querySelectorAll('[data-iphone-step]'));
   const panels = Array.from(document.querySelectorAll('[data-iphone-panel]'));
-  const gotoButtons = Array.from(document.querySelectorAll('[data-iphone-goto]'));
+  const gotoTriggers = Array.from(document.querySelectorAll('[data-iphone-goto]'));
   if (stepButtons.length === 0 || panels.length === 0) return;
 
   let currentStep = 0;
@@ -762,7 +880,17 @@ function initIphoneClientPreview() {
   }
 
   stepButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneStep, true)));
-  gotoButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneGoto, true)));
+  gotoTriggers.forEach((el) => {
+    el.addEventListener('click', () => setStep(el.dataset.iphoneGoto, true));
+    if (el.getAttribute('role') === 'button') {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setStep(el.dataset.iphoneGoto, true);
+        }
+      });
+    }
+  });
   setStep(0, false);
 }
 
@@ -887,6 +1015,10 @@ function initTourGallery(openLightboxByIndex) {
       const match = panel.dataset.tourPanel === screen.key;
       panel.hidden = !match;
       panel.classList.toggle('is-active', match);
+      if (match) {
+        const scroller = panel.querySelector('.tour-pan-scroller');
+        if (scroller) scroller.scrollLeft = 0;
+      }
     });
 
     if (windowTitleEl) windowTitleEl.textContent = screen.windowTitle;
@@ -1133,7 +1265,7 @@ function initPricingAndBillingToggle() {
 }
 
 /* --------------------------------------------------------------------------
-   MODALE DE DÉMO STUDIO (Desktop centrée / Mobile bottom sheet safe-area)
+   MODALE DE DÉMO STUDIO
    -------------------------------------------------------------------------- */
 function initDemoModal() {
   const modal = document.getElementById('demo-modal');
@@ -1267,7 +1399,7 @@ function initDemoModal() {
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 6 — Copie e-mail & Connecteur API mutualisé (Modale + Section #demo)
+   ACTE 6 — Copie e-mail & Formulaire API strict
    -------------------------------------------------------------------------- */
 function initCopyButtons() {
   document.querySelectorAll('[data-copy-value]').forEach((btn) => {
@@ -1422,6 +1554,9 @@ document.addEventListener('DOMContentLoaded', () => {
   bindAppLinks(document);
   bindImageFallbacks();
   preloadTourImagesOnIdle();
+  initSmoothAnchors();
+  initOptionalDemoLink();
+  initDesktopSpotlights();
   initHeroVisibilityAndIntro();
   initMobileNav();
   initComptaScrolly();

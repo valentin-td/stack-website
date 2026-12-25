@@ -178,7 +178,8 @@ const indexForbiddenPatterns = [
   { label: 'Prefixe 04 ·', regex: /04\s*·/ },
   { label: 'Prefixe 05 ·', regex: /05\s*·/ },
   { label: 'Bouton hotspot + en overlay', regex: /hotspot-pin|data-hotspot-id/i },
-  { label: 'Bouton Etape suivante', regex: /Étape suivante/i }
+  { label: 'Bouton Etape suivante', regex: /Étape suivante/i },
+  { label: 'Ancienne carte HTML mobile-ui-preview', regex: /mobile-ui-preview/i }
 ];
 
 for (const { label, regex } of indexForbiddenPatterns) {
@@ -186,6 +187,18 @@ for (const { label, regex } of indexForbiddenPatterns) {
     regex.test(indexHtml),
     false,
     `Contenu interdit (${label}) detecte dans dist/index.html`
+  );
+}
+
+// 8b. Verifier absence de scroll-behavior: smooth global en CSS (previent les accrochages iOS Safari)
+const cssFiles = textFiles.filter((f) => /\.css$/i.test(f));
+assert.ok(cssFiles.length >= 1, 'Aucun fichier CSS genere dans dist/');
+for (const cssFile of cssFiles) {
+  const cssContent = fs.readFileSync(cssFile, 'utf8');
+  assert.equal(
+    /scroll-behavior\s*:\s*smooth/i.test(cssContent),
+    false,
+    `scroll-behavior: smooth interdit dans ${path.relative(distDir, cssFile)} (conflit inertie iOS)`
   );
 }
 
@@ -211,6 +224,11 @@ for (const expected of [
   'id="roi-bar-gain"',
   'Reprise de vos clients incluse',
   'En tête',
+  '"@type": "FAQPage"',
+  'Instrument Serif',
+  'serif-accent',
+  'tour-pan-scroller',
+  'data-spotlight',
   '/assets/stack-client-mark.png',
   '/favicon.svg',
   '/favicon.ico',

@@ -41,6 +41,16 @@ export function getApiUrl() {
 }
 
 /**
+ * Retourne l'URL optionnelle du simulateur public (VITE_DEMO_URL) ou chaine vide si non definie.
+ * @returns {string}
+ */
+export function getDemoUrl() {
+  const raw = String(import.meta.env.VITE_DEMO_URL || '').trim();
+  if (!raw) return '';
+  return normalizeExternalUrl(raw, '');
+}
+
+/**
  * Met a jour tous les liens Connexion ([data-app-link]) sur la page courante.
  * Garantit un href absolu valide et target="_self" sans jamais casser les liens.
  */
