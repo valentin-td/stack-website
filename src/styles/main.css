@@ -312,13 +312,24 @@ p {
 .brand-logo-link {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   flex-shrink: 0;
 }
 
-.brand-logo-img {
-  height: 26px;
-  width: auto;
+.brand-logo-mark {
+  width: 28px;
+  height: 28px;
   object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-logo-wordmark {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  color: #FFFFFF;
+  margin-right: -0.22em;
 }
 
 .nav-links {
@@ -444,12 +455,20 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .mobile-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 14px;
-  opacity: 0.75;
+  opacity: 0.78;
 }
 
-.mobile-nav-brand .brand-logo-img {
-  height: 20px;
+.mobile-nav-brand .brand-logo-mark {
+  width: 22px;
+  height: 22px;
+}
+
+.mobile-nav-brand .brand-logo-wordmark {
+  font-size: 0.9rem;
 }
 
 .mobile-nav-list {
@@ -2900,17 +2919,27 @@ body.mobile-nav-open .site-nav .btn-nav {
 .footer-watermark {
   margin-top: 44px;
   display: flex;
+  align-items: center;
   justify-content: center;
-  opacity: 0.045;
+  gap: clamp(16px, 3vw, 32px);
+  opacity: 0.05;
   pointer-events: none;
   user-select: none;
   will-change: transform, opacity;
 }
 
-.footer-watermark img {
-  width: min(100%, 760px);
+.footer-watermark-mark {
+  width: clamp(56px, 11vw, 132px);
   height: auto;
-  filter: grayscale(100%) brightness(1.6);
+}
+
+.footer-watermark-word {
+  font-size: clamp(3.2rem, 12vw, 9.5rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 0.9;
+  color: #FFFFFF;
+  margin-right: -0.22em;
 }
 
 /* ==========================================================================
@@ -3300,8 +3329,13 @@ body.mobile-nav-open .site-nav .btn-nav {
     font-size: 0.8125rem;
   }
 
-  .brand-logo-img {
-    height: 22px;
+  .brand-logo-mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-logo-wordmark {
+    font-size: 0.95rem;
   }
 
   .act-intro {
