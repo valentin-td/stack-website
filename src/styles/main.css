@@ -2467,7 +2467,8 @@ body.mobile-nav-open .site-nav .btn-nav {
   color: #B45309;
 }
 
-.pulse-branch h4 {
+.pulse-branch h4,
+.pulse-branch-title {
   font-size: 0.89rem;
   line-height: 1.25;
   margin-bottom: 5px;
@@ -8678,7 +8679,8 @@ body.mobile-nav-open .site-nav .btn-nav {
     padding: 2px 6px;
   }
 
-  .pulse-branch h4 {
+  .pulse-branch h4,
+  .pulse-branch-title {
     font-size: 0.8rem;
     margin-bottom: 4px;
   }
@@ -9497,7 +9499,8 @@ body.mobile-nav-open .site-nav .btn-nav {
     padding: 8px 10px;
   }
 
-  .pulse-branch h4 {
+  .pulse-branch h4,
+  .pulse-branch-title {
     font-size: 0.78rem;
     margin-bottom: 2px;
   }

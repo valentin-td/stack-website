@@ -33,8 +33,8 @@ function readPngSize(filePath) {
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }
 
-const ogPublicPath = path.join(rootDir, 'public/assets/og-stack.png');
-assert.ok(fs.existsSync(ogPublicPath), 'Image OpenGraph manquante : public/assets/og-stack.png');
+const ogPublicPath = path.join(rootDir, 'public/og-stack.png');
+assert.ok(fs.existsSync(ogPublicPath), 'Image OpenGraph manquante : public/og-stack.png');
 assert.deepEqual(readPngSize(ogPublicPath), { width: 1200, height: 630 }, 'og-stack.png doit mesurer 1200x630');
 
 const appleTouchPath = path.join(rootDir, 'public/apple-touch-icon.png');
@@ -62,7 +62,9 @@ const requiredFiles = [
   'favicon.ico',
   'favicon-32x32.png',
   'apple-touch-icon.png',
+  'og-stack.png',
   'assets/stack-client-mark.png',
+  'assets/stack-client-mark.webp',
   'assets/atelier24-banner.webp',
   'assets/team/camille.webp',
   'assets/team/lucas.webp',
@@ -234,13 +236,16 @@ for (const expected of [
   'Nouveau Rendez-vous',
   'Clôture de Caisse',
   'data-spotlight',
-  '/assets/stack-client-mark.png',
+  '/assets/stack-client-mark.webp',
   '/favicon.svg',
   '/favicon.ico',
   '/apple-touch-icon.png',
+  '"@type": "AggregateOffer"',
+  '"lowPrice": "49.17"',
+  '"highPrice": "99.00"',
   'rel="canonical" href="https://site.stack-app.fr/"',
   'property="og:url" content="https://site.stack-app.fr/"',
-  'property="og:image" content="https://site.stack-app.fr/assets/og-stack.png"'
+  'property="og:image" content="https://site.stack-app.fr/og-stack.png"'
 ]) {
   assert.ok(indexHtml.includes(expected), `Element attendu (${expected}) absent de dist/index.html`);
 }
@@ -289,6 +294,8 @@ for (const { file, canonical } of publicPages) {
   seenTitles.add(t);
   seenDescs.add(d);
 }
+const h1Matches = indexHtml.match(/<h1\b/gi) || [];
+assert.equal(h1Matches.length, 1, `dist/index.html doit contenir exactement 1 <h1> (trouve ${h1Matches.length})`);
 const jsonLdMatches = [...indexHtml.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
 assert.ok(jsonLdMatches.length >= 2, 'index.html doit contenir au moins 2 blocs JSON-LD');
 for (const m of jsonLdMatches) {
