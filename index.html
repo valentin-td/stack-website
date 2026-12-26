@@ -335,25 +335,28 @@
               </div>
 
               <div class="compta-canvas">
-                <!-- Étape 0 : Mini-feuille de caisse Pure UI (avant rapprochement) -->
+                <!-- Étape 0 : Avant (1 / 3) — Maths exactes : 821,60 + 262,50 + 137,50 = 1 221,60 € (-28,40 €) -->
                 <div class="compta-scene" data-compta-scene="0">
                   <div class="closing-sheet is-mismatch">
                     <div class="closing-sheet-head">
-                      <div>
+                      <div class="closing-sheet-head-main">
                         <span class="closing-sheet-kicker">Feuille de caisse manuelle · <span class="tnum">21:45</span></span>
-                        <strong class="closing-sheet-title">Rapprochement en attente</strong>
+                        <div class="closing-sheet-amount-line">
+                          <strong class="closing-sheet-total tnum nowrap">1&nbsp;221,60&nbsp;€</strong>
+                          <span class="closing-sheet-expected tnum nowrap">sur 1&nbsp;250,00&nbsp;€ attendus</span>
+                        </div>
                       </div>
                       <span class="closing-status-badge is-alert">Incohérence</span>
                     </div>
 
                     <div class="closing-table" role="table" aria-label="Flux de caisse non rapprochés">
-                      <div class="closing-row" role="row">
+                      <div class="closing-row is-issue" role="row">
                         <span class="closing-source" role="cell">
                           <span class="closing-dot is-alert" aria-hidden="true"></span>
                           <span>TPE comptoir</span>
                         </span>
                         <span class="closing-state is-alert" role="cell">Écart terminal</span>
-                        <span class="closing-amount tnum nowrap" role="cell">850,00&nbsp;€</span>
+                        <span class="closing-amount is-alert tnum nowrap" role="cell">821,60&nbsp;€</span>
                       </div>
                       <div class="closing-row" role="row">
                         <span class="closing-source" role="cell">
@@ -374,19 +377,24 @@
                     </div>
 
                     <div class="closing-sheet-foot is-alert">
-                      <span class="closing-foot-label">Total journée 1&nbsp;250,00&nbsp;€</span>
                       <strong class="closing-foot-delta is-alert tnum nowrap">&minus;28,40&nbsp;€ d'écart à retrouver</strong>
+                      <button id="compta-jump-1930" type="button" class="closing-jump-btn">
+                        <span>Voir à 19h30</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                <!-- Étape 1 : 19h30 — Même feuille réalignée en place sur 0,00 € d'écart -->
+                <!-- Étape 1 : 19h30 (2 / 3) — Même hiérarchie OLED réconciliée + transition chiffrée -->
                 <div class="compta-scene" data-compta-scene="1" hidden>
                   <div class="closing-sheet is-balanced">
                     <div class="closing-sheet-head">
-                      <div>
+                      <div class="closing-sheet-head-main">
                         <span class="closing-sheet-kicker">Exemple de journée · Clôture Z <span class="tnum">19:30</span></span>
-                        <strong id="compta-total" class="closing-sheet-total tnum nowrap">1&nbsp;250,00&nbsp;€</strong>
+                        <div class="closing-sheet-amount-line">
+                          <strong id="compta-total" class="closing-sheet-total tnum nowrap">1&nbsp;250,00&nbsp;€</strong>
+                        </div>
                       </div>
                       <span class="closing-status-badge is-ok">Réconciliée</span>
                     </div>
@@ -425,33 +433,45 @@
                   </div>
                 </div>
 
-                <!-- Étape 2 : 1er du mois (flux d'envoi animé vers le cabinet) -->
+                <!-- Étape 2 : 1er du mois (3 / 3) — Cartes PDF / FEC cliquables + aperçu fixe + pipeline animé -->
                 <div class="compta-scene" data-compta-scene="2" hidden>
                   <div class="fec-dossier">
                     <div class="fec-badge-ok">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                       <span>Transmis automatiquement · 1er à <span class="tnum nowrap">08:00</span></span>
                     </div>
-                    <div class="fec-files">
-                      <div class="fec-file">
+
+                    <div class="fec-files" role="group" aria-label="Aperçu des fichiers transmis au cabinet">
+                      <button type="button" class="fec-file is-active" data-fec-doc="pdf" aria-pressed="true">
                         <span class="fec-ext mono">PDF</span>
-                        <div>
+                        <span class="fec-file-copy">
                           <strong>Bilan mensuel du salon</strong>
                           <span>Synthèse CA, TVA, moyens de paiement et clôtures Z</span>
-                        </div>
-                      </div>
-                      <div class="fec-file">
+                        </span>
+                        <span class="fec-preview-tag">Aperçu</span>
+                      </button>
+                      <button type="button" class="fec-file" data-fec-doc="fec" aria-pressed="false">
                         <span class="fec-ext mono">FEC</span>
-                        <div>
+                        <span class="fec-file-copy">
                           <strong>Export comptable prêt à importer</strong>
                           <span>Écritures équilibrées au format attendu par votre cabinet</span>
-                        </div>
-                      </div>
+                        </span>
+                        <span class="fec-preview-tag">Aperçu</span>
+                      </button>
                     </div>
+
+                    <div id="fec-preview-bar" class="fec-preview-bar" aria-live="polite">
+                      <span class="fec-preview-dot" aria-hidden="true"></span>
+                      <span id="fec-preview-text" class="fec-preview-text tnum">Aperçu PDF · CA 31&nbsp;240,00&nbsp;€ · TVA 5&nbsp;206,67&nbsp;€ · 26 clôtures Z à 0,00&nbsp;€ d'écart</span>
+                    </div>
+
                     <div class="fec-route">
-                      <span>STACK</span>
-                      <span class="fec-route-line" aria-hidden="true"><span class="fec-route-pulse"></span></span>
-                      <span>Votre expert-comptable</span>
+                      <span class="fec-route-node">STACK</span>
+                      <span class="fec-route-track" aria-hidden="true">
+                        <span class="fec-route-line"><span class="fec-route-pulse"></span></span>
+                        <span class="fec-route-pill tnum">Envoi auto · 08:00</span>
+                      </span>
+                      <span class="fec-route-node">Votre expert-comptable</span>
                     </div>
                   </div>
                 </div>
@@ -1567,7 +1587,7 @@
                         </div>
                         <span class="ui-ticket-t600-pill">
                           <span class="ui-status-dot is-pulse" aria-hidden="true"></span>
-                          T600 connecté
+                          TPE connecté
                         </span>
                       </div>
 
@@ -1619,25 +1639,17 @@
 
                       <div class="ui-pay-modes" role="group" aria-label="Moyen d'encaissement">
                         <button type="button" class="ui-pay-mode is-active" data-caisse-mode="t600" aria-pressed="true">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                          <span>Carte T600</span>
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                          <span>Carte</span>
                         </button>
                         <button type="button" class="ui-pay-mode" data-caisse-mode="especes" aria-pressed="false">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
                           <span>Espèces</span>
-                        </button>
-                        <button type="button" class="ui-pay-mode" data-caisse-mode="cheque" aria-pressed="false">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
-                          <span>Chèque</span>
-                        </button>
-                        <button type="button" class="ui-pay-mode" data-caisse-mode="cadeau" aria-pressed="false">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
-                          <span>Cadeau</span>
                         </button>
                       </div>
 
                       <button id="ui-caisse-pay-btn" type="button" class="ui-caisse-submit">
-                        Encaisser sur T600 · <span id="ui-caisse-btn-amount" class="tnum nowrap">70,50&nbsp;€</span>
+                        Encaisser par carte · <span id="ui-caisse-btn-amount" class="tnum nowrap">70,50&nbsp;€</span>
                       </button>
                     </div>
 

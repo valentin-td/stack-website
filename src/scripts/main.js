@@ -627,7 +627,7 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 2 — Comptabilité automatisée (3 étapes, atterrissage garanti 0,00 € <= 300ms)
+   ACTE 2 — Comptabilité automatisée (3 étapes, transition chiffrée, PDF/FEC)
    -------------------------------------------------------------------------- */
 function initComptaScrolly() {
   const runwayEl = document.getElementById('compta-runway');
@@ -635,7 +635,16 @@ function initComptaScrolly() {
   const progressFill = document.getElementById('compta-progress-fill');
   const scenes = Array.from(document.querySelectorAll('[data-compta-scene]'));
   const dotBtns = Array.from(document.querySelectorAll('[data-compta-goto]'));
+  const jump1930Btn = document.getElementById('compta-jump-1930');
+
+  const totalEl = document.getElementById('compta-total');
+  const cbEl = document.getElementById('compta-cb');
+  const acompteEl = document.getElementById('compta-acompte');
+  const especesEl = document.getElementById('compta-especes');
   const gapEl = document.getElementById('compta-gap-counter');
+
+  const fecDocBtns = Array.from(document.querySelectorAll('[data-fec-doc]'));
+  const fecPreviewText = document.getElementById('fec-preview-text');
 
   const stepTimeEl = document.getElementById('compta-step-time');
   const stepTitleEl = document.getElementById('compta-step-title');
@@ -644,23 +653,50 @@ function initComptaScrolly() {
 
   if (!runwayEl || scenes.length === 0) return;
 
-  const amtMap = {
-    'compta-total': formatEuroFr(1250, 2),
-    'compta-cb': formatEuroFr(850, 2),
-    'compta-acompte': formatEuroFr(262.5, 2),
-    'compta-especes': formatEuroFr(137.5, 2)
+  const FINAL_TOTAL = 1250;
+  const FINAL_CB = 850;
+  const START_TOTAL = 1221.6;
+  const START_CB = 821.6;
+  const START_GAP = 28.4;
+
+  const FEC_PREVIEWS = {
+    pdf: `Aperçu PDF · CA ${formatEuroFr(31240, 2)} · TVA ${formatEuroFr(5206.67, 2)} · 26 clôtures Z à ${formatEuroFr(0, 2)} d'écart`,
+    fec: 'Aperçu FEC · 342 écritures équilibrées · Journaux CA, Banque & Caisse · Prêt à importer'
   };
-  Object.entries(amtMap).forEach(([id, txt]) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = txt;
+
+  function setFinalReconcileValues() {
+    if (totalEl) totalEl.textContent = formatEuroFr(FINAL_TOTAL, 2);
+    if (cbEl) cbEl.textContent = formatEuroFr(FINAL_CB, 2);
+    if (acompteEl) acompteEl.textContent = formatEuroFr(262.5, 2);
+    if (especesEl) especesEl.textContent = formatEuroFr(137.5, 2);
+    if (gapEl) gapEl.textContent = `${formatEuroFr(0, 2)} d'écart`;
+  }
+  setFinalReconcileValues();
+
+  // Sélecteur interactif PDF / FEC (Étape 3 / 3)
+  function selectFecDoc(docKey) {
+    const key = docKey === 'fec' ? 'fec' : 'pdf';
+    fecDocBtns.forEach((btn) => {
+      const isActive = btn.dataset.fecDoc === key;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+    if (fecPreviewText) {
+      fecPreviewText.textContent = FEC_PREVIEWS[key];
+    }
+  }
+
+  fecDocBtns.forEach((btn) => {
+    btn.addEventListener('click', () => selectFecDoc(btn.dataset.fecDoc));
   });
+  selectFecDoc('pdf');
 
   let activeStep = -1;
   let counterRaf = null;
   let counterGuard = null;
   let animRunId = 0;
 
-  function cancelGapAnim() {
+  function cancelReconcileAnim() {
     animRunId += 1;
     if (counterRaf) {
       window.cancelAnimationFrame(counterRaf);
@@ -670,35 +706,47 @@ function initComptaScrolly() {
       window.clearTimeout(counterGuard);
       counterGuard = null;
     }
-    if (gapEl) {
-      gapEl.textContent = `${formatEuroFr(0, 2)} d'écart`;
-    }
+    setFinalReconcileValues();
   }
 
-  function animateGapToZero() {
-    cancelGapAnim();
-    if (!gapEl) return;
-    const finalLabel = `${formatEuroFr(0, 2)} d'écart`;
-    // Sur mobile ou prefers-reduced-motion : affichage instantané 0,00 € garanti (jamais figé à une valeur intermédiaire)
-    if (prefersReducedMotion() || !isDesktopSplit()) {
-      gapEl.textContent = finalLabel;
+  function animateReconcile() {
+    cancelReconcileAnim();
+    if (prefersReducedMotion()) {
+      setFinalReconcileValues();
       return;
     }
     const runId = animRunId;
-    const startVal = 28.4;
-    const duration = 160;
+    const duration = 540;
     const t0 = performance.now();
-    const tick = (now) => {
-      if (runId !== animRunId) return;
-      const p = Math.min(1, (now - t0) / duration);
+
+    const applyFrame = (p) => {
       if (p >= 1) {
-        gapEl.textContent = finalLabel;
-        counterRaf = null;
+        setFinalReconcileValues();
         return;
       }
       const eased = 1 - Math.pow(1 - p, 3);
-      const cur = startVal * (1 - eased);
-      gapEl.textContent = `${formatEuroFr(cur < 0.05 ? 0 : cur, 2)} d'écart`;
+      const curTotal = START_TOTAL + (FINAL_TOTAL - START_TOTAL) * eased;
+      const curCb = START_CB + (FINAL_CB - START_CB) * eased;
+      const curGap = START_GAP * (1 - eased);
+      if (totalEl) totalEl.textContent = formatEuroFr(curTotal, 2);
+      if (cbEl) cbEl.textContent = formatEuroFr(curCb, 2);
+      if (gapEl) {
+        gapEl.textContent = curGap < 0.05
+          ? `${formatEuroFr(0, 2)} d'écart`
+          : `\u2212${formatEuroFr(curGap, 2)} d'écart`;
+      }
+    };
+
+    applyFrame(0);
+
+    const tick = (now) => {
+      if (runId !== animRunId) return;
+      const p = Math.min(1, (now - t0) / duration);
+      applyFrame(p);
+      if (p >= 1) {
+        counterRaf = null;
+        return;
+      }
       counterRaf = window.requestAnimationFrame(tick);
     };
     counterRaf = window.requestAnimationFrame(tick);
@@ -706,9 +754,9 @@ function initComptaScrolly() {
       if (runId === animRunId) {
         if (counterRaf) window.cancelAnimationFrame(counterRaf);
         counterRaf = null;
-        gapEl.textContent = finalLabel;
+        setFinalReconcileValues();
       }
-    }, duration + 20);
+    }, duration + 30);
   }
 
   function setStep(idx) {
@@ -717,7 +765,7 @@ function initComptaScrolly() {
     const dirClass = target >= activeStep ? 'scene-dir-next' : 'scene-dir-prev';
     activeStep = target;
 
-    cancelGapAnim();
+    cancelReconcileAnim();
 
     chapters.forEach((ch) => {
       ch.classList.toggle('is-active', Number(ch.dataset.comptaChapter) === target);
@@ -732,7 +780,9 @@ function initComptaScrolly() {
       }
     });
     dotBtns.forEach((btn) => {
-      btn.setAttribute('aria-selected', Number(btn.dataset.comptaGoto) === target ? 'true' : 'false');
+      const isSelected = Number(btn.dataset.comptaGoto) === target;
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      btn.setAttribute('tabindex', isSelected ? '0' : '-1');
     });
 
     const meta = COMPTA_STEPS[target];
@@ -740,28 +790,47 @@ function initComptaScrolly() {
     if (stepTitleEl) stepTitleEl.textContent = meta.title;
     if (stepDescEl) stepDescEl.textContent = meta.desc;
     if (stepCountEl) stepCountEl.textContent = `${target + 1} / ${COMPTA_STEPS.length}`;
+    if (progressFill) {
+      progressFill.style.transform = `scaleX(${(target + 1) / COMPTA_STEPS.length})`;
+    }
 
     if (target === 1) {
-      animateGapToZero();
+      animateReconcile();
     }
   }
 
   const controller = bindHybridScrolly({
     runwayEl,
     chapters,
-    progressEl: progressFill,
+    progressEl: null,
     stepCount: 3,
     thresholds: [0.22, 0.62],
     onStep: setStep
   });
 
-  dotBtns.forEach((btn) => btn.addEventListener('click', () => controller.jumpToStep(btn.dataset.comptaGoto)));
+  dotBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => controller.jumpToStep(btn.dataset.comptaGoto));
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      ev.preventDefault();
+      const nextIdx = ev.key === 'ArrowRight'
+        ? (idx + 1) % dotBtns.length
+        : (idx - 1 + dotBtns.length) % dotBtns.length;
+      const nextBtn = dotBtns[nextIdx];
+      if (nextBtn) {
+        nextBtn.focus({ preventScroll: true });
+        controller.jumpToStep(nextBtn.dataset.comptaGoto);
+      }
+    });
+  });
+
+  if (jump1930Btn) {
+    jump1930Btn.addEventListener('click', () => controller.jumpToStep(1));
+  }
+
   chapters.forEach((ch) => ch.addEventListener('click', () => controller.jumpToStep(ch.dataset.comptaChapter)));
 
   setStep(0);
-  if (prefersReducedMotion() && progressFill) {
-    progressFill.style.transform = 'scaleX(0.3333)';
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1723,9 +1792,9 @@ function initProductUiInteractions() {
   let activePosKind = 'all';
 
   const ticketHistory = [
-    { num: '#417', client: 'Claire D.', staff: 'Sarah', mode: 'Carte T600', total: 145, time: '10:50' },
+    { num: '#417', client: 'Claire D.', staff: 'Sarah', mode: 'Carte', total: 145, time: '10:50' },
     { num: '#416', client: 'Thomas B.', staff: 'Lucas', mode: 'Espèces', total: 42, time: '10:15' },
-    { num: '#415', client: 'Élodie R.', staff: 'Camille', mode: 'Carte T600', total: 78, time: '09:40' }
+    { num: '#415', client: 'Élodie R.', staff: 'Camille', mode: 'Carte', total: 78, time: '09:40' }
   ];
 
   const ticketLinesEl = document.getElementById('ui-ticket-lines');
@@ -1828,13 +1897,9 @@ function initProductUiInteractions() {
     });
 
     if (payBtn) {
-      const prefix = payMode === 't600'
-        ? 'Encaisser sur T600'
-        : payMode === 'especes'
-          ? 'Encaisser en espèces'
-          : payMode === 'cheque'
-            ? 'Encaisser par chèque'
-            : 'Encaisser par carte cadeau';
+      const prefix = payMode === 'especes'
+        ? 'Encaisser en espèces'
+        : 'Encaisser par carte';
       payBtn.innerHTML = `${prefix} · <span id="ui-caisse-btn-amount" class="tnum nowrap">${formattedRest}</span>`;
     }
   }
@@ -2018,13 +2083,7 @@ function initProductUiInteractions() {
   if (payBtn) {
     payBtn.addEventListener('click', () => {
       const { rest } = computeTicketTotals();
-      const modeLabel = payMode === 't600'
-        ? 'Carte T600'
-        : payMode === 'especes'
-          ? 'Espèces'
-          : payMode === 'cheque'
-            ? 'Chèque'
-            : 'Carte cadeau';
+      const modeLabel = payMode === 'especes' ? 'Espèces' : 'Carte';
       const paidNum = `#${activeTicketNum}`;
       ticketHistory.unshift({
         num: paidNum,

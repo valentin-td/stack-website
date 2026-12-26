@@ -1164,13 +1164,32 @@ body.mobile-nav-open .site-nav .btn-nav {
   color: var(--text-dark-muted);
 }
 
-/* ACTE 2 : scènes comptabilité + micro-effets (checks en cascade, halo, pulse envoi) */
+/* ACTE 2 : scènes comptabilité OLED à hauteur strictement constante (Avant / 19h30 / 1er du mois) */
+#compta-progress-fill {
+  transition: transform 320ms var(--ease-atelier);
+}
+
 .compta-canvas {
-  padding: 30px 26px;
-  min-height: 340px;
+  padding: 24px 24px;
+  height: 360px;
+  min-height: 360px;
+  flex: 0 0 360px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  overflow: hidden;
+}
+
+.compta-scene {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.compta-scene[hidden] {
+  display: none !important;
 }
 
 .compta-scene.scene-dir-next {
@@ -1214,8 +1233,12 @@ body.mobile-nav-open .site-nav .btn-nav {
   }
 }
 
-/* Mini-feuille de clôture Pure UI (style Stripe / Linear — Avant & 19h30) */
+/* Mini-feuille de clôture Pure UI (Avant & 19h30 — même gabarit typographique & vertical) */
 .closing-sheet {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1229,30 +1252,40 @@ body.mobile-nav-open .site-nav .btn-nav {
   gap: 12px;
   padding: 16px 18px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.closing-sheet-head-main {
+  min-width: 0;
 }
 
 .closing-sheet-kicker {
   display: block;
   font-size: 0.73rem;
   color: rgba(250, 250, 250, 0.50);
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
-.closing-sheet-title {
-  display: block;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #FFFFFF;
-  letter-spacing: -0.02em;
+.closing-sheet-amount-line {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
 }
 
 .closing-sheet-total {
-  display: block;
-  font-size: clamp(1.38rem, 2.3vw, 1.85rem);
+  display: inline-block;
+  font-size: clamp(1.38rem, 2.25vw, 1.82rem);
   font-weight: 600;
   color: #FFFFFF;
   line-height: 1.05;
   letter-spacing: -0.03em;
+}
+
+.closing-sheet-expected {
+  font-size: 0.74rem;
+  color: rgba(250, 250, 250, 0.44);
+  font-weight: 400;
 }
 
 .closing-status-badge {
@@ -1281,6 +1314,8 @@ body.mobile-nav-open .site-nav .btn-nav {
 .closing-table {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  justify-content: center;
 }
 
 .closing-row {
@@ -1291,6 +1326,10 @@ body.mobile-nav-open .site-nav .btn-nav {
   padding: 13px 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 0.86rem;
+}
+
+.closing-row.is-issue {
+  background: rgba(248, 113, 113, 0.055);
 }
 
 .closing-row:last-child {
@@ -1344,18 +1383,24 @@ body.mobile-nav-open .site-nav .btn-nav {
   min-width: 76px;
 }
 
+.closing-amount.is-alert {
+  color: #FECACA;
+}
+
 .closing-sheet-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 14px 18px;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 54px;
+  padding: 12px 18px;
   background: rgba(255, 255, 255, 0.02);
+  flex-shrink: 0;
 }
 
 .closing-sheet-foot.is-alert {
-  border-top: 1px solid rgba(248, 113, 113, 0.30);
+  border-top: 1px solid rgba(248, 113, 113, 0.28);
   background: rgba(248, 113, 113, 0.04);
 }
 
@@ -1370,9 +1415,36 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .closing-foot-delta.is-alert {
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: #FCA5A5;
+}
+
+.closing-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(250, 250, 250, 0.88);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms var(--ease-atelier);
+}
+
+.closing-jump-btn:focus {
+  outline: none;
+}
+
+.closing-jump-btn:focus-visible {
+  outline: 2px solid var(--emerald-bright);
+  outline-offset: 2px;
 }
 
 .reconcile-gap {
@@ -1382,7 +1454,7 @@ body.mobile-nav-open .site-nav .btn-nav {
   background: var(--emerald-soft-dark);
   border: 1px solid rgba(48, 209, 88, 0.34);
   color: var(--emerald-bright);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
   box-shadow: 0 0 22px rgba(48, 209, 88, 0.18);
 }
@@ -1411,23 +1483,28 @@ body.mobile-nav-open .site-nav .btn-nav {
   }
 }
 
+/* Étape 3 / 3 : 1er du mois — Cartes PDF/FEC interactives + bandeau aperçu fixe + pipeline animé */
 .fec-dossier {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 11px;
 }
 
 .fec-badge-ok {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   align-self: flex-start;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--emerald-soft-dark);
+  border: 1px solid rgba(48, 209, 88, 0.24);
   color: var(--emerald-bright);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
+  flex-shrink: 0;
 }
 
 .fec-files {
@@ -1437,25 +1514,56 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .fec-file {
-  display: flex;
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.fec-file:focus {
+  outline: none;
+}
+
+.fec-file:focus-visible {
+  outline: 2px solid var(--emerald-bright);
+  outline-offset: 2px;
+}
+
+.fec-file.is-active {
+  background: rgba(5, 150, 105, 0.09);
+  border-color: rgba(5, 150, 105, 0.56);
+  box-shadow: 0 8px 22px -12px rgba(5, 150, 105, 0.4);
+}
+
+.fec-file-copy {
+  min-width: 0;
 }
 
 .fec-file strong {
   display: block;
-  font-size: 0.9rem;
+  font-size: 0.89rem;
+  font-weight: 600;
   color: #FFFFFF;
+  line-height: 1.25;
 }
 
-.fec-file span {
+.fec-file-copy span {
   display: block;
-  font-size: 0.78rem;
-  color: rgba(250, 250, 250, 0.58);
+  font-size: 0.76rem;
+  color: rgba(250, 250, 250, 0.56);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fec-ext {
@@ -1466,25 +1574,103 @@ body.mobile-nav-open .site-nav .btn-nav {
   height: 34px;
   flex-shrink: 0;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.08);
   color: #FFFFFF;
   font-size: 0.72rem;
   font-weight: 600;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
+.fec-file.is-active .fec-ext {
+  background: rgba(5, 150, 105, 0.24);
+  color: var(--emerald-bright);
+}
+
+.fec-preview-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 500;
+  color: rgba(250, 250, 250, 0.58);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+.fec-file.is-active .fec-preview-tag {
+  background: rgba(5, 150, 105, 0.2);
+  border-color: rgba(48, 209, 88, 0.34);
+  color: var(--emerald-bright);
+}
+
+/* Bandeau d'aperçu fixe d'une ligne (hauteur strictement invariante PDF <-> FEC) */
+.fec-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.fec-preview-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--emerald-bright);
+  flex-shrink: 0;
+}
+
+.fec-preview-text {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(250, 250, 250, 0.86);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Pipeline de transmission animé STACK -> Envoi auto · 08:00 -> Votre expert-comptable */
 .fec-route {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 0.8rem;
+  gap: 10px;
+  font-size: 0.76rem;
   font-weight: 500;
-  color: rgba(250, 250, 250, 0.76);
+  color: rgba(250, 250, 250, 0.78);
   padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.fec-route-node {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fec-route-track {
+  position: relative;
+  flex: 1;
+  min-width: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .fec-route-line {
-  position: relative;
-  flex: 1;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
   height: 2px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
@@ -1494,16 +1680,42 @@ body.mobile-nav-open .site-nav .btn-nav {
 .fec-route-pulse {
   position: absolute;
   top: 0;
-  left: -35%;
-  width: 40%;
+  left: -38%;
+  width: 38%;
   height: 100%;
   background: linear-gradient(90deg, transparent, var(--emerald-bright), transparent);
-  animation: routeSend 1.8s var(--ease-atelier) infinite;
+  animation: routeSend 2.2s var(--ease-atelier) infinite;
+}
+
+.fec-route-pill {
+  position: relative;
+  z-index: 1;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #141517;
+  border: 1px solid rgba(48, 209, 88, 0.28);
+  color: rgba(250, 250, 250, 0.86);
+  font-size: 0.67rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 @keyframes routeSend {
   from { left: -40%; }
-  to { left: 105%; }
+  to { left: 106%; }
+}
+
+@media (hover: hover) {
+  .closing-jump-btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.26);
+    color: #FFFFFF;
+  }
+
+  .fec-file:not(.is-active):hover {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
 }
 
 /* ACTE 3 : Réputation locale (Carte SVG + Top 3 Google + Impact 3 KPI + Écoute Y interactive) */
@@ -4961,8 +5173,8 @@ body.mobile-nav-open .site-nav .btn-nav {
 
 .ui-pay-modes {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
 }
 
 .ui-pay-mode {
@@ -8287,10 +8499,14 @@ body.mobile-nav-open .site-nav .btn-nav {
     overflow: visible;
   }
 
+  .compta-stage .stage-caption-mobile {
+    min-height: 162px;
+  }
+
   .compta-canvas {
-    height: 296px;
-    min-height: 296px;
-    flex: 0 0 296px;
+    height: 326px;
+    min-height: 326px;
+    flex: 0 0 326px;
     padding: 14px 14px;
     overflow: hidden;
   }
@@ -8672,32 +8888,110 @@ body.mobile-nav-open .site-nav .btn-nav {
     padding: 12px 13px 10px;
   }
 
+  .closing-sheet-kicker {
+    font-size: 0.67rem;
+  }
+
+  .closing-sheet-total {
+    font-size: 1.32rem;
+  }
+
+  .closing-sheet-expected {
+    font-size: 0.67rem;
+  }
+
   .closing-row {
     padding: 10px 13px;
     gap: 8px;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
   }
 
   .closing-state {
-    font-size: 0.68rem;
+    font-size: 0.67rem;
   }
 
   .closing-amount {
-    font-size: 0.8rem;
-    min-width: 64px;
+    font-size: 0.79rem;
+    min-width: 62px;
   }
 
   .closing-sheet-foot {
-    padding: 11px 13px;
+    min-height: 46px;
+    padding: 10px 13px;
+    gap: 8px;
   }
 
   .closing-foot-delta.is-alert,
   .reconcile-gap {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
+  }
+
+  .closing-jump-btn {
+    padding: 4px 9px;
+    font-size: 0.7rem;
+  }
+
+  .fec-dossier {
+    gap: 8px;
+  }
+
+  .fec-badge-ok {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+  }
+
+  .fec-files {
+    gap: 7px;
   }
 
   .fec-file {
-    padding: 9px 11px;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 9px 10px;
+  }
+
+  .fec-ext {
+    width: 36px;
+    height: 30px;
+    font-size: 0.68rem;
+  }
+
+  .fec-file strong {
+    font-size: 0.82rem;
+  }
+
+  .fec-file-copy span {
+    font-size: 0.69rem;
+  }
+
+  .fec-preview-tag {
+    font-size: 0.64rem;
+    padding: 2px 7px;
+  }
+
+  .fec-preview-bar {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  .fec-preview-text {
+    font-size: 0.69rem;
+    line-height: 1.3;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .fec-route {
+    gap: 7px;
+    font-size: 0.68rem;
+  }
+
+  .fec-route-pill {
+    font-size: 0.61rem;
+    padding: 2px 7px;
   }
 
   .act4-block {
@@ -9194,6 +9488,11 @@ body.mobile-nav-open .site-nav .btn-nav {
 
   .gmap-camera {
     transform: scale(1) !important;
+  }
+
+  .fec-route-pulse {
+    animation: none !important;
+    opacity: 0 !important;
   }
 
   .apple-word {
