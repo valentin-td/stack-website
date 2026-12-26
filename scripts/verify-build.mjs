@@ -33,9 +33,10 @@ function readPngSize(filePath) {
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }
 
-const ogPublicPath = path.join(rootDir, 'public/og-stack.png');
-assert.ok(fs.existsSync(ogPublicPath), 'Image OpenGraph manquante : public/og-stack.png');
-assert.deepEqual(readPngSize(ogPublicPath), { width: 1200, height: 630 }, 'og-stack.png doit mesurer 1200x630');
+const ogPublicPath = path.join(rootDir, 'public/og-stack-v2.png');
+assert.ok(fs.existsSync(ogPublicPath), 'Image OpenGraph manquante : public/og-stack-v2.png');
+assert.deepEqual(readPngSize(ogPublicPath), { width: 1200, height: 630 }, 'og-stack-v2.png doit mesurer 1200x630');
+assert.ok(fs.statSync(ogPublicPath).size < 300 * 1024, 'og-stack-v2.png doit peser moins de 300 Ko');
 
 const appleTouchPath = path.join(rootDir, 'public/apple-touch-icon.png');
 assert.ok(fs.existsSync(appleTouchPath), 'Icone Apple Touch manquante : public/apple-touch-icon.png');
@@ -62,6 +63,7 @@ const requiredFiles = [
   'favicon.ico',
   'favicon-32x32.png',
   'apple-touch-icon.png',
+  'og-stack-v2.png',
   'og-stack.png',
   'assets/stack-client-mark.png',
   'assets/stack-client-mark.webp',
@@ -245,7 +247,9 @@ for (const expected of [
   '"highPrice": "99.00"',
   'rel="canonical" href="https://site.stack-app.fr/"',
   'property="og:url" content="https://site.stack-app.fr/"',
-  'property="og:image" content="https://site.stack-app.fr/og-stack.png"'
+  'property="og:title" content="STACK — Logiciel de caisse et gestion pour salons de coiffure"',
+  'property="og:image" content="https://site.stack-app.fr/og-stack-v2.png"',
+  'name="twitter:image" content="https://site.stack-app.fr/og-stack-v2.png"'
 ]) {
   assert.ok(indexHtml.includes(expected), `Element attendu (${expected}) absent de dist/index.html`);
 }
