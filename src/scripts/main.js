@@ -491,15 +491,16 @@ function initAppleTextReveal() {
         spans.forEach((s) => { s.style.opacity = '1'; });
         return;
       }
-      const startY = vh * 0.88;
-      const endY = vh * 0.34;
-      const progress = clamp((startY - rect.top) / Math.max(120, startY - endY + rect.height * 0.45), 0, 1);
+      // Démarre dès l'entrée (94% vh) et atteint 100% net dès le milieu d'écran (~52% vh)
+      const startY = vh * 0.94;
+      const endY = vh * 0.52;
+      const progress = clamp((startY - rect.top) / Math.max(96, startY - endY), 0, 1);
       const total = spans.length;
       const spread = 0.24;
       for (let i = 0; i < total; i += 1) {
         const wordStart = (i / total) * (1 - spread);
         const local = clamp((progress - wordStart) / spread, 0, 1);
-        spans[i].style.opacity = (0.16 + local * 0.84).toFixed(3);
+        spans[i].style.opacity = (0.18 + local * 0.82).toFixed(3);
       }
     });
   }
@@ -508,22 +509,16 @@ function initAppleTextReveal() {
   syncAppleWords();
 }
 
-/* Contrôleur hybride : 2 colonnes PC (>= 1024px) / piste svh mobile avec hystérésis anti-saut */
+/* Contrôleur hybride : 2 colonnes PC (>= 1024px) / piste svh mobile calée sur sticky top: 68px */
 function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, thresholds, onStep }) {
   if (!runwayEl) return { jumpToStep: () => {} };
   let manualLockUntil = 0;
-  let lastMobileStep = 0;
 
-  function resolveStepWithHysteresis(progress, current) {
-    const band = 0.032;
-    let step = current;
-    while (step < stepCount - 1 && progress >= thresholds[step] + band) {
-      step += 1;
+  function resolveStep(progress) {
+    for (let i = 0; i < thresholds.length; i += 1) {
+      if (progress < thresholds[i]) return i;
     }
-    while (step > 0 && progress < thresholds[step - 1] - band) {
-      step -= 1;
-    }
-    return step;
+    return stepCount - 1;
   }
 
   function syncFromScroll() {
@@ -544,29 +539,25 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
         }
       });
       const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
-      const progress = clamp(-rect.top / scrollable, 0, 1);
+      const progress = clamp((68 - rect.top) / scrollable, 0, 1);
       if (progressEl) {
         progressEl.style.transform = `scaleX(${Math.max(0.05, progress).toFixed(4)})`;
       }
-      lastMobileStep = bestIdx;
       onStep(bestIdx);
       return;
     }
 
-    // Mode Mobile / Tablette (< 1024px) : piste SVH stable + hystérésis
+    // Mode Mobile / Tablette (< 1024px) : calage exact sur sticky top: 68px
     const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
-    const progress = clamp(-rect.top / scrollable, 0, 1);
+    const progress = clamp((68 - rect.top) / scrollable, 0, 1);
     if (progressEl) {
       progressEl.style.transform = `scaleX(${Math.max(0.04, progress).toFixed(4)})`;
     }
-    const nextStep = resolveStepWithHysteresis(progress, lastMobileStep);
-    lastMobileStep = nextStep;
-    onStep(nextStep);
+    onStep(resolveStep(progress));
   }
 
   function jumpToStep(idx) {
     const target = clamp(Number(idx) || 0, 0, stepCount - 1);
-    lastMobileStep = target;
     if (prefersReducedMotion()) {
       onStep(target);
       if (progressEl) progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
@@ -592,7 +583,7 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
     const nextBound = target === stepCount - 1 ? 1 : thresholds[target];
     const midProgress = (prevBound + nextBound) * 0.5;
     if (progressEl) progressEl.style.transform = `scaleX(${Math.max(0.04, midProgress).toFixed(4)})`;
-    const targetY = Math.round(runwayTop + midProgress * scrollable);
+    const targetY = Math.max(0, Math.round(runwayTop - 68 + midProgress * scrollable));
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   }
 
@@ -653,13 +644,14 @@ function initComptaScrolly() {
     cancelGapAnim();
     if (!gapEl) return;
     const finalLabel = `${formatEuroFr(0, 2)} d'écart`;
-    if (prefersReducedMotion()) {
+    // Sur mobile ou prefers-reduced-motion : affichage instantané 0,00 € garanti (jamais figé à une valeur intermédiaire)
+    if (prefersReducedMotion() || !isDesktopSplit()) {
       gapEl.textContent = finalLabel;
       return;
     }
     const runId = animRunId;
-    const startVal = 34.8;
-    const duration = 280;
+    const startVal = 28.4;
+    const duration = 160;
     const t0 = performance.now();
     const tick = (now) => {
       if (runId !== animRunId) return;
@@ -681,7 +673,7 @@ function initComptaScrolly() {
         counterRaf = null;
         gapEl.textContent = finalLabel;
       }
-    }, duration + 30);
+    }, duration + 20);
   }
 
   function setStep(idx) {
@@ -724,7 +716,7 @@ function initComptaScrolly() {
     chapters,
     progressEl: progressFill,
     stepCount: 3,
-    thresholds: [0.30, 0.70],
+    thresholds: [0.24, 0.76],
     onStep: setStep
   });
 
@@ -828,7 +820,7 @@ function initGoogleScrolly() {
     const fromReviews = curReviews;
     const toRating = state.rating;
     const toReviews = state.reviews;
-    const duration = 240;
+    const duration = 170;
     const t0 = performance.now();
 
     const tick = (now) => {
@@ -856,7 +848,7 @@ function initGoogleScrolly() {
         curReviews = toReviews;
         applyMetrics(toRating, toReviews, state);
       }
-    }, duration + 24);
+    }, duration + 20);
   }
 
   function setStep(idx) {
@@ -901,7 +893,7 @@ function initGoogleScrolly() {
     chapters,
     progressEl: progressFill,
     stepCount: 4,
-    thresholds: [0.22, 0.48, 0.76],
+    thresholds: [0.25, 0.50, 0.75],
     onStep: setStep
   });
 
@@ -931,6 +923,8 @@ function initIphoneClientPreview() {
   const gotoTriggers = Array.from(document.querySelectorAll('[data-iphone-goto]'));
   const catButtons = Array.from(document.querySelectorAll('[data-a24-cat]'));
   const serviceRows = Array.from(document.querySelectorAll('[data-a24-service]'));
+  const stylistButtons = Array.from(document.querySelectorAll('[data-a24-stylist]'));
+  const dayButtons = Array.from(document.querySelectorAll('[data-a24-day]'));
   const slotButtons = Array.from(document.querySelectorAll('[data-a24-slot]'));
   if (stepButtons.length === 0 || panels.length === 0) return;
 
@@ -940,7 +934,9 @@ function initIphoneClientPreview() {
     duration: '60\u00A0min',
     price: 55
   };
-  let pickedSlot = '15:30';
+  let pickedStylist = 'Sans préférence';
+  let pickedDay = 'Jeu 16';
+  let pickedSlot = '14:00';
 
   function syncPickedServiceUi() {
     const deposit = Math.round(pickedService.price * 0.3 * 100) / 100;
@@ -959,6 +955,12 @@ function initIphoneClientPreview() {
     });
     document.querySelectorAll('[data-a24-picked-rest]').forEach((el) => {
       el.textContent = formatEuroFr(rest, 2);
+    });
+    document.querySelectorAll('[data-a24-picked-stylist]').forEach((el) => {
+      el.textContent = pickedStylist;
+    });
+    document.querySelectorAll('[data-a24-picked-day]').forEach((el) => {
+      el.textContent = pickedDay;
     });
     document.querySelectorAll('[data-a24-picked-slot]').forEach((el) => {
       el.textContent = pickedSlot;
@@ -1024,12 +1026,27 @@ function initIphoneClientPreview() {
     row.addEventListener('click', pick);
   });
 
+  stylistButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pickedStylist = btn.dataset.a24Stylist || 'Sans préférence';
+      stylistButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      syncPickedServiceUi();
+    });
+  });
+
+  dayButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pickedDay = btn.dataset.a24Day || 'Jeu 16';
+      dayButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      syncPickedServiceUi();
+    });
+  });
+
   slotButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      pickedSlot = btn.dataset.a24Slot || '15:30';
+      pickedSlot = btn.dataset.a24Slot || '14:00';
       slotButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
       syncPickedServiceUi();
-      setStep(2, true);
     });
   });
 

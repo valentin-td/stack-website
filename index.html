@@ -652,7 +652,7 @@
                   </div>
 
                   <div class="iphone-viewport">
-                    <!-- Écran 0 : Vraie page Atelier 24 (en-tête + bannière bois + filtres + 6 prestations) -->
+                    <!-- Écran 0 : Prestation (3 prestations uniquement, zéro scroll interne) -->
                     <div class="iphone-panel is-active" data-iphone-panel="0" aria-hidden="false">
                       <div class="a24-header">
                         <div class="a24-title-row">
@@ -695,17 +695,6 @@
                           </div>
                         </div>
 
-                        <div class="a24-service-row" data-a24-service data-cat="femme" data-name="Brushing signature" data-duration="40 min" data-price="39">
-                          <div class="a24-service-info">
-                            <strong>Brushing signature</strong>
-                            <span class="tnum">40&nbsp;min</span>
-                          </div>
-                          <div class="a24-service-right">
-                            <span class="a24-service-price tnum nowrap">39&nbsp;€</span>
-                            <button type="button" class="a24-choose-btn">Choisir</button>
-                          </div>
-                        </div>
-
                         <div class="a24-service-row" data-a24-service data-cat="balayage" data-name="Balayage signature &amp; soin" data-duration="150 min" data-price="145">
                           <div class="a24-service-info">
                             <strong>Balayage signature &amp; soin</strong>
@@ -713,28 +702,6 @@
                           </div>
                           <div class="a24-service-right">
                             <span class="a24-service-price tnum nowrap">145&nbsp;€</span>
-                            <button type="button" class="a24-choose-btn">Choisir</button>
-                          </div>
-                        </div>
-
-                        <div class="a24-service-row" data-a24-service data-cat="balayage" data-name="Coloration racines &amp; brushing" data-duration="90 min" data-price="78">
-                          <div class="a24-service-info">
-                            <strong>Coloration racines &amp; brushing</strong>
-                            <span class="tnum">90&nbsp;min</span>
-                          </div>
-                          <div class="a24-service-right">
-                            <span class="a24-service-price tnum nowrap">78&nbsp;€</span>
-                            <button type="button" class="a24-choose-btn">Choisir</button>
-                          </div>
-                        </div>
-
-                        <div class="a24-service-row" data-a24-service data-cat="homme" data-name="Coupe homme &amp; coiffage" data-duration="30 min" data-price="32">
-                          <div class="a24-service-info">
-                            <strong>Coupe homme &amp; coiffage</strong>
-                            <span class="tnum">30&nbsp;min</span>
-                          </div>
-                          <div class="a24-service-right">
-                            <span class="a24-service-price tnum nowrap">32&nbsp;€</span>
                             <button type="button" class="a24-choose-btn">Choisir</button>
                           </div>
                         </div>
@@ -750,120 +717,211 @@
                           </div>
                         </div>
                       </div>
+
+                      <button type="button" class="iphone-next-btn" data-iphone-goto="1">Choisir un créneau &rarr;</button>
                     </div>
 
-                    <!-- Écran 1 : Date & Créneaux -->
+                    <!-- Écran 1 : Créneau fidèle à la capture "Avec qui ? / Date et heure" -->
                     <div class="iphone-panel" data-iphone-panel="1" aria-hidden="true" hidden>
                       <div class="rp-step-bar">
                         <button type="button" class="iphone-back-btn" data-iphone-goto="0">&larr; Prestations</button>
-                        <span class="rp-step-pill"><span class="rp-step-num">2</span>Créneau</span>
+                        <span class="a24-mini-summary tnum" data-a24-picked-price>55,00&nbsp;€</span>
                       </div>
 
-                      <div class="a24-selected-strip">
-                        <strong data-a24-picked-name>Shampoing, coupe &amp; brushing</strong>
-                        <span class="tnum nowrap"><span data-a24-picked-duration>60&nbsp;min</span> · <strong data-a24-picked-price>55&nbsp;€</strong></span>
-                      </div>
-
-                      <div class="rp-pro-row">
-                        <span class="rp-pro-chip is-active">
-                          <span class="rp-pro-avatar">C</span>
-                          <span>Camille · Styliste</span>
-                        </span>
-                        <span class="rp-pro-chip">1er disponible</span>
-                      </div>
-
-                      <div class="rp-days-row">
-                        <span class="rp-day-card">
-                          <small>Jeu</small>
-                          <strong class="tnum">24</strong>
-                          <small>Déc</small>
-                        </span>
-                        <span class="rp-day-card is-active">
-                          <small>Ven</small>
-                          <strong class="tnum">25</strong>
-                          <small>Déc</small>
-                        </span>
-                        <span class="rp-day-card">
-                          <small>Sam</small>
-                          <strong class="tnum">26</strong>
-                          <small>Déc</small>
-                        </span>
-                      </div>
-
-                      <span class="rp-period-lbl">Après-midi</span>
-                      <div class="iphone-slots">
-                        <button type="button" class="iphone-slot tnum" data-a24-slot="14:00">14:00</button>
-                        <button type="button" class="iphone-slot tnum is-active" data-a24-slot="15:30">15:30</button>
-                        <button type="button" class="iphone-slot tnum" data-a24-slot="16:30">16:30</button>
-                        <button type="button" class="iphone-slot tnum" data-a24-slot="17:30">17:30</button>
-                      </div>
-
-                      <button type="button" class="iphone-next-btn" data-iphone-goto="2">Continuer · <span data-a24-picked-slot class="tnum">15:30</span> &rarr;</button>
-                    </div>
-
-                    <!-- Écran 2 : Récapitulatif + Notice Acompte authentique STACK -->
-                    <div class="iphone-panel" data-iphone-panel="2" aria-hidden="true" hidden>
-                      <div class="rp-step-bar">
-                        <button type="button" class="iphone-back-btn" data-iphone-goto="1">&larr; Créneau</button>
-                        <span class="rp-step-pill"><span class="rp-step-num">3</span>Acompte</span>
-                      </div>
-
-                      <div class="rp-recap-card">
-                        <div class="rp-recap-row">
-                          <strong data-a24-picked-name>Shampoing, coupe &amp; brushing</strong>
-                          <strong data-a24-picked-price class="tnum nowrap">55,00&nbsp;€</strong>
+                      <!-- Bloc Avec qui ? -->
+                      <div class="a24-block">
+                        <div class="a24-block-head">
+                          <span class="a24-step-dot" aria-hidden="true">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                          </span>
+                          <strong>Avec qui&nbsp;?</strong>
                         </div>
-                        <div class="rp-recap-sub">Atelier 24 · Ven. 25 à <span data-a24-picked-slot class="tnum">15:30</span> (<span data-a24-picked-duration>60&nbsp;min</span>)</div>
-                        <div class="rp-recap-split">
-                          <div class="rp-recap-row is-emerald">
-                            <span>Acompte en ligne (30&nbsp;%)</span>
-                            <strong data-a24-picked-deposit class="tnum nowrap">16,50&nbsp;€</strong>
-                          </div>
-                          <div class="rp-recap-row is-muted">
-                            <span>Reste à régler au salon</span>
-                            <span data-a24-picked-rest class="tnum nowrap">38,50&nbsp;€</span>
-                          </div>
+                        <div class="a24-stylist-grid">
+                          <button type="button" class="a24-stylist-card is-active" data-a24-stylist="Sans préférence">
+                            <span class="a24-stylist-avatar is-dark" aria-hidden="true">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                            </span>
+                            <span class="a24-stylist-text">
+                              <strong>Sans préférence</strong>
+                              <small>1er disponible</small>
+                            </span>
+                            <span class="a24-stylist-check" aria-hidden="true">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                          </button>
+                          <button type="button" class="a24-stylist-card" data-a24-stylist="Camille">
+                            <span class="a24-stylist-avatar" aria-hidden="true">C</span>
+                            <span class="a24-stylist-text"><strong>Camille</strong></span>
+                            <span class="a24-stylist-check" aria-hidden="true">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                          </button>
+                          <button type="button" class="a24-stylist-card" data-a24-stylist="Chloé">
+                            <span class="a24-stylist-avatar" aria-hidden="true">Ch</span>
+                            <span class="a24-stylist-text"><strong>Chloé</strong></span>
+                            <span class="a24-stylist-check" aria-hidden="true">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                          </button>
+                          <button type="button" class="a24-stylist-card" data-a24-stylist="Lucas">
+                            <span class="a24-stylist-avatar" aria-hidden="true">L</span>
+                            <span class="a24-stylist-text"><strong>Lucas</strong></span>
+                            <span class="a24-stylist-check" aria-hidden="true">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                          </button>
                         </div>
                       </div>
 
-                      <div class="rp-lock-notice">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        <span>Déduit sur place. Modifiable et annulable sans frais jusqu'à 24&nbsp;h avant.</span>
+                      <!-- Bloc Date et heure -->
+                      <div class="a24-block">
+                        <div class="a24-block-head">
+                          <span class="a24-step-dot" aria-hidden="true">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                          </span>
+                          <strong>Date et heure</strong>
+                        </div>
+
+                        <div class="a24-days-strip">
+                          <button type="button" class="rp-day-card" data-a24-day="Mar 14">
+                            <small>Mar</small>
+                            <strong class="tnum">14</strong>
+                          </button>
+                          <button type="button" class="rp-day-card" data-a24-day="Mer 15">
+                            <small>Mer</small>
+                            <strong class="tnum">15</strong>
+                          </button>
+                          <button type="button" class="rp-day-card is-active" data-a24-day="Jeu 16">
+                            <small>Jeu</small>
+                            <strong class="tnum">16</strong>
+                          </button>
+                          <button type="button" class="rp-day-card" data-a24-day="Ven 17">
+                            <small>Ven</small>
+                            <strong class="tnum">17</strong>
+                          </button>
+                        </div>
+
+                        <div class="a24-slots-group">
+                          <span class="rp-period-lbl">Matin</span>
+                          <div class="a24-slots-row">
+                            <button type="button" class="iphone-slot tnum" data-a24-slot="09:30">09:30</button>
+                            <button type="button" class="iphone-slot tnum" data-a24-slot="10:30">10:30</button>
+                          </div>
+                        </div>
+
+                        <div class="a24-slots-group">
+                          <span class="rp-period-lbl">Après-midi</span>
+                          <div class="a24-slots-row is-three">
+                            <button type="button" class="iphone-slot tnum is-active" data-a24-slot="14:00">14:00</button>
+                            <button type="button" class="iphone-slot tnum" data-a24-slot="15:30">15:30</button>
+                            <button type="button" class="iphone-slot tnum" data-a24-slot="17:00">17:00</button>
+                          </div>
+                        </div>
                       </div>
 
-                      <button type="button" class="iphone-next-btn" data-iphone-goto="3">Confirmer l'acompte (<span data-a24-picked-deposit class="tnum nowrap">16,50&nbsp;€</span>)</button>
+                      <button type="button" class="iphone-next-btn" data-iphone-goto="2">Continuer</button>
                     </div>
 
-                    <!-- Écran 3 : Confirmation sombre authentique STACK Client -->
+                    <!-- Écran 2 : Acompte fidèle à la capture "Confirmer votre réservation" -->
+                    <div class="iphone-panel a24-pay-backdrop" data-iphone-panel="2" aria-hidden="true" hidden>
+                      <div class="a24-pay-modal">
+                        <div class="a24-pay-top">
+                          <div>
+                            <span class="a24-pay-salon">ATELIER 24</span>
+                            <strong class="a24-pay-title">Confirmer votre réservation</strong>
+                            <p class="a24-pay-sub"><span data-a24-picked-name>Shampoing, coupe &amp; brushing</span> · Créneau de <span data-a24-picked-slot class="tnum">14:00</span></p>
+                          </div>
+                          <button type="button" class="a24-pay-close" data-iphone-goto="1" aria-label="Retour au choix du créneau">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                          </button>
+                        </div>
+
+                        <div class="a24-pay-recap">
+                          <div class="a24-pay-recap-text">
+                            <strong>Acompte à régler maintenant</strong>
+                            <span>Solde restant sur place&nbsp;: <span data-a24-picked-rest class="tnum nowrap">38,50&nbsp;€</span></span>
+                          </div>
+                          <strong data-a24-picked-deposit class="a24-pay-amount tnum nowrap">16,50&nbsp;€</strong>
+                        </div>
+
+                        <div class="a24-pay-methods" aria-label="Moyen de paiement">
+                          <div class="a24-pay-method is-active">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                            <span>Carte bancaire</span>
+                          </div>
+                        </div>
+
+                        <div class="a24-card-fields">
+                          <div class="a24-field">
+                            <span class="a24-field-lbl">Numéro de carte</span>
+                            <div class="a24-field-box">
+                              <span class="a24-field-val tnum">1234 1234 1234 1234</span>
+                              <span class="a24-card-brands">CB · VISA</span>
+                            </div>
+                          </div>
+                          <div class="a24-field-pair">
+                            <div class="a24-field">
+                              <span class="a24-field-lbl">Expiration</span>
+                              <div class="a24-field-box"><span class="a24-field-val tnum">MM / AA</span></div>
+                            </div>
+                            <div class="a24-field">
+                              <span class="a24-field-lbl">Sécurité</span>
+                              <div class="a24-field-box"><span class="a24-field-val tnum">CVC</span></div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <button type="button" class="iphone-next-btn a24-pay-submit" data-iphone-goto="3">Payer l'acompte · <span data-a24-picked-deposit class="tnum nowrap">16,50&nbsp;€</span></button>
+
+                        <p class="a24-pay-ssl">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                          <span>Chiffrement SSL 256 bits · Annulation gratuite jusqu'à 24h avant</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Écran 3 : Confirmation fidèle à ReservationPublique.jsx -->
                     <div class="iphone-panel" data-iphone-panel="3" aria-hidden="true" hidden>
-                      <div class="rp-confirm-dark">
+                      <div class="rp-confirm-toast">
                         <span class="rp-confirm-circle" aria-hidden="true">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                         </span>
-                        <strong>Rendez-vous confirmé</strong>
-                        <span>Ven. 25 à <span data-a24-picked-slot class="tnum">15:30</span> · avec Camille</span>
+                        <div class="rp-confirm-toast-body">
+                          <strong>Rendez-vous confirmé</strong>
+                          <span>Un e-mail récapitulatif vous a été envoyé.</span>
+                        </div>
                       </div>
 
                       <div class="rp-recap-card">
-                        <div class="rp-recap-row">
-                          <span>Salon</span>
+                        <div class="rp-recap-salon-row">
                           <strong>Atelier 24</strong>
+                          <span>24 rue des Archives, Paris</span>
                         </div>
                         <div class="rp-recap-row">
                           <span>Prestation</span>
                           <strong data-a24-picked-name>Shampoing, coupe &amp; brushing</strong>
                         </div>
-                        <div class="rp-recap-row is-emerald">
-                          <span>Acompte réglé</span>
-                          <strong data-a24-picked-deposit class="tnum nowrap">16,50&nbsp;€</strong>
+                        <div class="rp-recap-row">
+                          <span>Date &amp; heure</span>
+                          <strong class="tnum"><span data-a24-picked-day>Jeu 16</span> · <span data-a24-picked-slot>14:00</span></strong>
                         </div>
-                        <div class="rp-recap-row is-muted">
-                          <span>Reste sur place</span>
-                          <span data-a24-picked-rest class="tnum nowrap">38,50&nbsp;€</span>
+                        <div class="rp-recap-row">
+                          <span>Coiffeur</span>
+                          <strong data-a24-picked-stylist>Sans préférence</strong>
+                        </div>
+                        <div class="rp-recap-split">
+                          <div class="rp-recap-row is-emerald">
+                            <span>Acompte réglé</span>
+                            <strong data-a24-picked-deposit class="tnum nowrap">16,50&nbsp;€</strong>
+                          </div>
+                          <div class="rp-recap-row is-muted">
+                            <span>Solde sur place</span>
+                            <span data-a24-picked-rest class="tnum nowrap">38,50&nbsp;€</span>
+                          </div>
                         </div>
                       </div>
 
-                      <p class="iphone-helper">Rappel SMS programmé 24&nbsp;h avant sous le nom Atelier 24.</p>
+                      <p class="iphone-helper">Rappel SMS automatique programmé 24&nbsp;h avant votre rendez-vous.</p>
                       <button type="button" class="iphone-reset-btn" data-iphone-goto="0">Recommencer</button>
                     </div>
                   </div>
@@ -1084,7 +1142,7 @@
               <div class="tour-frame">
                 <button type="button" class="tour-shot-btn" data-lightbox-index="3" aria-label="Agrandir la capture Équipe en plein écran">
                   <picture>
-                    <img src="/assets/tour/tour-equipe.png" alt="Interface Équipe et primes STACK" class="tour-shot-img" width="1168" height="767" loading="lazy" decoding="async">
+                    <img src="/assets/tour/tour-equipe.png" alt="Interface Équipe et primes STACK" class="tour-shot-img" width="1110" height="740" loading="lazy" decoding="async">
                   </picture>
                 </button>
               </div>

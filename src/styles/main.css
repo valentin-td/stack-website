@@ -1825,13 +1825,13 @@ body.mobile-nav-open .site-nav .btn-nav {
   z-index: 4;
 }
 
-/* Fond blanc pur fidèle à la vraie page client Atelier 24 */
+/* Fond blanc pur fidèle à la vraie page client Atelier 24 — zéro scroll interne */
 .iphone-screen {
   background: #FFFFFF;
   color: #111113;
   border-radius: 34px;
   padding: 36px 14px 14px;
-  height: 546px;
+  height: 556px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1973,27 +1973,22 @@ body.mobile-nav-open .site-nav .btn-nav {
   display: none;
 }
 
-/* Filtres en pilules réels */
+/* Filtres en pilules réels — zéro overflow scroll interne */
 .a24-cats {
   display: flex;
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  gap: 3px;
+  overflow: hidden;
   flex-shrink: 0;
   padding-bottom: 1px;
-}
-
-.a24-cats::-webkit-scrollbar {
-  display: none;
 }
 
 .a24-cat {
   border: 1px solid #E4E4E7;
   background: #FFFFFF;
   color: #3F3F46;
-  padding: 4px 9px;
+  padding: 4px 6px;
   border-radius: 999px;
-  font-size: 0.66rem;
+  font-size: 0.6rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -2008,12 +2003,9 @@ body.mobile-nav-open .site-nav .btn-nav {
   color: #FFFFFF;
 }
 
-/* Liste scrollable des 6 prestations Atelier 24 (sans fausses miniatures) */
+/* Liste des 3 prestations Atelier 24 — ZÉRO overflow-y / scroll interne */
 .a24-card-list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
   background: #FFFFFF;
   border: 1px solid #EBEAE6;
   border-radius: 13px;
@@ -2024,8 +2016,9 @@ body.mobile-nav-open .site-nav .btn-nav {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 10px;
+  padding: 10px 10px;
   border-bottom: 1px solid #F3F2EE;
+  cursor: pointer;
 }
 
 .a24-service-row:last-child {
@@ -2045,7 +2038,7 @@ body.mobile-nav-open .site-nav .btn-nav {
   font-size: 0.74rem;
   font-weight: 600;
   color: #111113;
-  line-height: 1.25;
+  line-height: 1.24;
 }
 
 .a24-service-info span {
@@ -2082,22 +2075,373 @@ body.mobile-nav-open .site-nav .btn-nav {
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
-.a24-selected-strip {
+.a24-mini-summary {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #111113;
+}
+
+/* Écran 1 : Blocs "Avec qui ?" et "Date et heure" fidèles à la capture STACK */
+.a24-block {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: #FFFFFF;
+  border: 1px solid #ECEAE5;
+}
+
+.a24-block-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  color: #111113;
+}
+
+.a24-step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #111113;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.a24-stylist-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.a24-stylist-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 7px;
+  border-radius: 10px;
+  border: 1px solid #E4E4E7;
+  background: #FFFFFF;
+  color: #111113;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.a24-stylist-card.is-active {
+  border: 1.5px solid #111113;
+  background: #FAFAF9;
+}
+
+.a24-stylist-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #F4F4F5;
+  color: #18181B;
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.a24-stylist-avatar.is-dark {
+  background: #111113;
+  color: #FFFFFF;
+}
+
+.a24-stylist-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.a24-stylist-text strong {
+  display: block;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.a24-stylist-text small {
+  display: block;
+  font-size: 0.58rem;
+  color: #71717A;
+  line-height: 1.15;
+}
+
+.a24-stylist-check {
+  color: #111113;
+  opacity: 0;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.a24-stylist-card.is-active .a24-stylist-check {
+  opacity: 1;
+}
+
+.a24-days-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.a24-slots-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.a24-slots-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.a24-slots-row.is-three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Écran 2 : Modale "Confirmer votre réservation" fidèle à la capture STACK */
+.a24-pay-backdrop {
+  background: #ECECEB;
+  border-radius: 16px;
+  padding: 7px;
+  justify-content: center;
+}
+
+.a24-pay-modal {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 12px 12px 11px;
+  box-shadow: 0 12px 28px rgba(11, 11, 12, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  height: 100%;
+}
+
+.a24-pay-top {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 11px;
-  border-radius: 11px;
-  background: #F7F7F5;
-  border: 1px solid #EAE9E4;
-  font-size: 0.73rem;
+}
+
+.a24-pay-salon {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #71717A;
+  margin-bottom: 1px;
+}
+
+.a24-pay-title {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111113;
+  line-height: 1.18;
+}
+
+.a24-pay-sub {
+  font-size: 0.65rem;
+  color: #71717A;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.a24-pay-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 0;
+  background: #F4F4F5;
+  color: #52525B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.a24-pay-recap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #FAF9F7;
+  border: 1px solid #ECEAE5;
+}
+
+.a24-pay-recap-text strong {
+  display: block;
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: #111113;
+  line-height: 1.25;
+}
+
+.a24-pay-recap-text span {
+  display: block;
+  font-size: 0.62rem;
+  color: #71717A;
+  margin-top: 1px;
+}
+
+.a24-pay-amount {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #111113;
+}
+
+.a24-pay-methods {
+  display: flex;
+  gap: 6px;
+}
+
+.a24-pay-method {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: #111113;
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.a24-card-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.a24-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.a24-field-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
   color: #52525B;
 }
 
-.a24-selected-strip strong {
+.a24-field-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 31px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #E4E4E7;
+  background: #FFFFFF;
+}
+
+.a24-field-val {
+  font-size: 0.7rem;
+  color: #A1A1AA;
+}
+
+.a24-card-brands {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #71717A;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #F4F4F5;
+}
+
+.a24-field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.a24-pay-submit {
+  min-height: 38px;
+  font-size: 0.76rem;
+}
+
+.a24-pay-ssl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.58rem;
+  color: #71717A;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.a24-pay-ssl svg {
+  flex-shrink: 0;
+}
+
+/* Écran 3 : Confirmation fidèle à ReservationPublique.jsx */
+.rp-confirm-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 13px;
+  border-radius: 14px;
+  background: #18181B;
+  color: #FFFFFF;
+  box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.28);
+}
+
+.rp-confirm-toast-body strong {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.rp-confirm-toast-body span {
+  display: block;
+  font-size: 0.7rem;
+  color: #D4D4D8;
+  line-height: 1.4;
+}
+
+.rp-recap-salon-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 7px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid #F4F4F5;
+}
+
+.rp-recap-salon-row strong {
+  font-size: 0.82rem;
   color: #111113;
-  font-weight: 600;
+}
+
+.rp-recap-salon-row span {
+  font-size: 0.67rem;
+  color: #71717A;
 }
 
 /* Barre d'étape numérotée STACK Client */
@@ -2190,28 +2534,30 @@ body.mobile-nav-open .site-nav .btn-nav {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 7px 4px;
-  border-radius: 11px;
+  padding: 6px 4px;
+  border-radius: 9px;
   background: #FFFFFF;
-  border: 1px solid #E7E5E4;
+  border: 1px solid #E4E4E7;
   color: #18181B;
   line-height: 1.15;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .rp-day-card small {
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   color: #71717A;
 }
 
 .rp-day-card strong {
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  margin: 1px 0;
+  margin-top: 1px;
 }
 
 .rp-day-card.is-active {
-  background: #18181B;
-  border-color: #18181B;
+  background: #111113;
+  border-color: #111113;
   color: #FFFFFF;
 }
 
@@ -2220,10 +2566,10 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .rp-period-lbl {
-  font-size: 0.66rem;
+  font-size: 0.58rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: #71717A;
 }
 
@@ -2234,20 +2580,21 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .iphone-slot {
-  min-height: 36px;
-  border-radius: 9px;
+  min-height: 30px;
+  border-radius: 8px;
   border: 1px solid #E4E4E7;
   background: #FFFFFF;
   font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.73rem;
+  font-weight: 600;
   color: #18181B;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .iphone-slot.is-active {
-  background: #18181B;
-  border-color: #18181B;
+  background: #111113;
+  border-color: #111113;
   color: #FFFFFF;
 }
 
@@ -3000,12 +3347,12 @@ body.mobile-nav-open .site-nav .btn-nav {
   animation: sceneFadeIn 220ms var(--ease-atelier);
 }
 
-/* Cadre 16:10 strictement uniforme sur les 4 onglets (PC & Mobile, zéro rognage) */
+/* Cadre 16:10 strictement uniforme sur les 4 onglets (PC & Mobile, fond blanc net sans bandes grises) */
 .tour-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  background: #F8F9FA;
+  background: #FFFFFF;
   overflow: hidden;
 }
 
@@ -4448,11 +4795,11 @@ body.mobile-nav-open .site-nav .btn-nav {
   }
 
   .scrolly-hybrid-3 {
-    height: 230svh;
+    height: 280svh;
   }
 
   .scrolly-hybrid-4 {
-    height: 300svh;
+    height: 360svh;
   }
 
   .scrolly-chapters {
