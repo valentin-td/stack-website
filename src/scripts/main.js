@@ -13,17 +13,17 @@ const COMPTA_STEPS = [
   {
     time: '21:45 · Avant',
     title: 'Fini les soirées à recompter et pointer',
-    desc: 'Entre tickets TPE, acomptes et espèces, vérifier la caisse mangeait votre soirée. STACK relie chaque encaissement à la source.'
+    desc: 'CB, acomptes et espèces étaient vérifiés à la main. STACK relie chaque encaissement à la source.'
   },
   {
     time: '19:30 · Clôture Z',
     title: 'Les trois flux tombent juste sur 0,00\u00A0€ d’écart',
-    desc: 'Carte bancaire, acomptes en ligne et espèces se réconcilient en direct. Un tap suffit pour valider la clôture sans calculatrice.'
+    desc: 'Carte, acomptes et espèces se réconcilient en direct. Un tap valide votre clôture sans calculatrice.'
   },
   {
     time: '1er du mois · 08:00',
     title: 'Votre comptable reçoit tout sans que vous y pensiez',
-    desc: 'Chaque début de mois, bilan PDF et export FEC partent seuls vers votre cabinet comptable. Rien à télécharger, rien à oublier.'
+    desc: 'Chaque 1er du mois, bilan PDF et export FEC partent seuls vers votre cabinet comptable.'
   }
 ];
 
@@ -31,11 +31,12 @@ const GOOGLE_STEPS = [
   {
     time: 'Départ · 5e position',
     title: 'Des clients ravis qui oublient de laisser un avis',
-    desc: 'La majorité de vos clients sortent enchantés mais n’ouvrent jamais Google chez eux. Votre fiche reste sous-exposée.',
+    desc: 'Vos clients sortent ravis mais oublient Google une fois rentrés. Votre fiche reste sous-exposée.',
     rank: 5,
     rankLabel: '5e position',
     rating: 4.3,
     reviews: 34,
+    gainLabel: '',
     targetSlot: 4,
     anonSlots: [0, 1, 2, 3],
     anonRanks: [1, 2, 3, 4],
@@ -44,11 +45,12 @@ const GOOGLE_STEPS = [
   {
     time: 'Progression · 2e position',
     title: 'Les avis récents font grimper votre note chaque semaine',
-    desc: 'En prenant le pouls juste après l’encaissement, votre volume d’avis authentiques décolle et vous dépassez les fiches voisines.',
+    desc: 'En sollicitant le client après le passage en caisse, vos avis décollent et dépassent vos voisins.',
     rank: 2,
     rankLabel: '2e position',
     rating: 4.7,
     reviews: 112,
+    gainLabel: '+78 avis',
     targetSlot: 1,
     anonSlots: [0, 2, 3, 4],
     anonRanks: [1, 3, 4, 5],
@@ -57,11 +59,12 @@ const GOOGLE_STEPS = [
   {
     time: 'En tête · 1re position',
     title: 'Votre salon passe en haut des recherches locales',
-    desc: 'Note solide et avis récents en continu : vous captez les nouveaux clients du quartier directement depuis Google, sans commission.',
+    desc: 'Note solide et avis récents : vous captez les clients du quartier depuis Google, sans commission.',
     rank: 1,
     rankLabel: '1re position',
     rating: 4.9,
     reviews: 186,
+    gainLabel: '+152 avis',
     targetSlot: 0,
     anonSlots: [1, 2, 3, 4],
     anonRanks: [2, 3, 4, 5],
@@ -70,11 +73,12 @@ const GOOGLE_STEPS = [
   {
     time: 'Écoute à chaud',
     title: 'Un dialogue direct avec chaque client qui sort du fauteuil',
-    desc: 'Les clients ravis publient sur Google en 1 tap. Un client mitigé accède à un retour privé pour rattraper la relation en interne.',
+    desc: 'Client ravi : accès Google en 1 tap. Client mitigé : retour privé transmis au gérant en interne.',
     rank: 1,
     rankLabel: '1re position',
     rating: 4.9,
     reviews: 186,
+    gainLabel: '+152 avis',
     targetSlot: 0,
     anonSlots: [1, 2, 3, 4],
     anonRanks: [2, 3, 4, 5],
@@ -184,6 +188,11 @@ function onWidthResize(cb) {
 }
 
 function initStableViewportWatcher() {
+  const applyVhStable = () => {
+    document.documentElement.style.setProperty('--vh-stable', `${(stableViewportHeight * 0.01).toFixed(4)}px`);
+  };
+  applyVhStable();
+
   const handleResize = (force = false) => {
     const curW = window.innerWidth || stableViewportWidth;
     if (!force && Math.abs(curW - stableViewportWidth) <= 2) {
@@ -192,6 +201,7 @@ function initStableViewportWatcher() {
     }
     stableViewportWidth = curW;
     stableViewportHeight = window.innerHeight || stableViewportHeight;
+    applyVhStable();
     widthResizeCallbacks.forEach((cb) => cb());
   };
   window.addEventListener('resize', () => handleResize(false), { passive: true });
@@ -491,23 +501,23 @@ function initAppleTextReveal() {
     entries.forEach(({ el, spans }) => {
       const rect = el.getBoundingClientRect();
       if (rect.top > vh + 80) {
-        spans.forEach((s) => { s.style.opacity = '0.16'; });
+        spans.forEach((s) => { s.style.opacity = '0.28'; });
         return;
       }
       if (rect.bottom < -80) {
         spans.forEach((s) => { s.style.opacity = '1'; });
         return;
       }
-      // Démarre dès l'entrée (96% vh) et atteint 100% net dès ~62% de la hauteur d'écran
-      const startY = vh * 0.96;
-      const endY = vh * 0.62;
-      const progress = clamp((startY - rect.top) / Math.max(88, startY - endY), 0, 1);
+      // Base lisible 0.28 et 100% net dès ~68% de la hauteur d'écran
+      const startY = vh * 0.98;
+      const endY = vh * 0.68;
+      const progress = clamp((startY - rect.top) / Math.max(84, startY - endY), 0, 1);
       const total = spans.length;
-      const spread = 0.24;
+      const spread = 0.22;
       for (let i = 0; i < total; i += 1) {
         const wordStart = (i / total) * (1 - spread);
         const local = clamp((progress - wordStart) / spread, 0, 1);
-        spans[i].style.opacity = (0.18 + local * 0.82).toFixed(3);
+        spans[i].style.opacity = (0.28 + local * 0.72).toFixed(3);
       }
     });
   }
@@ -574,11 +584,11 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
     }
 
     if (isDesktopSplit() && chapters[target]) {
-      manualLockUntil = Date.now() + 700;
+      manualLockUntil = Date.now() + 950;
       onStep(target);
       if (progressEl) progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
       const cr = chapters[target].getBoundingClientRect();
-      const targetY = Math.max(0, Math.round(cr.top + (window.scrollY || 0) - vh * 0.32));
+      const targetY = Math.max(0, Math.round(cr.top + (window.scrollY || 0) - vh * 0.40 + cr.height * 0.15));
       window.scrollTo({ top: targetY, behavior: 'smooth' });
       return;
     }
@@ -753,9 +763,11 @@ function initGoogleScrolly() {
   const scoreNum = document.getElementById('google-score-num');
   const starsFill = document.getElementById('google-stars-fill');
   const reviewsCount = document.getElementById('google-reviews-count');
+  const reviewsGain = document.getElementById('google-reviews-gain');
   const rankPill = document.getElementById('google-rank-pill');
   const movingRow = document.getElementById('google-moving-row');
   const rowPos = document.getElementById('google-row-pos');
+  const rowSub = document.getElementById('google-row-sub');
   const rowRating = document.getElementById('google-row-rating');
   const anonRows = Array.from(document.querySelectorAll('[data-anon-row]'));
 
@@ -774,7 +786,8 @@ function initGoogleScrolly() {
   let animRunId = 0;
 
   function getRowHeight() {
-    return window.innerWidth < 1024 ? 39 : 43;
+    // Correspond au pixel près aux hauteurs CSS + 6px de gap uniforme (zéro collision #1/#2)
+    return window.innerWidth < 1024 ? 42 : 44;
   }
 
   function applyRankChrome(state) {
@@ -785,15 +798,27 @@ function initGoogleScrolly() {
     if (profileCard) {
       profileCard.classList.toggle('is-winner', state.rank === 1);
     }
+    if (reviewsGain) {
+      if (state.gainLabel) {
+        reviewsGain.textContent = state.gainLabel;
+        reviewsGain.hidden = false;
+      } else {
+        reviewsGain.hidden = true;
+      }
+    }
     if (rowPos) rowPos.textContent = `#${state.rank}`;
   }
 
   function applyScoreNumbers(ratingVal, reviewsVal) {
     const ratingStr = formatMontantFr(ratingVal, 1);
+    const revInt = Math.round(reviewsVal);
     if (scoreNum) scoreNum.textContent = ratingStr;
     if (starsFill) starsFill.style.width = `${(ratingVal / 5) * 100}%`;
-    if (reviewsCount) reviewsCount.textContent = `(${Math.round(reviewsVal)} avis)`;
-    if (rowRating) rowRating.textContent = `${ratingStr} ★`;
+    if (reviewsCount) reviewsCount.textContent = `(${revInt} avis)`;
+    if (rowSub) rowSub.textContent = `À 120 m · ${revInt} avis`;
+    if (rowRating) {
+      rowRating.innerHTML = `<span class="google-row-val">${ratingStr}</span> <span class="google-star-gold" aria-hidden="true">★</span>`;
+    }
   }
 
   function applyRowPositions(state) {
@@ -910,7 +935,7 @@ function initGoogleScrolly() {
     chapters,
     progressEl: progressFill,
     stepCount: 4,
-    thresholds: [0.20, 0.44, 0.70],
+    thresholds: [0.25, 0.50, 0.75],
     onStep: setStep
   });
 
@@ -1249,15 +1274,15 @@ function initProductUiInteractions() {
   const appModalSheet = document.getElementById('stack-app-modal-sheet');
   let lastTriggerEl = null;
 
-  function closeStackModal() {
+  function closeStackModal(restoreFocus = false) {
     if (!appModal || appModal.hidden) return;
     appModal.hidden = true;
     document.body.style.overflow = '';
     if (appModalSheet) appModalSheet.innerHTML = '';
-    if (lastTriggerEl) {
+    if (restoreFocus && lastTriggerEl) {
       safeFocus(lastTriggerEl);
-      lastTriggerEl = null;
     }
+    lastTriggerEl = null;
   }
 
   function openStackModal({ templateId, html, compact = false, trigger = null }) {
@@ -1283,10 +1308,10 @@ function initProductUiInteractions() {
 
   if (appModal) {
     appModal.addEventListener('click', (e) => {
-      if (e.target === appModal) closeStackModal();
+      if (e.target === appModal) closeStackModal(false);
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !appModal.hidden) closeStackModal();
+      if (e.key === 'Escape' && !appModal.hidden) closeStackModal(true);
     });
   }
 
@@ -1386,7 +1411,7 @@ function initProductUiInteractions() {
 
       function syncRdvRecap() {
         const svc = NEW_RDV_SERVICES[serviceSel?.value] || NEW_RDV_SERVICES.coupe;
-        const t = timeSel?.value || '13:00';
+        const t = timeSel?.value || '17:00';
         const endT = addMinutesToTime(t, svc.duration);
         const clientName = (clientInput?.value || '').trim() || 'Client de passage';
         const staffKey = staffSel?.value || 'camille';
@@ -1415,15 +1440,36 @@ function initProductUiInteractions() {
       });
       syncRdvRecap();
 
+      function layoutAgendaColumn(col) {
+        if (!col) return;
+        const cards = Array.from(col.querySelectorAll('[data-agenda-rdv]')).map((el) => {
+          el.classList.remove('is-half-left', 'is-half-right');
+          const top = parseFloat(el.style.top) || 0;
+          const height = parseFloat(el.style.minHeight) || el.offsetHeight || 50;
+          return { el, top, bottom: top + height };
+        });
+        for (let i = 0; i < cards.length; i += 1) {
+          for (let j = i + 1; j < cards.length; j += 1) {
+            const a = cards[i];
+            const b = cards[j];
+            if (a.top < b.bottom - 2 && b.top < a.bottom - 2) {
+              a.el.classList.add('is-half-left');
+              b.el.classList.add('is-half-right');
+            }
+          }
+        }
+      }
+
       if (form) {
         form.addEventListener('submit', (e) => {
           e.preventDefault();
           const svc = NEW_RDV_SERVICES[serviceSel?.value] || NEW_RDV_SERVICES.coupe;
-          const t = timeSel?.value || '13:00';
+          const t = timeSel?.value || '17:00';
           const clientName = (clientInput?.value || '').trim() || 'Sophie M.';
           const staffKey = staffSel?.value || 'camille';
-          const topMap = { '10:30': 68, '13:00': 192, '16:30': 304 };
-          const topPx = topMap[t] ?? 192;
+          // Positionnement aligné à la minute sur 44px/h (09:00 = 0px, 10:30 = 66px, 12:30 = 154px, 17:00 = 352px)
+          const topMap = { '10:30': 66, '12:30': 154, '17:00': 352 };
+          const topPx = topMap[t] ?? 352;
 
           if (marCol) {
             const existingAdded = marCol.querySelector(`[data-rdv-added="${t}"]`);
@@ -1444,7 +1490,7 @@ function initProductUiInteractions() {
             btn.dataset.rdvPrice = String(svc.price);
             btn.dataset.rdvStatus = 'Acompte réglé';
             btn.style.top = `${topPx}px`;
-            btn.style.minHeight = '54px';
+            btn.style.minHeight = '48px';
             btn.innerHTML = `
               <span class="ui-cal-ev-line1">
                 <span class="ui-cal-ev-time tnum">${escapeHtml(t)}</span>
@@ -1454,6 +1500,7 @@ function initProductUiInteractions() {
               <span class="ui-cal-ev-line2">${escapeHtml(clientName)} · ${escapeHtml(staffDisplayNames[staffKey] || 'Camille')}</span>
             `;
             marCol.appendChild(btn);
+            layoutAgendaColumn(marCol);
           }
 
           applyAgendaFilter('all');
@@ -1578,6 +1625,8 @@ function initProductUiInteractions() {
       const qty = ticketQty[key] || 0;
       const badge = document.querySelector(`[data-tile-badge="${key}"]`);
       if (badge) badge.textContent = qty > 0 ? `${qty}×` : '+';
+      const miniBadge = document.querySelector(`[data-mini-badge="${key}"]`);
+      if (miniBadge) miniBadge.textContent = qty > 0 ? '✓' : '+';
       document.querySelectorAll(`[data-caisse-item="${key}"]`).forEach((card) => {
         card.classList.toggle('is-added', qty > 0);
         card.setAttribute('aria-pressed', qty > 0 ? 'true' : 'false');
@@ -2255,13 +2304,15 @@ function initProductUiInteractions() {
       name: 'Camille Laurent',
       role: 'Directrice Artistique',
       avatar: '/assets/team/camille.webp',
-      contract: '35\u00A0h · PIN actif',
-      rdv: '25 RDV',
-      rdvSub: '+4 ce mois',
+      contract: 'Contrat 35\u00A0h',
+      rdv: '25',
+      rdvSub: '+4',
       ca: formatEuroFr(2446, 0),
-      caSub: '36\u00A0% du CA',
+      caSub: '36\u00A0% du salon',
       rating: '4,9\u00A0/\u00A05',
       ratingSub: '18 avis',
+      clientsSub: '15 clients',
+      salesSub: '10 ventes',
       shift: '09:30–19:00',
       days: [false, true, true, true, true, true, false],
       prestaTxt: '60\u00A0%',
@@ -2272,20 +2323,22 @@ function initProductUiInteractions() {
       prodRate: '15\u00A0%',
       prestaPrime: formatEuroFr(176.1, 2),
       prodPrime: formatEuroFr(117.4, 2),
-      rates: '12\u00A0% presta · 15\u00A0% prod',
+      rates: '12\u00A0% prestations · 15\u00A0% revente',
       primeTotal: formatEuroFr(293.5, 2)
     },
     lucas: {
       name: 'Lucas Morel',
       role: 'Barbier & Styliste',
       avatar: '/assets/team/lucas.webp',
-      contract: '35\u00A0h · PIN actif',
-      rdv: '34 RDV',
-      rdvSub: '+6 ce mois',
+      contract: 'Contrat 35\u00A0h',
+      rdv: '34',
+      rdvSub: '+6',
       ca: formatEuroFr(1890, 0),
-      caSub: '28\u00A0% du CA',
+      caSub: '28\u00A0% du salon',
       rating: '4,8\u00A0/\u00A05',
       ratingSub: '24 avis',
+      clientsSub: '24 clients',
+      salesSub: '9 ventes',
       shift: '10:00–19:30',
       days: [false, true, true, true, true, true, false],
       prestaTxt: '72\u00A0%',
@@ -2296,20 +2349,22 @@ function initProductUiInteractions() {
       prodRate: '15\u00A0%',
       prestaPrime: formatEuroFr(136.1, 2),
       prodPrime: formatEuroFr(79.4, 2),
-      rates: '10\u00A0% presta · 15\u00A0% prod',
+      rates: '10\u00A0% prestations · 15\u00A0% revente',
       primeTotal: formatEuroFr(215.5, 2)
     },
     sarah: {
       name: 'Sarah Benali',
-      role: 'Experte Couleur & Balayage',
+      role: 'Experte Couleur',
       avatar: '/assets/team/sarah.webp',
-      contract: '35\u00A0h · PIN actif',
-      rdv: '21 RDV',
-      rdvSub: '+3 ce mois',
+      contract: 'Contrat 35\u00A0h',
+      rdv: '21',
+      rdvSub: '+3',
       ca: formatEuroFr(2680, 0),
-      caSub: '36\u00A0% du CA',
+      caSub: '36\u00A0% du salon',
       rating: '4,9\u00A0/\u00A05',
       ratingSub: '21 avis',
+      clientsSub: '14 clients',
+      salesSub: '7 ventes',
       shift: '09:30–18:30',
       days: [false, true, true, true, true, true, false],
       prestaTxt: '68\u00A0%',
@@ -2320,7 +2375,7 @@ function initProductUiInteractions() {
       prodRate: '15\u00A0%',
       prestaPrime: formatEuroFr(218.7, 2),
       prodPrime: formatEuroFr(128.6, 2),
-      rates: '12\u00A0% presta · 15\u00A0% prod',
+      rates: '12\u00A0% prestations · 15\u00A0% revente',
       primeTotal: formatEuroFr(347.3, 2)
     }
   };
@@ -2370,6 +2425,8 @@ function initProductUiInteractions() {
     setTxt('ui-team-ca-sub', m.caSub);
     setTxt('ui-team-rating', m.rating);
     setTxt('ui-team-rating-sub', m.ratingSub);
+    setTxt('ui-team-clients-sub', m.clientsSub);
+    setTxt('ui-team-sales-sub', m.salesSub);
     setTxt('ui-team-act-presta', m.prestaTxt);
     setTxt('ui-team-act-prod', m.prodTxt);
     setTxt('ui-team-rates', m.rates);
@@ -2465,42 +2522,44 @@ function initProductUiInteractions() {
     });
   });
 
-  document.getElementById('ui-open-payroll-modal')?.addEventListener('click', (e) => {
-    openStackModal({
-      compact: true,
-      trigger: e.currentTarget,
-      html: `
-        <div class="smodal-head">
-          <div class="smodal-head-left">
-            <span class="ui-icon-badge is-mint" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            </span>
-            <div>
-              <h3 id="stack-app-modal-title" class="smodal-title">Aperçu export paie</h3>
-              <p class="smodal-sub">Primes calculées automatiquement · Prêt pour le comptable</p>
+  document.querySelectorAll('[data-open-payroll-modal]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      openStackModal({
+        compact: true,
+        trigger: e.currentTarget,
+        html: `
+          <div class="smodal-head">
+            <div class="smodal-head-left">
+              <span class="ui-icon-badge is-mint" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
+              <div>
+                <h3 id="stack-app-modal-title" class="smodal-title">Aperçu export paie</h3>
+                <p class="smodal-sub">Primes calculées automatiquement · Prêt pour le comptable</p>
+              </div>
+            </div>
+            <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="smodal-card">
+            <div class="smodal-list">
+              ${Object.values(TEAM_PROFILES).map((p) => `
+                <div class="smodal-list-row">
+                  <div>
+                    <strong>${escapeHtml(p.name)}</strong>
+                    <span>${escapeHtml(p.rates)} · ${escapeHtml(p.contract)}</span>
+                  </div>
+                  <strong class="is-emerald tnum nowrap">${escapeHtml(p.primeTotal)}</strong>
+                </div>
+              `).join('')}
             </div>
           </div>
-          <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-        <div class="smodal-card">
-          <div class="smodal-list">
-            ${Object.values(TEAM_PROFILES).map((p) => `
-              <div class="smodal-list-row">
-                <div>
-                  <strong>${escapeHtml(p.name)}</strong>
-                  <span>${escapeHtml(p.rates)} · ${escapeHtml(p.contract)}</span>
-                </div>
-                <strong class="is-emerald tnum nowrap">${escapeHtml(p.primeTotal)}</strong>
-              </div>
-            `).join('')}
+          <div class="smodal-actions" style="margin-top:12px;">
+            <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
           </div>
-        </div>
-        <div class="smodal-actions" style="margin-top:12px;">
-          <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
-        </div>
-      `
+        `
+      });
     });
   });
 

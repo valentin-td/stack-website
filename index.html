@@ -149,6 +149,9 @@
   }
   </script>
 
+  <script>
+    (function(){document.documentElement.style.setProperty('--vh-stable',(window.innerHeight*0.01)+'px');})();
+  </script>
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
 <body class="hero-cta-visible">
@@ -458,7 +461,7 @@
               <div class="stage-caption-mobile">
                 <span id="compta-step-time" class="stage-step-time tnum">21:45 · Avant</span>
                 <h3 id="compta-step-title" class="stage-step-title">Fini les soirées à recompter et pointer</h3>
-                <p id="compta-step-desc" class="stage-step-desc">Entre les tickets du terminal, les acomptes en ligne et les espèces, vérifier la caisse en fin de journée mangeait votre soirée. STACK relie chaque encaissement à la source.</p>
+                <p id="compta-step-desc" class="stage-step-desc">CB, acomptes et espèces étaient vérifiés à la main. STACK relie chaque encaissement à la source.</p>
               </div>
             </div>
           </div>
@@ -523,13 +526,21 @@
               </div>
 
               <div class="google-stage-visual">
-                <!-- Vue classement local (étapes 0, 1, 2) -->
+                <!-- Vue classement local (étapes 0, 1, 2) — finition Google / Apple -->
                 <div id="google-rank-view" class="google-rank-view">
+                  <div class="google-search-bar" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span class="google-search-query">salon de coiffure autour de moi</span>
+                    <span class="google-search-pin">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </span>
+                  </div>
+
                   <div id="google-profile-card" class="google-profile-card">
                     <div class="google-profile-top">
-                      <div>
+                      <div class="google-profile-id">
                         <strong class="google-salon-name" data-salon-name>Atelier 24</strong>
-                        <span class="google-salon-cat">Salon de coiffure · Simulation</span>
+                        <span class="google-salon-cat">Salon de coiffure · <em class="google-open-tag">Ouvert</em> · 24 rue des Archives</span>
                       </div>
                       <span id="google-rank-pill" class="google-rank-pill tnum">5e position</span>
                     </div>
@@ -540,36 +551,51 @@
                         <div id="google-stars-fill" class="google-stars-fill" style="width: 86%;">★★★★★</div>
                       </div>
                       <span id="google-reviews-count" class="google-reviews-count tnum">(34 avis)</span>
+                      <span id="google-reviews-gain" class="google-reviews-gain tnum" hidden>+152 avis</span>
                     </div>
                   </div>
 
                   <div class="google-local-list" aria-label="Simulation de classement local Salon de coiffure à proximité">
-                    <span class="google-local-heading">Salon de coiffure à proximité</span>
                     <div class="google-list-track">
                       <div id="google-moving-row" class="google-rank-row is-target">
                         <span id="google-row-pos" class="google-row-pos tnum">#5</span>
-                        <strong data-salon-name>Atelier 24</strong>
-                        <span id="google-row-rating" class="tnum google-row-score">4,3 ★</span>
+                        <span class="google-row-main">
+                          <strong class="google-row-name" data-salon-name>Atelier 24</strong>
+                          <span id="google-row-sub" class="google-row-sub tnum">À 120 m · 34 avis</span>
+                        </span>
+                        <span id="google-row-rating" class="tnum google-row-score"><span class="google-row-val">4,3</span> <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
                       <div class="google-rank-row is-anon" data-anon-row="0">
                         <span class="google-row-pos tnum">#1</span>
-                        <span class="anon-bar" style="width: 58%;"></span>
-                        <span class="tnum anon-score">4,8 ★</span>
+                        <span class="google-row-main">
+                          <span class="google-row-name">Salon Rivoli</span>
+                          <span class="google-row-sub tnum">320 m · 94 avis</span>
+                        </span>
+                        <span class="tnum anon-score">4,8 <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
                       <div class="google-rank-row is-anon" data-anon-row="1">
                         <span class="google-row-pos tnum">#2</span>
-                        <span class="anon-bar" style="width: 46%;"></span>
-                        <span class="tnum anon-score">4,6 ★</span>
+                        <span class="google-row-main">
+                          <span class="google-row-name">Maison du Parc</span>
+                          <span class="google-row-sub tnum">480 m · 71 avis</span>
+                        </span>
+                        <span class="tnum anon-score">4,6 <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
                       <div class="google-rank-row is-anon" data-anon-row="2">
                         <span class="google-row-pos tnum">#3</span>
-                        <span class="anon-bar" style="width: 54%;"></span>
-                        <span class="tnum anon-score">4,5 ★</span>
+                        <span class="google-row-main">
+                          <span class="google-row-name">Studio Lumière</span>
+                          <span class="google-row-sub tnum">550 m · 58 avis</span>
+                        </span>
+                        <span class="tnum anon-score">4,5 <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
                       <div class="google-rank-row is-anon" data-anon-row="3">
                         <span class="google-row-pos tnum">#4</span>
-                        <span class="anon-bar" style="width: 42%;"></span>
-                        <span class="tnum anon-score">4,4 ★</span>
+                        <span class="google-row-main">
+                          <span class="google-row-name">L'Atelier Hair</span>
+                          <span class="google-row-sub tnum">620 m · 49 avis</span>
+                        </span>
+                        <span class="tnum anon-score">4,4 <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
                     </div>
                   </div>
@@ -585,7 +611,7 @@
                   <div class="pulse-branches">
                     <div class="pulse-branch is-positive">
                       <div class="pulse-branch-head">
-                        <span class="pulse-branch-stars tnum">4 – 5 ★</span>
+                        <span class="pulse-branch-stars tnum">4 – 5 <span class="google-star-gold" aria-hidden="true">★</span></span>
                         <span class="pulse-branch-tag is-emerald">Client ravi</span>
                       </div>
                       <h4>Redirection en 1 tap vers Google</h4>
@@ -594,7 +620,7 @@
 
                     <div class="pulse-branch is-care">
                       <div class="pulse-branch-head">
-                        <span class="pulse-branch-stars tnum">1 – 3 ★</span>
+                        <span class="pulse-branch-stars tnum">1 – 3 <span class="google-star-gold" aria-hidden="true">★</span></span>
                         <span class="pulse-branch-tag">Client mitigé</span>
                       </div>
                       <h4>Retour privé vers le gérant</h4>
@@ -608,7 +634,7 @@
               <div class="stage-caption-mobile stage-caption-mobile-light">
                 <span id="google-step-time" class="stage-step-time stage-step-time-light tnum">Départ · 5e position</span>
                 <h3 id="google-step-title" class="stage-step-title">Des clients ravis qui oublient de laisser un avis</h3>
-                <p id="google-step-desc" class="stage-step-desc">La majorité de vos clients sortent enchantés mais n'ouvrent jamais Google une fois rentrés chez eux. Votre fiche reste sous-exposée.</p>
+                <p id="google-step-desc" class="stage-step-desc">Vos clients sortent ravis mais oublient Google une fois rentrés. Votre fiche reste sous-exposée.</p>
               </div>
             </div>
           </div>
@@ -674,13 +700,6 @@
                           decoding="async"
                           data-fallback-parent=".a24-banner-wrap"
                         >
-                      </div>
-
-                      <div class="a24-cats" role="tablist" aria-label="Catégories de prestations">
-                        <button type="button" role="tab" class="a24-cat is-active" data-a24-cat="all" aria-selected="true">Toutes</button>
-                        <button type="button" role="tab" class="a24-cat" data-a24-cat="femme" aria-selected="false">Coupe Femme</button>
-                        <button type="button" role="tab" class="a24-cat" data-a24-cat="balayage" aria-selected="false">Balayage</button>
-                        <button type="button" role="tab" class="a24-cat" data-a24-cat="homme" aria-selected="false">Coupe Homme</button>
                       </div>
 
                       <div id="a24-services-list" class="a24-card-list">
@@ -1149,6 +1168,7 @@
                       <span>14:00</span>
                       <span>15:00</span>
                       <span>16:00</span>
+                      <span>17:00</span>
                     </div>
 
                     <!-- Trait d'heure courante 10:45 -->
@@ -1156,9 +1176,9 @@
                       <span class="ui-cal-nowdot"></span>
                     </div>
 
-                    <!-- Colonne 1 : Mar 14 (visible PC & mobile) -->
+                    <!-- Colonne 1 : Mar 14 (alignement exact 44px/h : 09:00=0, 11:00=88, 14:00=220, 15:30=286, 17:00=352) -->
                     <div id="ui-cal-col-mar" class="ui-cal-col">
-                      <button type="button" class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" data-rdv-client="Julie M." data-rdv-service="Shampoing, coupe &amp; brushing" data-rdv-item="coupe" data-rdv-time="09:30" data-rdv-duration="60 min" data-rdv-price="55" data-rdv-status="Acompte réglé" style="top: 12px; min-height: 54px;">
+                      <button type="button" class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" data-rdv-client="Julie M." data-rdv-service="Shampoing, coupe &amp; brushing" data-rdv-item="coupe" data-rdv-time="09:30" data-rdv-duration="60 min" data-rdv-price="55" data-rdv-status="Acompte réglé" style="top: 22px; min-height: 50px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">09:30</span>
                           <strong>Shampoing, coupe &amp; brushing</strong>
@@ -1167,7 +1187,7 @@
                         <span class="ui-cal-ev-line2">Julie M. · Camille</span>
                       </button>
 
-                      <button type="button" class="ui-cal-ev is-rose" data-agenda-rdv data-staff="sarah" data-rdv-client="Claire D." data-rdv-service="Balayage signature &amp; soin" data-rdv-item="balayage" data-rdv-time="11:00" data-rdv-duration="150 min" data-rdv-price="145" data-rdv-status="Acompte réglé" style="top: 98px; min-height: 92px;">
+                      <button type="button" class="ui-cal-ev is-rose" data-agenda-rdv data-staff="sarah" data-rdv-client="Claire D." data-rdv-service="Balayage signature &amp; soin" data-rdv-item="balayage" data-rdv-time="11:00" data-rdv-duration="150 min" data-rdv-price="145" data-rdv-status="Acompte réglé" style="top: 88px; min-height: 82px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">11:00</span>
                           <strong>Balayage signature &amp; soin</strong>
@@ -1176,7 +1196,7 @@
                         <span class="ui-cal-ev-line2">Claire D. · Sarah · 150 min</span>
                       </button>
 
-                      <button type="button" class="ui-cal-ev is-amber" data-agenda-rdv data-staff="lucas" data-rdv-client="Thomas B." data-rdv-service="Dégradé américain &amp; barbe" data-rdv-item="coupe" data-rdv-time="14:00" data-rdv-duration="45 min" data-rdv-price="42" data-rdv-status="SMS 24h" style="top: 214px; min-height: 54px;">
+                      <button type="button" class="ui-cal-ev is-amber" data-agenda-rdv data-staff="lucas" data-rdv-client="Thomas B." data-rdv-service="Dégradé américain &amp; barbe" data-rdv-item="coupe" data-rdv-time="14:00" data-rdv-duration="45 min" data-rdv-price="42" data-rdv-status="SMS 24h" style="top: 220px; min-height: 50px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">14:00</span>
                           <strong>Dégradé américain &amp; barbe</strong>
@@ -1185,7 +1205,7 @@
                         <span class="ui-cal-ev-line2">Thomas B. · Lucas</span>
                       </button>
 
-                      <button type="button" class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" data-rdv-client="Élodie R." data-rdv-service="Coloration racines &amp; brushing" data-rdv-item="coloration" data-rdv-time="15:30" data-rdv-duration="90 min" data-rdv-price="78" data-rdv-status="Acompte réglé" style="top: 286px; min-height: 68px;">
+                      <button type="button" class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" data-rdv-client="Élodie R." data-rdv-service="Coloration racines &amp; brushing" data-rdv-item="coloration" data-rdv-time="15:30" data-rdv-duration="90 min" data-rdv-price="78" data-rdv-status="Acompte réglé" style="top: 286px; min-height: 58px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">15:30</span>
                           <strong>Coloration racines &amp; brushing</strong>
@@ -1197,7 +1217,7 @@
 
                     <!-- Colonne 2 : Mer 15 (PC >= 900px) -->
                     <div class="ui-cal-col ui-cal-desktop-col">
-                      <button type="button" class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" data-rdv-client="Marine L." data-rdv-service="Coloration racines &amp; brushing" data-rdv-item="coloration" data-rdv-time="09:00" data-rdv-duration="90 min" data-rdv-price="78" data-rdv-status="Acompte réglé" style="top: 8px; min-height: 64px;">
+                      <button type="button" class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" data-rdv-client="Marine L." data-rdv-service="Coloration racines &amp; brushing" data-rdv-item="coloration" data-rdv-time="09:00" data-rdv-duration="90 min" data-rdv-price="78" data-rdv-status="Acompte réglé" style="top: 4px; min-height: 62px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">09:00</span>
                           <strong>Coloration racines &amp; brushing</strong>
@@ -1206,7 +1226,7 @@
                         <span class="ui-cal-ev-line2">Marine L. · Chloé</span>
                       </button>
 
-                      <button type="button" class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" data-rdv-client="Sophie M." data-rdv-service="Shampoing, coupe &amp; brushing" data-rdv-item="coupe" data-rdv-time="11:00" data-rdv-duration="60 min" data-rdv-price="55" data-rdv-status="Acompte réglé" style="top: 98px; min-height: 54px;">
+                      <button type="button" class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" data-rdv-client="Sophie M." data-rdv-service="Shampoing, coupe &amp; brushing" data-rdv-item="coupe" data-rdv-time="11:00" data-rdv-duration="60 min" data-rdv-price="55" data-rdv-status="Acompte réglé" style="top: 88px; min-height: 52px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">11:00</span>
                           <strong>Shampoing, coupe &amp; brushing</strong>
@@ -1215,7 +1235,7 @@
                         <span class="ui-cal-ev-line2">Sophie M. · Camille</span>
                       </button>
 
-                      <button type="button" class="ui-cal-ev is-rose" data-agenda-rdv data-staff="sarah" data-rdv-client="Inès K." data-rdv-service="Balayage signature &amp; soin" data-rdv-item="balayage" data-rdv-time="14:00" data-rdv-duration="150 min" data-rdv-price="145" data-rdv-status="Acompte réglé" style="top: 214px; min-height: 92px;">
+                      <button type="button" class="ui-cal-ev is-rose" data-agenda-rdv data-staff="sarah" data-rdv-client="Inès K." data-rdv-service="Balayage signature &amp; soin" data-rdv-item="balayage" data-rdv-time="14:00" data-rdv-duration="150 min" data-rdv-price="145" data-rdv-status="Acompte réglé" style="top: 220px; min-height: 86px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">14:00</span>
                           <strong>Balayage signature &amp; soin</strong>
@@ -1227,7 +1247,7 @@
 
                     <!-- Colonne 3 : Jeu 16 (PC >= 900px) -->
                     <div class="ui-cal-col ui-cal-desktop-col">
-                      <button type="button" class="ui-cal-ev is-amber" data-agenda-rdv data-staff="lucas" data-rdv-client="Marc C." data-rdv-service="Dégradé américain &amp; barbe" data-rdv-item="coupe" data-rdv-time="09:30" data-rdv-duration="45 min" data-rdv-price="42" data-rdv-status="SMS 24h" style="top: 12px; min-height: 54px;">
+                      <button type="button" class="ui-cal-ev is-amber" data-agenda-rdv data-staff="lucas" data-rdv-client="Marc C." data-rdv-service="Dégradé américain &amp; barbe" data-rdv-item="coupe" data-rdv-time="09:30" data-rdv-duration="45 min" data-rdv-price="42" data-rdv-status="SMS 24h" style="top: 22px; min-height: 50px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">09:30</span>
                           <strong>Dégradé américain &amp; barbe</strong>
@@ -1236,7 +1256,7 @@
                         <span class="ui-cal-ev-line2">Marc C. · Lucas</span>
                       </button>
 
-                      <button type="button" class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" data-rdv-client="Léa B." data-rdv-service="Soin profond &amp; brushing" data-rdv-item="coupe" data-rdv-time="11:00" data-rdv-duration="60 min" data-rdv-price="55" data-rdv-status="Acompte réglé" style="top: 98px; min-height: 68px;">
+                      <button type="button" class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" data-rdv-client="Léa B." data-rdv-service="Soin profond &amp; brushing" data-rdv-item="coupe" data-rdv-time="11:00" data-rdv-duration="60 min" data-rdv-price="55" data-rdv-status="Acompte réglé" style="top: 88px; min-height: 62px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">11:00</span>
                           <strong>Soin profond &amp; brushing</strong>
@@ -1245,7 +1265,7 @@
                         <span class="ui-cal-ev-line2">Léa B. · Camille</span>
                       </button>
 
-                      <button type="button" class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" data-rdv-client="Chloé V." data-rdv-service="Shampoing, coupe &amp; brushing" data-rdv-item="coupe" data-rdv-time="14:30" data-rdv-duration="60 min" data-rdv-price="55" data-rdv-status="SMS 24h" style="top: 238px; min-height: 54px;">
+                      <button type="button" class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" data-rdv-client="Chloé V." data-rdv-service="Shampoing, coupe &amp; brushing" data-rdv-item="coupe" data-rdv-time="14:30" data-rdv-duration="60 min" data-rdv-price="55" data-rdv-status="SMS 24h" style="top: 242px; min-height: 52px;">
                         <span class="ui-cal-ev-line1">
                           <span class="ui-cal-ev-time tnum">14:30</span>
                           <strong>Shampoing, coupe &amp; brushing</strong>
@@ -1272,7 +1292,7 @@
                   </div>
                   <button id="ui-open-tickets-history" type="button" class="ui-white-action-btn">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    <span>Historique tickets</span>
+                    <span>Historique<span class="ui-desktop-only"> tickets</span></span>
                   </button>
                 </div>
 
@@ -1405,19 +1425,42 @@
                         <span id="ui-ticket-initials" class="ui-ticket-client-initials" aria-hidden="true">JM</span>
                         <div>
                           <strong class="ui-ticket-title"><span id="ui-ticket-client-name">Julie M.</span> <span id="ui-ticket-num" class="ui-ticket-num tnum">#418</span></strong>
-                          <span class="ui-ticket-meta">Fidèle · Coiffeur&nbsp;: <strong id="ui-ticket-staff-name">Camille</strong></span>
+                          <span class="ui-ticket-meta">Fidèle · 6e visite · <strong id="ui-ticket-staff-name">Camille</strong></span>
                         </div>
                       </div>
                       <span class="ui-ticket-t600-pill">
-                        <span class="ui-status-dot" aria-hidden="true"></span>
-                        T600
+                        <span class="ui-status-dot is-pulse" aria-hidden="true"></span>
+                        T600 connecté
                       </span>
                     </div>
 
-                    <!-- Puces d'ajout rapide mobiles (cohérent cliente) -->
+                    <!-- 2 mini-cartes produits tactiles sur mobile -->
                     <div class="ui-mobile-quick-add">
-                      <button type="button" class="ui-quick-chip" data-caisse-item="huile">+ Huile brillante (28&nbsp;€)</button>
-                      <button type="button" class="ui-quick-chip" data-caisse-item="masque">+ Masque 200&nbsp;ml (36&nbsp;€)</button>
+                      <button type="button" class="ui-mini-prod-card" data-caisse-item="huile" aria-pressed="false">
+                        <span class="ui-mini-prod-top">
+                          <span class="ui-icon-badge is-amber is-xxs" aria-hidden="true">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v4l-3 4v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8l-3-4V3"/></svg>
+                          </span>
+                          <span class="ui-mini-prod-plus" data-mini-badge="huile" aria-hidden="true">+</span>
+                        </span>
+                        <span class="ui-mini-prod-text">
+                          <strong>Huile brillante</strong>
+                          <span class="tnum">Stock 9 · 28&nbsp;€</span>
+                        </span>
+                      </button>
+
+                      <button type="button" class="ui-mini-prod-card" data-caisse-item="masque" aria-pressed="false">
+                        <span class="ui-mini-prod-top">
+                          <span class="ui-icon-badge is-lavender is-xxs" aria-hidden="true">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="14" rx="2"/><path d="M8 7V4h8v3"/></svg>
+                          </span>
+                          <span class="ui-mini-prod-plus" data-mini-badge="masque" aria-hidden="true">+</span>
+                        </span>
+                        <span class="ui-mini-prod-text">
+                          <strong>Masque 200&nbsp;ml</strong>
+                          <span class="tnum">Stock 12 · 36&nbsp;€</span>
+                        </span>
+                      </button>
                     </div>
 
                     <div id="ui-ticket-lines" class="ui-ticket-lines" aria-live="polite"></div>
@@ -1438,10 +1481,22 @@
                     </div>
 
                     <div class="ui-pay-modes" role="group" aria-label="Moyen d'encaissement">
-                      <button type="button" class="ui-pay-mode is-active" data-caisse-mode="t600" aria-pressed="true"><span class="ui-pay-dot" aria-hidden="true"></span>Carte T600</button>
-                      <button type="button" class="ui-pay-mode" data-caisse-mode="especes" aria-pressed="false">Espèces</button>
-                      <button type="button" class="ui-pay-mode" data-caisse-mode="cheque" aria-pressed="false">Chèque</button>
-                      <button type="button" class="ui-pay-mode" data-caisse-mode="cadeau" aria-pressed="false">Cadeau</button>
+                      <button type="button" class="ui-pay-mode is-active" data-caisse-mode="t600" aria-pressed="true">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        <span>Carte T600</span>
+                      </button>
+                      <button type="button" class="ui-pay-mode" data-caisse-mode="especes" aria-pressed="false">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                        <span>Espèces</span>
+                      </button>
+                      <button type="button" class="ui-pay-mode" data-caisse-mode="cheque" aria-pressed="false">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+                        <span>Chèque</span>
+                      </button>
+                      <button type="button" class="ui-pay-mode" data-caisse-mode="cadeau" aria-pressed="false">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+                        <span>Cadeau</span>
+                      </button>
                     </div>
 
                     <button id="ui-caisse-pay-btn" type="button" class="ui-caisse-submit">
@@ -1595,7 +1650,7 @@
                           <span class="ui-icon-badge is-lavender is-xs" aria-hidden="true">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
                           </span>
-                          <span>Ajouter une facture (Scan IA)</span>
+                          <span><span class="ui-desktop-only">Ajouter une facture (</span>Scan IA<span class="ui-desktop-only">)</span></span>
                         </span>
                         <span class="ui-chevron" aria-hidden="true">›</span>
                       </button>
@@ -1605,7 +1660,7 @@
                           <span class="ui-icon-badge is-mint is-xs" aria-hidden="true">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                           </span>
-                          <span>Clôtures Z &amp; Liasse mensuelle</span>
+                          <span>Clôtures Z<span class="ui-desktop-only"> &amp; Liasse mensuelle</span></span>
                         </span>
                         <span class="ui-chevron" aria-hidden="true">›</span>
                       </button>
@@ -1615,7 +1670,7 @@
                           <span class="ui-icon-badge is-sky is-xs" aria-hidden="true">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                           </span>
-                          <span>Exports FEC &amp; Bilan PDF</span>
+                          <span>Exports FEC<span class="ui-desktop-only"> &amp; Bilan PDF</span></span>
                         </span>
                         <span class="ui-chevron" aria-hidden="true">›</span>
                       </button>
@@ -1651,71 +1706,84 @@
                   </div>
                 </div>
 
-                <!-- En-tête profil sobre -->
+                <!-- En-tête profil riche fidèle STACK -->
                 <div class="ui-card ui-profile-card">
                   <div class="ui-profile-left">
-                    <img id="ui-team-avatar" src="/assets/team/camille.webp" alt="Portrait de Camille Laurent" class="ui-profile-avatar" width="44" height="44" decoding="async">
+                    <span class="ui-avatar-wrap">
+                      <img id="ui-team-avatar" src="/assets/team/camille.webp" alt="Portrait de Camille Laurent" class="ui-profile-avatar" width="46" height="46" decoding="async">
+                      <span class="ui-avatar-presence" aria-hidden="true"></span>
+                    </span>
                     <div>
-                      <strong id="ui-team-name" class="ui-profile-name">Camille Laurent</strong>
-                      <span id="ui-team-role" class="ui-profile-role">Directrice Artistique</span>
+                      <div class="ui-profile-name-row">
+                        <strong id="ui-team-name" class="ui-profile-name">Camille Laurent</strong>
+                        <span id="ui-team-role" class="ui-role-pill">Directrice Artistique</span>
+                      </div>
+                      <div class="ui-profile-meta-row tnum">
+                        <span class="ui-meta-item">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+                          <span id="ui-team-contract">Contrat 35&nbsp;h</span>
+                        </span>
+                        <span class="ui-meta-item">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                          <span>PIN caisse actif</span>
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <div class="ui-profile-tags">
                     <span class="ui-status-badge is-ok">En poste</span>
-                    <span id="ui-team-contract" class="ui-date-chip tnum">35&nbsp;h · PIN actif</span>
                   </div>
                 </div>
 
                 <!-- Sous-panneau 1 : Vue d'ensemble -->
                 <div class="ui-team-subpanel" data-team-panel="overview">
                   <div class="ui-equipe-kpis">
-                    <div class="ui-card ui-kpi-card">
-                      <div class="ui-kpi-stack-row">
-                        <span class="ui-icon-badge is-mint" aria-hidden="true">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <div class="ui-card ui-kpi-card ui-equipe-kpi">
+                      <div class="ui-equipe-kpi-top">
+                        <span class="ui-icon-badge is-mint is-xs" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         </span>
-                        <div class="ui-kpi-stack-text">
-                          <strong id="ui-team-rdv" class="ui-kpi-val tnum nowrap">25 RDV</strong>
-                          <span id="ui-team-rdv-sub" class="ui-kpi-sub is-ok tnum nowrap">+4 ce mois</span>
-                        </div>
-                        <svg class="ui-spark" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 14 C 14 14, 24 16, 36 10 C 44 6, 47 5, 50 4" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                        <svg class="ui-spark ui-spark-always" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 14 C 14 14, 24 16, 36 10 C 44 6, 47 5, 50 4" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
                       </div>
+                      <strong id="ui-team-rdv" class="ui-kpi-val tnum nowrap">25</strong>
+                      <span class="ui-kpi-label">Rendez-vous · <em id="ui-team-rdv-sub" class="ui-kpi-em is-ok tnum">+4</em></span>
                     </div>
 
-                    <div class="ui-card ui-kpi-card">
-                      <div class="ui-kpi-stack-row">
-                        <span class="ui-icon-badge is-lavender" aria-hidden="true">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7c-.8-1.5-2.5-2.5-4.5-2.5-3.2 0-5.5 2.7-5.5 7.5s2.3 7.5 5.5 7.5c2 0 3.7-1 4.5-2.5"/><line x1="5" y1="10" x2="14" y2="10"/><line x1="5" y1="14" x2="14" y2="14"/></svg>
+                    <div class="ui-card ui-kpi-card ui-equipe-kpi">
+                      <div class="ui-equipe-kpi-top">
+                        <span class="ui-icon-badge is-sky is-xs" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7c-.8-1.5-2.5-2.5-4.5-2.5-3.2 0-5.5 2.7-5.5 7.5s2.3 7.5 5.5 7.5c2 0 3.7-1 4.5-2.5"/><line x1="5" y1="10" x2="14" y2="10"/><line x1="5" y1="14" x2="14" y2="14"/></svg>
                         </span>
-                        <div class="ui-kpi-stack-text">
-                          <strong id="ui-team-ca" class="ui-kpi-val tnum nowrap">2&nbsp;446&nbsp;€</strong>
-                          <span id="ui-team-ca-sub" class="ui-kpi-sub tnum nowrap">36&nbsp;% du CA</span>
-                        </div>
-                        <svg class="ui-spark" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 14 C 16 14, 28 11, 38 9 C 44 7, 47 6, 50 5" fill="none" stroke="#6366F1" stroke-width="2" stroke-linecap="round"/></svg>
+                        <svg class="ui-spark ui-spark-always" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 14 C 16 14, 28 11, 38 9 C 44 7, 47 6, 50 5" fill="none" stroke="#6366F1" stroke-width="2" stroke-linecap="round"/></svg>
                       </div>
+                      <strong id="ui-team-ca" class="ui-kpi-val tnum nowrap">2&nbsp;446&nbsp;€</strong>
+                      <span id="ui-team-ca-sub" class="ui-kpi-label tnum nowrap">36&nbsp;% du salon</span>
                     </div>
 
-                    <div class="ui-card ui-kpi-card">
-                      <div class="ui-kpi-stack-row">
-                        <span class="ui-icon-badge is-amber" aria-hidden="true">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <div class="ui-card ui-kpi-card ui-equipe-kpi">
+                      <div class="ui-equipe-kpi-top">
+                        <span class="ui-icon-badge is-amber is-xs" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                         </span>
-                        <div class="ui-kpi-stack-text">
-                          <strong id="ui-team-rating" class="ui-kpi-val tnum nowrap">4,9&nbsp;/&nbsp;5</strong>
-                          <span id="ui-team-rating-sub" class="ui-kpi-sub tnum nowrap">18 avis</span>
-                        </div>
-                        <svg class="ui-spark" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 16 C 14 15, 24 9, 36 6 C 44 4, 47 4, 50 4" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/></svg>
+                        <svg class="ui-spark ui-spark-always" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 16 C 14 15, 24 9, 36 6 C 44 4, 47 4, 50 4" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/></svg>
                       </div>
+                      <strong id="ui-team-rating" class="ui-kpi-val tnum nowrap">4,9&nbsp;/&nbsp;5</strong>
+                      <span id="ui-team-rating-sub" class="ui-kpi-label tnum nowrap">18 avis</span>
                     </div>
                   </div>
 
                   <div class="ui-equipe-bottom">
                     <div class="ui-card ui-equipe-pane">
-                      <strong class="ui-sub-title">Répartition de l'activité</strong>
+                      <strong class="ui-sub-title">Répartition d'activité</strong>
                       <div class="ui-activity-rows">
                         <div class="ui-activity-item">
                           <div class="ui-activity-head">
-                            <span>Prestations</span>
+                            <span class="ui-activity-label">
+                              <span class="ui-icon-badge is-sky is-xxs" aria-hidden="true">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>
+                              </span>
+                              <span>Prestations · <em id="ui-team-clients-sub" class="ui-activity-meta tnum">15 clients</em></span>
+                            </span>
                             <strong id="ui-team-act-presta" class="tnum nowrap">60&nbsp;%</strong>
                           </div>
                           <div class="ui-activity-track">
@@ -1724,7 +1792,12 @@
                         </div>
                         <div class="ui-activity-item">
                           <div class="ui-activity-head">
-                            <span>Revente</span>
+                            <span class="ui-activity-label">
+                              <span class="ui-icon-badge is-mint is-xxs" aria-hidden="true">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                              </span>
+                              <span>Revente produits · <em id="ui-team-sales-sub" class="ui-activity-meta tnum">10 ventes</em></span>
+                            </span>
                             <strong id="ui-team-act-prod" class="tnum nowrap">40&nbsp;%</strong>
                           </div>
                           <div class="ui-activity-track">
@@ -1741,10 +1814,13 @@
                       </div>
                       <div class="ui-payroll-compact">
                         <div class="ui-payroll-hero">
-                          <span>Prime HT</span>
+                          <div>
+                            <span class="ui-payroll-kicker">Prime HT</span>
+                            <span id="ui-team-rates" class="ui-payroll-rates tnum">12&nbsp;% prestations · 15&nbsp;% revente</span>
+                          </div>
                           <strong id="ui-team-prime-total" class="tnum nowrap">293,50&nbsp;€</strong>
                         </div>
-                        <span id="ui-team-rates" class="ui-payroll-rates tnum">12&nbsp;% presta · 15&nbsp;% prod</span>
+                        <button type="button" class="ui-dark-action-btn ui-payroll-btn" data-open-payroll-modal>Aperçu export paie</button>
                       </div>
                     </div>
                   </div>
@@ -1772,7 +1848,7 @@
                         <strong class="ui-sub-title">Calcul des primes mensuelles</strong>
                         <span id="ui-primes-rates-line" class="ui-planning-hint tnum">12&nbsp;% prestations · 15&nbsp;% revente produits</span>
                       </div>
-                      <button id="ui-open-payroll-modal" type="button" class="ui-dark-action-btn">Aperçu export paie</button>
+                      <button id="ui-open-payroll-modal" type="button" class="ui-dark-action-btn" data-open-payroll-modal>Aperçu export paie</button>
                     </div>
                     <div class="ui-primes-breakdown">
                       <div class="ui-prime-row">
@@ -2414,8 +2490,8 @@
                 <label for="smodal-rdv-time">Heure *</label>
                 <select id="smodal-rdv-time" class="smodal-select tnum">
                   <option value="10:30">10:30</option>
-                  <option value="13:00" selected>13:00</option>
-                  <option value="16:30">16:30</option>
+                  <option value="12:30">12:30</option>
+                  <option value="17:00" selected>17:00</option>
                 </select>
               </div>
               <div class="smodal-field">
