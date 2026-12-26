@@ -285,12 +285,12 @@
     <!-- ====================================================================
          ACTE 2 — SCROLLYTELLING : 2 COLONNES PC / STICKY SVH COMPACT MOBILE
          ==================================================================== -->
-    <section id="comptabilite" class="band band-graphite band-grain band-blend-dark-to-ivory scroll-target" aria-labelledby="compta-heading">
+    <section id="comptabilite" class="band band-graphite band-compta-top band-grain band-blend-dark-to-ivory scroll-target" aria-labelledby="compta-heading">
       <div class="container">
         <div class="act-intro">
           <p class="act-kicker">Comptabilité automatisée</p>
-          <h2 id="compta-heading" class="act-title">Vous fermez le salon à 19h30. Votre comptabilité <em class="serif-accent">aussi</em>.</h2>
-          <p class="act-lead">Plus de dimanche soir passé à pointer les tickets CB, recompter la caisse ou courir après les justificatifs avant d'écrire au comptable.</p>
+          <h2 id="compta-heading" class="act-title heading-reveal">Vous fermez le salon à 19h30. Votre comptabilité <em class="serif-accent">aussi</em>.</h2>
+          <p class="act-lead apple-reveal" data-apple-reveal>Plus de dimanche soir passé à pointer les tickets CB, recompter la caisse ou courir après les justificatifs avant d'écrire au comptable.</p>
         </div>
 
         <div id="compta-runway" class="scrolly-hybrid scrolly-hybrid-3">
@@ -332,62 +332,92 @@
               </div>
 
               <div class="compta-canvas">
-                <!-- Étape 0 : Avant -->
+                <!-- Étape 0 : Mini-feuille de caisse Pure UI (avant rapprochement) -->
                 <div class="compta-scene" data-compta-scene="0">
-                  <div class="chaos-stack">
-                    <div class="chaos-slip">
-                      <span class="tnum">21:42 · Ticket TPE #412</span>
-                      <span class="chaos-warn">Montant différent en caisse</span>
+                  <div class="closing-sheet is-mismatch">
+                    <div class="closing-sheet-head">
+                      <div>
+                        <span class="closing-sheet-kicker">Feuille de caisse manuelle · <span class="tnum">21:45</span></span>
+                        <strong class="closing-sheet-title">Rapprochement en attente</strong>
+                      </div>
+                      <span class="closing-status-badge is-alert">Incohérence</span>
                     </div>
-                    <div class="chaos-slip">
-                      <span class="tnum">21:55 · Relevé CB banque</span>
-                      <span class="chaos-warn">Acomptes à pointer à la main</span>
+
+                    <div class="closing-table" role="table" aria-label="Flux de caisse non rapprochés">
+                      <div class="closing-row" role="row">
+                        <span class="closing-source" role="cell">
+                          <span class="closing-dot is-alert" aria-hidden="true"></span>
+                          <span>TPE comptoir</span>
+                        </span>
+                        <span class="closing-state is-alert" role="cell">Écart terminal</span>
+                        <span class="closing-amount tnum nowrap" role="cell">842,00&nbsp;€</span>
+                      </div>
+                      <div class="closing-row" role="row">
+                        <span class="closing-source" role="cell">
+                          <span class="closing-dot is-warn" aria-hidden="true"></span>
+                          <span>Acomptes en ligne</span>
+                        </span>
+                        <span class="closing-state" role="cell">À pointer</span>
+                        <span class="closing-amount tnum nowrap" role="cell">215,50&nbsp;€</span>
+                      </div>
+                      <div class="closing-row" role="row">
+                        <span class="closing-source" role="cell">
+                          <span class="closing-dot is-warn" aria-hidden="true"></span>
+                          <span>Espèces</span>
+                        </span>
+                        <span class="closing-state" role="cell">À recompter</span>
+                        <span class="closing-amount tnum nowrap" role="cell">180,00&nbsp;€</span>
+                      </div>
                     </div>
-                    <div class="chaos-slip">
-                      <span class="tnum">22:18 · Feuille tableur</span>
-                      <span class="chaos-warn">Écart de caisse introuvable</span>
+
+                    <div class="closing-sheet-foot is-alert">
+                      <span class="closing-foot-label">Pointage manuel requis</span>
+                      <strong class="closing-foot-delta is-alert tnum nowrap">&minus;28,40&nbsp;€ d'écart à retrouver</strong>
                     </div>
                   </div>
-                  <p class="scene-footnote">Des heures perdues chaque semaine sur un travail que le logiciel peut régler seul.</p>
                 </div>
 
-                <!-- Étape 1 : 19h30 (checks en cascade + halo émeraude 0,00 € d'écart) -->
+                <!-- Étape 1 : 19h30 — Même feuille réalignée en place sur 0,00 € d'écart -->
                 <div class="compta-scene" data-compta-scene="1" hidden>
-                  <div class="reconcile-header">
-                    <div>
-                      <span class="reconcile-tag">Exemple de journée</span>
-                      <strong id="compta-total" class="reconcile-total tnum nowrap">1&nbsp;250,00&nbsp;€</strong>
+                  <div class="closing-sheet is-balanced">
+                    <div class="closing-sheet-head">
+                      <div>
+                        <span class="closing-sheet-kicker">Exemple de journée · Clôture Z <span class="tnum">19:30</span></span>
+                        <strong id="compta-total" class="closing-sheet-total tnum nowrap">1&nbsp;250,00&nbsp;€</strong>
+                      </div>
+                      <span class="closing-status-badge is-ok">Réconciliée</span>
                     </div>
-                    <div class="reconcile-delta">
-                      <span class="reconcile-delta-label">Écart constaté</span>
-                      <strong id="compta-gap-counter" class="reconcile-gap tnum nowrap">0,00&nbsp;€ d'écart</strong>
-                    </div>
-                  </div>
 
-                  <div class="reconcile-flows">
-                    <div class="reconcile-row">
-                      <span class="reconcile-label">
-                        <span class="reconcile-check" style="--d: 60ms;" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-                        <span>CB comptoir (T600)</span>
-                      </span>
-                      <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-white" style="--w: 68%;"></span></div>
-                      <span id="compta-cb" class="tnum nowrap">850,00&nbsp;€</span>
+                    <div class="closing-table" role="table" aria-label="Flux de caisse rapprochés">
+                      <div class="closing-row" role="row">
+                        <span class="closing-source" role="cell">
+                          <span class="reconcile-check" style="--d: 40ms;" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                          <span>CB comptoir (T600)</span>
+                        </span>
+                        <span class="closing-state is-ok" role="cell">Rapproché</span>
+                        <span id="compta-cb" class="closing-amount tnum nowrap" role="cell">850,00&nbsp;€</span>
+                      </div>
+                      <div class="closing-row" role="row">
+                        <span class="closing-source" role="cell">
+                          <span class="reconcile-check" style="--d: 120ms;" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                          <span>Acomptes en ligne</span>
+                        </span>
+                        <span class="closing-state is-ok" role="cell">Rapproché</span>
+                        <span id="compta-acompte" class="closing-amount tnum nowrap" role="cell">262,50&nbsp;€</span>
+                      </div>
+                      <div class="closing-row" role="row">
+                        <span class="closing-source" role="cell">
+                          <span class="reconcile-check" style="--d: 200ms;" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                          <span>Espèces enregistrées</span>
+                        </span>
+                        <span class="closing-state is-ok" role="cell">Validé</span>
+                        <span id="compta-especes" class="closing-amount tnum nowrap" role="cell">137,50&nbsp;€</span>
+                      </div>
                     </div>
-                    <div class="reconcile-row">
-                      <span class="reconcile-label">
-                        <span class="reconcile-check" style="--d: 160ms;" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-                        <span>Acomptes en ligne</span>
-                      </span>
-                      <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-emerald" style="--w: 21%;"></span></div>
-                      <span id="compta-acompte" class="tnum nowrap">262,50&nbsp;€</span>
-                    </div>
-                    <div class="reconcile-row">
-                      <span class="reconcile-label">
-                        <span class="reconcile-check" style="--d: 260ms;" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-                        <span>Espèces enregistrées</span>
-                      </span>
-                      <div class="reconcile-bar-track"><span class="reconcile-bar-fill is-muted" style="--w: 11%;"></span></div>
-                      <span id="compta-especes" class="tnum nowrap">137,50&nbsp;€</span>
+
+                    <div class="closing-sheet-foot is-ok">
+                      <span class="closing-foot-label">Écart constaté</span>
+                      <strong id="compta-gap-counter" class="reconcile-gap tnum nowrap">0,00&nbsp;€ d'écart</strong>
                     </div>
                   </div>
                 </div>
@@ -443,8 +473,8 @@
       <div class="container">
         <div class="act-intro">
           <p class="act-kicker">Réputation locale &amp; écoute client</p>
-          <h2 id="google-heading" class="act-title">Une fiche Google qui grimpe <em class="serif-accent">à vue d'œil</em>, portée par vos clients ravis.</h2>
-          <p class="act-lead">Juste après le passage en caisse, STACK prend le pouls de votre client pendant que le résultat est encore frais dans le miroir.</p>
+          <h2 id="google-heading" class="act-title heading-reveal">Une fiche Google qui grimpe <em class="serif-accent">à vue d'œil</em>, portée par vos clients ravis.</h2>
+          <p class="act-lead apple-reveal" data-apple-reveal>Juste après le passage en caisse, STACK prend le pouls de votre client pendant que le résultat est encore frais dans le miroir.</p>
         </div>
 
         <div id="google-runway" class="scrolly-hybrid scrolly-hybrid-4 scrolly-hybrid-reverse">
@@ -591,26 +621,19 @@
          ==================================================================== -->
     <section id="produit" class="band band-oled band-grain band-blend-oled-to-white scroll-target" aria-labelledby="brand-heading">
       <div class="container">
-        <!-- Temps 1 : Mockup iPhone fidèle à ReservationPublique.jsx -->
+        <!-- Temps 1 : Mockup iPhone fidèle à la vraie page Atelier 24 -->
         <div class="act4-block">
           <div class="client-split">
             <div class="client-copy">
               <p class="act-kicker">Réservation directe à votre nom</p>
-              <h2 id="brand-heading" class="act-title">Vos clients réservent chez vous, jamais chez le <em class="serif-accent">voisin</em>.</h2>
+              <h2 id="brand-heading" class="act-title heading-reveal">Vos clients réservent chez vous, jamais chez le <em class="serif-accent">voisin</em>.</h2>
               <p class="act-lead">Votre lien s'ouvre sur une page rapide à votre seule image&nbsp;: aucun concurrent suggéré à côté de vos créneaux, acompte anti-lapin encaissé en 30 secondes et rappel SMS programmé automatiquement.</p>
 
-              <!-- Micro-personnalisation isolée (ne pré-remplit JAMAIS #demo) -->
-              <div class="preview-name-control">
-                <label for="preview-salon-input" class="preview-name-label">Tester avec le nom de votre salon (aperçu uniquement)</label>
-                <input
-                  id="preview-salon-input"
-                  type="text"
-                  class="preview-name-input"
-                  placeholder="Ex. Maison Léa, Atelier 24..."
-                  maxlength="50"
-                  autocomplete="off"
-                >
-              </div>
+              <ul class="client-highlights-list">
+                <li>Votre nom, votre photo et vos prestations sur une page épurée</li>
+                <li>Acompte anti-lapin de 30&nbsp;% déduit automatiquement au comptoir</li>
+                <li>Zéro annuaire, zéro commission, zéro concurrent affiché à côté</li>
+              </ul>
 
               <!-- Lien optionnel vers futur simulateur public si VITE_DEMO_URL est définie -->
               <a id="optional-demo-link" href="#" class="optional-demo-link" target="_blank" rel="noopener noreferrer" hidden>
@@ -620,84 +643,131 @@
             </div>
 
             <div class="iphone-col">
-              <div class="iphone-frame" aria-label="Simulation fidèle de la page client STACK">
+              <div class="iphone-frame" aria-label="Simulation fidèle de la page client Atelier 24 sur STACK">
                 <div class="iphone-notch" aria-hidden="true"></div>
                 <div class="iphone-screen">
                   <div class="iphone-status">
                     <span class="tnum">09:41</span>
-                    <span class="iphone-example-badge">Page client STACK</span>
-                  </div>
-
-                  <!-- Bannière salon fidèle à ReservationPublique.jsx -->
-                  <div class="rp-hero-card">
-                    <div id="rp-salon-initials" class="rp-initials" aria-hidden="true">A2</div>
-                    <div class="rp-hero-text">
-                      <strong data-salon-name>Atelier 24</strong>
-                      <span>Salon de coiffure · 4,9 ★ · 0&nbsp;% commission</span>
-                    </div>
+                    <span class="iphone-topbar-brand">STACK</span>
                   </div>
 
                   <div class="iphone-viewport">
-                    <!-- Écran 0 : Catalogue Prestations fidèle à ReservationPublique.jsx -->
+                    <!-- Écran 0 : Vraie page Atelier 24 (en-tête + bannière bois + filtres + 6 prestations) -->
                     <div class="iphone-panel is-active" data-iphone-panel="0" aria-hidden="false">
-                      <div class="rp-cats">
-                        <span class="rp-cat is-active">Toutes</span>
-                        <span class="rp-cat">Coupe</span>
-                        <span class="rp-cat">Couleur</span>
+                      <div class="a24-header">
+                        <div class="a24-title-row">
+                          <strong class="a24-name">Atelier 24</strong>
+                          <span class="a24-rating tnum"><span class="a24-star" aria-hidden="true">★</span> 4,9 <em>(186 avis)</em></span>
+                        </div>
+                        <p class="a24-address">24 rue des Archives, 75004 Paris</p>
+                        <p class="a24-hours tnum">Mar–Sam · 09:30 – 19:00 · Lundi fermé</p>
                       </div>
 
-                      <div class="rp-card-list">
-                        <div class="rp-service-row is-picked" data-iphone-goto="1" role="button" tabindex="0">
-                          <div class="rp-service-info">
-                            <strong>Coupe Femme + Soin</strong>
-                            <span>60&nbsp;min</span>
+                      <div class="a24-banner-wrap">
+                        <img
+                          src="/assets/atelier24-banner.webp"
+                          alt="Intérieur chaleureux en bois du salon Atelier 24"
+                          class="a24-banner-img"
+                          width="960"
+                          height="253"
+                          loading="lazy"
+                          decoding="async"
+                          data-fallback-parent=".a24-banner-wrap"
+                        >
+                      </div>
+
+                      <div class="a24-cats" role="tablist" aria-label="Catégories de prestations">
+                        <button type="button" role="tab" class="a24-cat is-active" data-a24-cat="all" aria-selected="true">Toutes</button>
+                        <button type="button" role="tab" class="a24-cat" data-a24-cat="femme" aria-selected="false">Coupe Femme</button>
+                        <button type="button" role="tab" class="a24-cat" data-a24-cat="balayage" aria-selected="false">Balayage</button>
+                        <button type="button" role="tab" class="a24-cat" data-a24-cat="homme" aria-selected="false">Coupe Homme</button>
+                      </div>
+
+                      <div id="a24-services-list" class="a24-card-list">
+                        <div class="a24-service-row is-selected" data-a24-service data-cat="femme" data-name="Shampoing, coupe &amp; brushing" data-duration="60 min" data-price="55">
+                          <div class="a24-service-info">
+                            <strong>Shampoing, coupe &amp; brushing</strong>
+                            <span class="tnum">60&nbsp;min</span>
                           </div>
-                          <div class="rp-service-right">
-                            <span class="rp-service-price tnum nowrap">55,00&nbsp;€</span>
-                            <span class="rp-btn-pick is-picked">
-                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                              Choisi
-                            </span>
+                          <div class="a24-service-right">
+                            <span class="a24-service-price tnum nowrap">55&nbsp;€</span>
+                            <button type="button" class="a24-choose-btn">Choisir</button>
                           </div>
                         </div>
 
-                        <div class="rp-service-row" data-iphone-goto="1" role="button" tabindex="0">
-                          <div class="rp-service-info">
-                            <strong>Balayage Minéral + Patine</strong>
-                            <span>120&nbsp;min</span>
+                        <div class="a24-service-row" data-a24-service data-cat="femme" data-name="Brushing signature" data-duration="40 min" data-price="39">
+                          <div class="a24-service-info">
+                            <strong>Brushing signature</strong>
+                            <span class="tnum">40&nbsp;min</span>
                           </div>
-                          <div class="rp-service-right">
-                            <span class="rp-service-price tnum nowrap">145,00&nbsp;€</span>
-                            <span class="rp-btn-pick">Choisir</span>
+                          <div class="a24-service-right">
+                            <span class="a24-service-price tnum nowrap">39&nbsp;€</span>
+                            <button type="button" class="a24-choose-btn">Choisir</button>
                           </div>
                         </div>
 
-                        <div class="rp-service-row" data-iphone-goto="1" role="button" tabindex="0">
-                          <div class="rp-service-info">
-                            <strong>Coupe Homme &amp; Barbe</strong>
-                            <span>45&nbsp;min</span>
+                        <div class="a24-service-row" data-a24-service data-cat="balayage" data-name="Balayage signature &amp; soin" data-duration="150 min" data-price="145">
+                          <div class="a24-service-info">
+                            <strong>Balayage signature &amp; soin</strong>
+                            <span class="tnum">150&nbsp;min</span>
                           </div>
-                          <div class="rp-service-right">
-                            <span class="rp-service-price tnum nowrap">39,00&nbsp;€</span>
-                            <span class="rp-btn-pick">Choisir</span>
+                          <div class="a24-service-right">
+                            <span class="a24-service-price tnum nowrap">145&nbsp;€</span>
+                            <button type="button" class="a24-choose-btn">Choisir</button>
+                          </div>
+                        </div>
+
+                        <div class="a24-service-row" data-a24-service data-cat="balayage" data-name="Coloration racines &amp; brushing" data-duration="90 min" data-price="78">
+                          <div class="a24-service-info">
+                            <strong>Coloration racines &amp; brushing</strong>
+                            <span class="tnum">90&nbsp;min</span>
+                          </div>
+                          <div class="a24-service-right">
+                            <span class="a24-service-price tnum nowrap">78&nbsp;€</span>
+                            <button type="button" class="a24-choose-btn">Choisir</button>
+                          </div>
+                        </div>
+
+                        <div class="a24-service-row" data-a24-service data-cat="homme" data-name="Coupe homme &amp; coiffage" data-duration="30 min" data-price="32">
+                          <div class="a24-service-info">
+                            <strong>Coupe homme &amp; coiffage</strong>
+                            <span class="tnum">30&nbsp;min</span>
+                          </div>
+                          <div class="a24-service-right">
+                            <span class="a24-service-price tnum nowrap">32&nbsp;€</span>
+                            <button type="button" class="a24-choose-btn">Choisir</button>
+                          </div>
+                        </div>
+
+                        <div class="a24-service-row" data-a24-service data-cat="homme" data-name="Dégradé américain &amp; barbe" data-duration="45 min" data-price="42">
+                          <div class="a24-service-info">
+                            <strong>Dégradé américain &amp; barbe</strong>
+                            <span class="tnum">45&nbsp;min</span>
+                          </div>
+                          <div class="a24-service-right">
+                            <span class="a24-service-price tnum nowrap">42&nbsp;€</span>
+                            <button type="button" class="a24-choose-btn">Choisir</button>
                           </div>
                         </div>
                       </div>
-
-                      <button type="button" class="iphone-next-btn" data-iphone-goto="1">Choisir un créneau (55,00&nbsp;€) &rarr;</button>
                     </div>
 
-                    <!-- Écran 1 : Collaborateur + Date & Créneaux Matin / Après-midi -->
+                    <!-- Écran 1 : Date & Créneaux -->
                     <div class="iphone-panel" data-iphone-panel="1" aria-hidden="true" hidden>
                       <div class="rp-step-bar">
-                        <button type="button" class="iphone-back-btn" data-iphone-goto="0">&larr; Retour</button>
-                        <span class="rp-step-pill"><span class="rp-step-num">2</span>Date et heure</span>
+                        <button type="button" class="iphone-back-btn" data-iphone-goto="0">&larr; Prestations</button>
+                        <span class="rp-step-pill"><span class="rp-step-num">2</span>Créneau</span>
+                      </div>
+
+                      <div class="a24-selected-strip">
+                        <strong data-a24-picked-name>Shampoing, coupe &amp; brushing</strong>
+                        <span class="tnum nowrap"><span data-a24-picked-duration>60&nbsp;min</span> · <strong data-a24-picked-price>55&nbsp;€</strong></span>
                       </div>
 
                       <div class="rp-pro-row">
                         <span class="rp-pro-chip is-active">
-                          <span class="rp-pro-avatar">L</span>
-                          <span>Léa · Coloriste</span>
+                          <span class="rp-pro-avatar">C</span>
+                          <span>Camille · Styliste</span>
                         </span>
                         <span class="rp-pro-chip">1er disponible</span>
                       </div>
@@ -722,36 +792,36 @@
 
                       <span class="rp-period-lbl">Après-midi</span>
                       <div class="iphone-slots">
-                        <button type="button" class="iphone-slot tnum" data-iphone-goto="2">14:00</button>
-                        <button type="button" class="iphone-slot tnum is-active" data-iphone-goto="2">15:30</button>
-                        <button type="button" class="iphone-slot tnum" data-iphone-goto="2">16:30</button>
-                        <button type="button" class="iphone-slot tnum" data-iphone-goto="2">17:30</button>
+                        <button type="button" class="iphone-slot tnum" data-a24-slot="14:00">14:00</button>
+                        <button type="button" class="iphone-slot tnum is-active" data-a24-slot="15:30">15:30</button>
+                        <button type="button" class="iphone-slot tnum" data-a24-slot="16:30">16:30</button>
+                        <button type="button" class="iphone-slot tnum" data-a24-slot="17:30">17:30</button>
                       </div>
 
-                      <button type="button" class="iphone-next-btn" data-iphone-goto="2">Continuer · 15:30 &rarr;</button>
+                      <button type="button" class="iphone-next-btn" data-iphone-goto="2">Continuer · <span data-a24-picked-slot class="tnum">15:30</span> &rarr;</button>
                     </div>
 
                     <!-- Écran 2 : Récapitulatif + Notice Acompte authentique STACK -->
                     <div class="iphone-panel" data-iphone-panel="2" aria-hidden="true" hidden>
                       <div class="rp-step-bar">
-                        <button type="button" class="iphone-back-btn" data-iphone-goto="1">&larr; Retour</button>
+                        <button type="button" class="iphone-back-btn" data-iphone-goto="1">&larr; Créneau</button>
                         <span class="rp-step-pill"><span class="rp-step-num">3</span>Acompte</span>
                       </div>
 
                       <div class="rp-recap-card">
                         <div class="rp-recap-row">
-                          <strong>Coupe Femme + Soin</strong>
-                          <strong class="tnum nowrap">55,00&nbsp;€</strong>
+                          <strong data-a24-picked-name>Shampoing, coupe &amp; brushing</strong>
+                          <strong data-a24-picked-price class="tnum nowrap">55,00&nbsp;€</strong>
                         </div>
-                        <div class="rp-recap-sub">Ven. 25 · 15:30 · avec Léa (60&nbsp;min)</div>
+                        <div class="rp-recap-sub">Atelier 24 · Ven. 25 à <span data-a24-picked-slot class="tnum">15:30</span> (<span data-a24-picked-duration>60&nbsp;min</span>)</div>
                         <div class="rp-recap-split">
                           <div class="rp-recap-row is-emerald">
                             <span>Acompte en ligne (30&nbsp;%)</span>
-                            <strong class="tnum nowrap">16,50&nbsp;€</strong>
+                            <strong data-a24-picked-deposit class="tnum nowrap">16,50&nbsp;€</strong>
                           </div>
                           <div class="rp-recap-row is-muted">
                             <span>Reste à régler au salon</span>
-                            <span class="tnum nowrap">38,50&nbsp;€</span>
+                            <span data-a24-picked-rest class="tnum nowrap">38,50&nbsp;€</span>
                           </div>
                         </div>
                       </div>
@@ -761,7 +831,7 @@
                         <span>Déduit sur place. Modifiable et annulable sans frais jusqu'à 24&nbsp;h avant.</span>
                       </div>
 
-                      <button type="button" class="iphone-next-btn" data-iphone-goto="3">Confirmer l'acompte (<span class="tnum nowrap">16,50&nbsp;€</span>)</button>
+                      <button type="button" class="iphone-next-btn" data-iphone-goto="3">Confirmer l'acompte (<span data-a24-picked-deposit class="tnum nowrap">16,50&nbsp;€</span>)</button>
                     </div>
 
                     <!-- Écran 3 : Confirmation sombre authentique STACK Client -->
@@ -771,26 +841,30 @@
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                         </span>
                         <strong>Rendez-vous confirmé</strong>
-                        <span>Ven. 25 à <span class="tnum">15:30</span> · avec Léa</span>
+                        <span>Ven. 25 à <span data-a24-picked-slot class="tnum">15:30</span> · avec Camille</span>
                       </div>
 
                       <div class="rp-recap-card">
                         <div class="rp-recap-row">
                           <span>Salon</span>
-                          <strong data-salon-name>Atelier 24</strong>
+                          <strong>Atelier 24</strong>
+                        </div>
+                        <div class="rp-recap-row">
+                          <span>Prestation</span>
+                          <strong data-a24-picked-name>Shampoing, coupe &amp; brushing</strong>
                         </div>
                         <div class="rp-recap-row is-emerald">
                           <span>Acompte réglé</span>
-                          <strong class="tnum nowrap">16,50&nbsp;€</strong>
+                          <strong data-a24-picked-deposit class="tnum nowrap">16,50&nbsp;€</strong>
                         </div>
                         <div class="rp-recap-row is-muted">
                           <span>Reste sur place</span>
-                          <span class="tnum nowrap">38,50&nbsp;€</span>
+                          <span data-a24-picked-rest class="tnum nowrap">38,50&nbsp;€</span>
                         </div>
                       </div>
 
-                      <p class="iphone-helper">Rappel SMS programmé 24&nbsp;h avant sous le nom du salon.</p>
-                      <button type="button" class="iphone-reset-btn" data-iphone-goto="0">Recommencer le parcours</button>
+                      <p class="iphone-helper">Rappel SMS programmé 24&nbsp;h avant sous le nom Atelier 24.</p>
+                      <button type="button" class="iphone-reset-btn" data-iphone-goto="0">Recommencer</button>
                     </div>
                   </div>
                 </div>
@@ -936,13 +1010,13 @@
     </section>
 
     <!-- ====================================================================
-         SUITE ACTE 4 — VRAIES CAPTURES PRODUIT (Panoramique mobile + HD PC)
+         SUITE ACTE 4 — VRAIES CAPTURES PRODUIT (16:10 complet PC & Mobile)
          ==================================================================== -->
     <section id="interface" class="band band-white band-interface-tight scroll-target" aria-labelledby="interface-heading">
       <div class="container">
         <div class="act-intro">
           <p class="act-kicker">Dans le logiciel au quotidien</p>
-          <h2 id="interface-heading" class="act-title">Quatre écrans pensés pour rester <em class="serif-accent">lisibles</em> entre deux coupes.</h2>
+          <h2 id="interface-heading" class="act-title heading-reveal">Quatre écrans pensés pour rester <em class="serif-accent">lisibles</em> entre deux coupes.</h2>
           <p class="act-lead">Parcourez les quatre vraies interfaces du logiciel STACK. Chaque capture s'ouvre en plein écran haute définition en un clic.</p>
         </div>
 
@@ -970,68 +1044,51 @@
             </button>
           </div>
 
-          <!-- 4 vraies captures dans un cadre panoramique tactile uniforme sur mobile & HD complet sur PC -->
+          <!-- 4 vraies captures plein cadre 16:10 non rognées (hauteur strictement identique PC & Mobile) -->
           <div class="app-window-body">
             <!-- Panel 0 : Agenda -->
             <div id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda" class="tour-panel is-active" data-tour-panel="agenda">
-              <div class="tour-pan-wrap">
-                <div class="tour-pan-scroller" tabindex="0" aria-label="Capture réelle de l'agenda STACK (glisser horizontalement sur mobile)">
-                  <button type="button" class="tour-shot-btn" data-lightbox-index="0" aria-label="Agrandir la capture Agenda">
-                    <picture>
-                      <!-- Prêt pour d'éventuelles captures mobiles plein cadre dédiées -->
-                      <img src="/assets/tour/tour-agenda.png" alt="Interface Agenda STACK par collaborateur" class="tour-shot-img" width="1380" height="907" loading="lazy" decoding="async">
-                    </picture>
-                  </button>
-                </div>
-                <div class="tour-pan-fade" aria-hidden="true"></div>
+              <div class="tour-frame">
+                <button type="button" class="tour-shot-btn" data-lightbox-index="0" aria-label="Agrandir la capture Agenda en plein écran">
+                  <picture>
+                    <img src="/assets/tour/tour-agenda.png" alt="Interface Agenda STACK par collaborateur" class="tour-shot-img" width="1380" height="907" loading="lazy" decoding="async">
+                  </picture>
+                </button>
               </div>
             </div>
 
             <!-- Panel 1 : Caisse -->
             <div id="panel-caisse" role="tabpanel" aria-labelledby="tab-caisse" class="tour-panel" data-tour-panel="caisse" hidden>
-              <div class="tour-pan-wrap">
-                <div class="tour-pan-scroller" tabindex="0" aria-label="Capture réelle de la caisse STACK (glisser horizontalement sur mobile)">
-                  <button type="button" class="tour-shot-btn" data-lightbox-index="1" aria-label="Agrandir la capture Caisse">
-                    <picture>
-                      <img src="/assets/tour/tour-caisse.png" alt="Interface Caisse STACK reliée au T600" class="tour-shot-img" width="1380" height="909" loading="lazy" decoding="async">
-                    </picture>
-                  </button>
-                </div>
-                <div class="tour-pan-fade" aria-hidden="true"></div>
+              <div class="tour-frame">
+                <button type="button" class="tour-shot-btn" data-lightbox-index="1" aria-label="Agrandir la capture Caisse en plein écran">
+                  <picture>
+                    <img src="/assets/tour/tour-caisse.png" alt="Interface Caisse STACK reliée au T600" class="tour-shot-img" width="1380" height="909" loading="lazy" decoding="async">
+                  </picture>
+                </button>
               </div>
             </div>
 
             <!-- Panel 2 : Compta -->
             <div id="panel-compta" role="tabpanel" aria-labelledby="tab-compta" class="tour-panel" data-tour-panel="compta" hidden>
-              <div class="tour-pan-wrap">
-                <div class="tour-pan-scroller" tabindex="0" aria-label="Capture réelle de la comptabilité STACK (glisser horizontalement sur mobile)">
-                  <button type="button" class="tour-shot-btn" data-lightbox-index="2" aria-label="Agrandir la capture Comptabilité">
-                    <picture>
-                      <img src="/assets/tour/tour-compta.png" alt="Interface Comptabilité STACK et export FEC" class="tour-shot-img" width="1380" height="901" loading="lazy" decoding="async">
-                    </picture>
-                  </button>
-                </div>
-                <div class="tour-pan-fade" aria-hidden="true"></div>
+              <div class="tour-frame">
+                <button type="button" class="tour-shot-btn" data-lightbox-index="2" aria-label="Agrandir la capture Comptabilité en plein écran">
+                  <picture>
+                    <img src="/assets/tour/tour-compta.png" alt="Interface Comptabilité STACK et export FEC" class="tour-shot-img" width="1380" height="901" loading="lazy" decoding="async">
+                  </picture>
+                </button>
               </div>
             </div>
 
             <!-- Panel 3 : Équipe -->
             <div id="panel-equipe" role="tabpanel" aria-labelledby="tab-equipe" class="tour-panel" data-tour-panel="equipe" hidden>
-              <div class="tour-pan-wrap">
-                <div class="tour-pan-scroller" tabindex="0" aria-label="Capture réelle de l'écran Équipe STACK (glisser horizontalement sur mobile)">
-                  <button type="button" class="tour-shot-btn" data-lightbox-index="3" aria-label="Agrandir la capture Équipe">
-                    <picture>
-                      <img src="/assets/tour/tour-equipe.png" alt="Interface Équipe et primes STACK" class="tour-shot-img" width="1168" height="767" loading="lazy" decoding="async">
-                    </picture>
-                  </button>
-                </div>
-                <div class="tour-pan-fade" aria-hidden="true"></div>
+              <div class="tour-frame">
+                <button type="button" class="tour-shot-btn" data-lightbox-index="3" aria-label="Agrandir la capture Équipe en plein écran">
+                  <picture>
+                    <img src="/assets/tour/tour-equipe.png" alt="Interface Équipe et primes STACK" class="tour-shot-img" width="1168" height="767" loading="lazy" decoding="async">
+                  </picture>
+                </button>
               </div>
             </div>
-          </div>
-
-          <div class="tour-mobile-hint">
-            <span>Glisser pour parcourir · Touchez pour agrandir</span>
           </div>
 
           <div class="tour-highlights-wrap" aria-live="polite">
@@ -1067,9 +1124,11 @@
       <div class="container">
         <div class="act-intro pricing-intro">
           <p class="act-kicker">Rentabilité &amp; formules</p>
-          <h2 id="pricing-heading" class="act-title">Deux rendez-vous sauvés par mois suffisent à rentabiliser <em class="serif-accent">STACK</em>.</h2>
+          <h2 id="pricing-heading" class="act-title heading-reveal">Deux rendez-vous sauvés par mois suffisent à rentabiliser <em class="serif-accent">STACK</em>.</h2>
+          <p class="act-lead apple-reveal" data-apple-reveal>Un seul logiciel sans commission, un terminal T600 inclus et des acomptes qui suppriment les créneaux vides dès le premier mois.</p>
         </div>
 
+        <!-- Simulateur OLED sombre harmonisé avec la DA globale -->
         <div class="impact-panel" aria-label="Simulateur de revenu récupéré par l'acompte anti-lapin">
           <div class="impact-sliders">
             <div class="roi-field">
@@ -1088,15 +1147,19 @@
               <input id="roi-ticket" type="range" min="30" max="120" step="5" value="55" class="roi-range">
             </div>
 
-            <div class="roi-meta-pills">
-              <span id="roi-breakeven" class="roi-breakeven-pill">Rentabilisé dès le 2e rendez-vous sauvé</span>
-              <span class="roi-time-pill">+ 6 à 8&nbsp;h / mois libérées sur la comptabilité</span>
-            </div>
+            <p class="roi-editorial-line">
+              <strong id="roi-breakeven">Rentabilisé dès le 2e rendez-vous sauvé</strong>
+              <span class="roi-editorial-sep" aria-hidden="true">·</span>
+              <span>+ 6 à 8&nbsp;h / mois libérées sur la comptabilité</span>
+            </p>
           </div>
 
           <div class="impact-readout">
             <span class="impact-label">Revenu récupéré estimé</span>
-            <strong id="roi-yearly-hero" class="impact-giant tnum nowrap">+1&nbsp;320&nbsp;€ / an</strong>
+            <div id="roi-yearly-hero" class="impact-giant tnum nowrap">
+              <strong id="roi-yearly-val">+1&nbsp;320&nbsp;€</strong>
+              <span class="impact-giant-unit">/ an</span>
+            </div>
 
             <div class="roi-bars" aria-label="Comparaison visuelle mensuelle entre l'abonnement Pro et le revenu récupéré">
               <div class="roi-bar-item">
@@ -1112,7 +1175,7 @@
               <div class="roi-bar-item">
                 <div class="roi-bar-head">
                   <span>Revenu récupéré</span>
-                  <strong id="roi-monthly" class="tnum nowrap is-emerald">110&nbsp;€/mois</strong>
+                  <strong id="roi-monthly" class="tnum nowrap">110&nbsp;€/mois</strong>
                 </div>
                 <div class="roi-bar-track">
                   <div id="roi-bar-gain" class="roi-bar-fill is-gain" style="width: 62%;"></div>
@@ -1137,9 +1200,9 @@
           </div>
         </div>
 
-        <div class="pricing-grid">
+        <div id="pricing-grid" class="pricing-grid">
           <!-- Essentiel -->
-          <article class="plan-card" aria-label="Formule Essentiel">
+          <article class="plan-card spotlight-card" data-plan-card="essentiel" data-spotlight aria-label="Formule Essentiel">
             <div class="plan-body">
               <div class="plan-header">
                 <h3 class="plan-name">Essentiel</h3>
@@ -1169,11 +1232,11 @@
                 </li>
               </ul>
             </div>
-            <button type="button" class="btn btn-ghost-dark plan-cta" data-select-plan="essentiel">Choisir Essentiel</button>
+            <button type="button" class="btn plan-cta" data-select-plan="essentiel">Choisir Essentiel</button>
           </article>
 
-          <!-- Pro (spotlight bordure directionnelle desktop) -->
-          <article class="plan-card is-featured spotlight-card" data-spotlight aria-label="Formule Pro">
+          <!-- Pro (actif OLED par défaut, bascule fluide au survol desktop) -->
+          <article class="plan-card is-featured spotlight-card" data-plan-card="pro" data-spotlight aria-label="Formule Pro">
             <div class="plan-body">
               <div class="plan-header">
                 <h3 class="plan-name">Pro</h3>
@@ -1188,7 +1251,7 @@
               <ul class="plan-features">
                 <li class="plan-feature-base">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span><strong>Tout Essentiel inclus</strong> (dont TPE T600 à <span class="nowrap">0&nbsp;€</span>)</span>
+                  <span><strong>Tout Essentiel inclus</strong>, TPE T600 compris</span>
                 </li>
                 <li>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1204,11 +1267,11 @@
                 </li>
               </ul>
             </div>
-            <button type="button" class="btn btn-primary-light plan-cta" data-select-plan="pro">Planifier ma démo Pro</button>
+            <button type="button" class="btn plan-cta" data-select-plan="pro">Planifier ma démo Pro</button>
           </article>
 
           <!-- Premium -->
-          <article class="plan-card" aria-label="Formule Premium">
+          <article class="plan-card spotlight-card" data-plan-card="premium" data-spotlight aria-label="Formule Premium">
             <div class="plan-body">
               <div class="plan-header">
                 <h3 class="plan-name">Premium</h3>
@@ -1238,7 +1301,7 @@
                 </li>
               </ul>
             </div>
-            <button type="button" class="btn btn-ghost-dark plan-cta" data-select-plan="premium">Choisir Premium</button>
+            <button type="button" class="btn plan-cta" data-select-plan="premium">Choisir Premium</button>
           </article>
         </div>
 

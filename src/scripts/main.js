@@ -435,10 +435,96 @@ function initMobileNav() {
   });
 }
 
-/* Contrôleur hybride : 2 colonnes chapitres sur PC (>= 1024px) / piste svh sur mobile (< 1024px) */
+/* Effet Apple : révélation progressive de texte au scroll + titres masqués */
+function initAppleTextReveal() {
+  const headings = Array.from(document.querySelectorAll('.heading-reveal'));
+  if (prefersReducedMotion() || typeof window.IntersectionObserver !== 'function') {
+    headings.forEach((h) => h.classList.add('is-revealed'));
+  } else {
+    const hIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            hIo.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+    headings.forEach((h) => hIo.observe(h));
+  }
+
+  const blocks = Array.from(document.querySelectorAll('[data-apple-reveal]'));
+  if (blocks.length === 0 || prefersReducedMotion()) return;
+
+  const entries = blocks
+    .map((el) => {
+      const rawText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!rawText) return null;
+      el.setAttribute('aria-label', rawText);
+      const words = rawText.split(' ');
+      const frag = document.createDocumentFragment();
+      const spans = words.map((word, idx) => {
+        const span = document.createElement('span');
+        span.className = 'apple-word';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = idx < words.length - 1 ? `${word} ` : word;
+        frag.appendChild(span);
+        return span;
+      });
+      el.textContent = '';
+      el.appendChild(frag);
+      return { el, spans };
+    })
+    .filter(Boolean);
+
+  function syncAppleWords() {
+    const vh = window.innerHeight || 800;
+    entries.forEach(({ el, spans }) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top > vh + 80) {
+        spans.forEach((s) => { s.style.opacity = '0.16'; });
+        return;
+      }
+      if (rect.bottom < -80) {
+        spans.forEach((s) => { s.style.opacity = '1'; });
+        return;
+      }
+      const startY = vh * 0.88;
+      const endY = vh * 0.34;
+      const progress = clamp((startY - rect.top) / Math.max(120, startY - endY + rect.height * 0.45), 0, 1);
+      const total = spans.length;
+      const spread = 0.24;
+      for (let i = 0; i < total; i += 1) {
+        const wordStart = (i / total) * (1 - spread);
+        const local = clamp((progress - wordStart) / spread, 0, 1);
+        spans[i].style.opacity = (0.16 + local * 0.84).toFixed(3);
+      }
+    });
+  }
+
+  scrollSyncers.push(syncAppleWords);
+  syncAppleWords();
+}
+
+/* Contrôleur hybride : 2 colonnes PC (>= 1024px) / piste svh mobile avec hystérésis anti-saut */
 function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, thresholds, onStep }) {
   if (!runwayEl) return { jumpToStep: () => {} };
   let manualLockUntil = 0;
+  let lastMobileStep = 0;
+
+  function resolveStepWithHysteresis(progress, current) {
+    const band = 0.032;
+    let step = current;
+    while (step < stepCount - 1 && progress >= thresholds[step] + band) {
+      step += 1;
+    }
+    while (step > 0 && progress < thresholds[step - 1] - band) {
+      step -= 1;
+    }
+    return step;
+  }
 
   function syncFromScroll() {
     if (Date.now() < manualLockUntil) return;
@@ -462,28 +548,25 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
       if (progressEl) {
         progressEl.style.transform = `scaleX(${Math.max(0.05, progress).toFixed(4)})`;
       }
+      lastMobileStep = bestIdx;
       onStep(bestIdx);
       return;
     }
 
-    // Mode Mobile / Tablette (< 1024px) : piste SVH stable
+    // Mode Mobile / Tablette (< 1024px) : piste SVH stable + hystérésis
     const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
     const progress = clamp(-rect.top / scrollable, 0, 1);
     if (progressEl) {
       progressEl.style.transform = `scaleX(${Math.max(0.04, progress).toFixed(4)})`;
     }
-    let step = stepCount - 1;
-    for (let i = 0; i < thresholds.length; i += 1) {
-      if (progress < thresholds[i]) {
-        step = i;
-        break;
-      }
-    }
-    onStep(step);
+    const nextStep = resolveStepWithHysteresis(progress, lastMobileStep);
+    lastMobileStep = nextStep;
+    onStep(nextStep);
   }
 
   function jumpToStep(idx) {
     const target = clamp(Number(idx) || 0, 0, stepCount - 1);
+    lastMobileStep = target;
     if (prefersReducedMotion()) {
       onStep(target);
       if (progressEl) progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
@@ -500,10 +583,15 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
       return;
     }
 
+    manualLockUntil = Date.now() + 650;
+    onStep(target);
     const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
     const runwayTop = runwayEl.getBoundingClientRect().top + scrollY;
     const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
-    const midProgress = (target + 0.5) / stepCount;
+    const prevBound = target === 0 ? 0 : thresholds[target - 1];
+    const nextBound = target === stepCount - 1 ? 1 : thresholds[target];
+    const midProgress = (prevBound + nextBound) * 0.5;
+    if (progressEl) progressEl.style.transform = `scaleX(${Math.max(0.04, midProgress).toFixed(4)})`;
     const targetY = Math.round(runwayTop + midProgress * scrollable);
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   }
@@ -636,7 +724,7 @@ function initComptaScrolly() {
     chapters,
     progressEl: progressFill,
     stepCount: 3,
-    thresholds: [0.33, 0.66],
+    thresholds: [0.30, 0.70],
     onStep: setStep
   });
 
@@ -740,7 +828,7 @@ function initGoogleScrolly() {
     const fromReviews = curReviews;
     const toRating = state.rating;
     const toReviews = state.reviews;
-    const duration = 280;
+    const duration = 240;
     const t0 = performance.now();
 
     const tick = (now) => {
@@ -768,7 +856,7 @@ function initGoogleScrolly() {
         curReviews = toReviews;
         applyMetrics(toRating, toReviews, state);
       }
-    }, duration + 30);
+    }, duration + 24);
   }
 
   function setStep(idx) {
@@ -786,6 +874,13 @@ function initGoogleScrolly() {
     });
 
     if (state.mode === 'loop') {
+      animRunId += 1;
+      if (scoreRaf) { window.cancelAnimationFrame(scoreRaf); scoreRaf = null; }
+      if (scoreGuard) { window.clearTimeout(scoreGuard); scoreGuard = null; }
+      curRating = state.rating;
+      curReviews = state.reviews;
+      applyRowPositions(state);
+      applyMetrics(state.rating, state.reviews, state);
       rankView.hidden = true;
       loopView.hidden = false;
     } else {
@@ -806,7 +901,7 @@ function initGoogleScrolly() {
     chapters,
     progressEl: progressFill,
     stepCount: 4,
-    thresholds: [0.25, 0.5, 0.75],
+    thresholds: [0.22, 0.48, 0.76],
     onStep: setStep
   });
 
@@ -828,32 +923,47 @@ function initGoogleScrolly() {
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 4 — Aperçu nom salon, iPhone fidèle STACK Client, T600, Vraies captures
+   ACTE 4 — iPhone fidèle Atelier 24 (filtres + sélection dynamique), T600, Captures
    -------------------------------------------------------------------------- */
-function initPreviewSalonName() {
-  const input = document.getElementById('preview-salon-input');
-  const targets = document.querySelectorAll('[data-salon-name]');
-  const initialsEl = document.getElementById('rp-salon-initials');
-  if (!input) return;
-
-  input.addEventListener('input', () => {
-    const val = input.value.trim().slice(0, 50) || DEFAULT_SALON_NAME;
-    targets.forEach((el) => {
-      el.textContent = val;
-    });
-    if (initialsEl) {
-      initialsEl.textContent = computeInitials(val);
-    }
-  });
-}
-
 function initIphoneClientPreview() {
   const stepButtons = Array.from(document.querySelectorAll('[data-iphone-step]'));
   const panels = Array.from(document.querySelectorAll('[data-iphone-panel]'));
   const gotoTriggers = Array.from(document.querySelectorAll('[data-iphone-goto]'));
+  const catButtons = Array.from(document.querySelectorAll('[data-a24-cat]'));
+  const serviceRows = Array.from(document.querySelectorAll('[data-a24-service]'));
+  const slotButtons = Array.from(document.querySelectorAll('[data-a24-slot]'));
   if (stepButtons.length === 0 || panels.length === 0) return;
 
   let currentStep = 0;
+  let pickedService = {
+    name: 'Shampoing, coupe & brushing',
+    duration: '60\u00A0min',
+    price: 55
+  };
+  let pickedSlot = '15:30';
+
+  function syncPickedServiceUi() {
+    const deposit = Math.round(pickedService.price * 0.3 * 100) / 100;
+    const rest = Math.round((pickedService.price - deposit) * 100) / 100;
+    document.querySelectorAll('[data-a24-picked-name]').forEach((el) => {
+      el.textContent = pickedService.name;
+    });
+    document.querySelectorAll('[data-a24-picked-duration]').forEach((el) => {
+      el.textContent = pickedService.duration;
+    });
+    document.querySelectorAll('[data-a24-picked-price]').forEach((el) => {
+      el.textContent = formatEuroFr(pickedService.price, 2);
+    });
+    document.querySelectorAll('[data-a24-picked-deposit]').forEach((el) => {
+      el.textContent = formatEuroFr(deposit, 2);
+    });
+    document.querySelectorAll('[data-a24-picked-rest]').forEach((el) => {
+      el.textContent = formatEuroFr(rest, 2);
+    });
+    document.querySelectorAll('[data-a24-picked-slot]').forEach((el) => {
+      el.textContent = pickedSlot;
+    });
+  }
 
   function setStep(idx, animate = true) {
     const target = clamp(Number(idx) || 0, 0, panels.length - 1);
@@ -879,18 +989,56 @@ function initIphoneClientPreview() {
     });
   }
 
+  catButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.a24Cat || 'all';
+      catButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      serviceRows.forEach((row) => {
+        row.hidden = cat !== 'all' && row.dataset.cat !== cat;
+      });
+    });
+  });
+
+  serviceRows.forEach((row) => {
+    const pick = () => {
+      serviceRows.forEach((r) => r.classList.toggle('is-selected', r === row));
+      pickedService = {
+        name: row.dataset.name || 'Shampoing, coupe & brushing',
+        duration: (row.dataset.duration || '60 min').replace(' ', '\u00A0'),
+        price: Number(row.dataset.price) || 55
+      };
+      syncPickedServiceUi();
+      setStep(1, true);
+    };
+    const chooseBtn = row.querySelector('.a24-choose-btn');
+    if (chooseBtn) {
+      chooseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pick();
+      });
+    }
+    row.addEventListener('click', pick);
+  });
+
+  slotButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pickedSlot = btn.dataset.a24Slot || '15:30';
+      slotButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      syncPickedServiceUi();
+      setStep(2, true);
+    });
+  });
+
   stepButtons.forEach((btn) => btn.addEventListener('click', () => setStep(btn.dataset.iphoneStep, true)));
   gotoTriggers.forEach((el) => {
     el.addEventListener('click', () => setStep(el.dataset.iphoneGoto, true));
-    if (el.getAttribute('role') === 'button') {
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          setStep(el.dataset.iphoneGoto, true);
-        }
-      });
-    }
   });
+
+  syncPickedServiceUi();
   setStep(0, false);
 }
 
@@ -1015,10 +1163,6 @@ function initTourGallery(openLightboxByIndex) {
       const match = panel.dataset.tourPanel === screen.key;
       panel.hidden = !match;
       panel.classList.toggle('is-active', match);
-      if (match) {
-        const scroller = panel.querySelector('.tour-pan-scroller');
-        if (scroller) scroller.scrollLeft = 0;
-      }
     });
 
     if (windowTitleEl) windowTitleEl.textContent = screen.windowTitle;
@@ -1131,7 +1275,7 @@ function initRoiSimulator() {
   const ticketInput = document.getElementById('roi-ticket');
   const lapinsOut = document.getElementById('roi-lapins-val');
   const ticketOut = document.getElementById('roi-ticket-val');
-  const yearlyHeroOut = document.getElementById('roi-yearly-hero');
+  const yearlyValOut = document.getElementById('roi-yearly-val');
   const monthlyOut = document.getElementById('roi-monthly');
   const proCadenceOut = document.getElementById('roi-pro-cadence');
   const proCostOut = document.getElementById('roi-pro-cost');
@@ -1163,7 +1307,7 @@ function initRoiSimulator() {
 
     if (lapinsOut) lapinsOut.textContent = `${lapins}\u00A0RDV`;
     if (ticketOut) ticketOut.textContent = formatEuroFr(ticket, 0);
-    if (yearlyHeroOut) yearlyHeroOut.textContent = `+${formatEuroFr(yearly, 0)} / an`;
+    if (yearlyValOut) yearlyValOut.textContent = `+${formatEuroFr(yearly, 0)}`;
     if (monthlyOut) monthlyOut.textContent = `${formatEuroFr(monthly, 0)}/mois`;
     if (proCadenceOut) proCadenceOut.textContent = isMonthly ? 'Mensuel' : 'Annuel';
     if (proCostOut) proCostOut.textContent = `${formatEuroFr(proCost, isMonthly ? 0 : 2)}/mois`;
@@ -1252,6 +1396,47 @@ function initPricingAndBillingToggle() {
   });
 
   appState.applyBilling = applyBilling;
+
+  /* Bascule noire fluide au survol sur desktop (>= 1024px & hover: hover), retour sur Pro au mouseleave */
+  const pricingGrid = document.getElementById('pricing-grid');
+  const planCards = pricingGrid ? Array.from(pricingGrid.querySelectorAll('[data-plan-card]')) : [];
+  const defaultProCard = pricingGrid ? pricingGrid.querySelector('[data-plan-card="pro"]') : null;
+
+  function setFeaturedCard(targetCard) {
+    if (!targetCard || planCards.length === 0) return;
+    planCards.forEach((card) => {
+      card.classList.toggle('is-featured', card === targetCard);
+    });
+  }
+
+  function isDesktopHoverPricing() {
+    return window.innerWidth >= 1024 && window.matchMedia && window.matchMedia('(hover: hover)').matches;
+  }
+
+  if (pricingGrid && defaultProCard) {
+    planCards.forEach((card) => {
+      card.addEventListener('mouseenter', () => {
+        if (isDesktopHoverPricing()) setFeaturedCard(card);
+      });
+      card.addEventListener('focusin', () => {
+        if (isDesktopHoverPricing()) setFeaturedCard(card);
+      });
+    });
+
+    pricingGrid.addEventListener('mouseleave', () => {
+      if (isDesktopHoverPricing()) setFeaturedCard(defaultProCard);
+    });
+
+    pricingGrid.addEventListener('focusout', (e) => {
+      if (isDesktopHoverPricing() && !pricingGrid.contains(e.relatedTarget)) {
+        setFeaturedCard(defaultProCard);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!isDesktopHoverPricing()) setFeaturedCard(defaultProCard);
+    }, { passive: true });
+  }
 
   applyBilling('annuel', false);
   requestAnimationFrame(() => {
@@ -1561,8 +1746,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileNav();
   initComptaScrolly();
   initGoogleScrolly();
+  initAppleTextReveal();
   initScrollEngine();
-  initPreviewSalonName();
   initIphoneClientPreview();
   initInteractiveT600();
   const openLightboxByIndex = initLightbox();
