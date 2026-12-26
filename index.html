@@ -737,13 +737,13 @@
                           <strong>Avec qui&nbsp;?</strong>
                         </div>
                         <div class="a24-stylist-grid">
-                          <button type="button" class="a24-stylist-card is-active" data-a24-stylist="1er disponible">
+                          <button type="button" class="a24-stylist-card is-active" data-a24-stylist="Sans préférence">
                             <span class="a24-stylist-avatar is-dark" aria-hidden="true">
                               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                             </span>
                             <span class="a24-stylist-text">
-                              <strong>1er disponible</strong>
-                              <small>Sans préférence</small>
+                              <strong>Sans préférence</strong>
+                              <small>1er libre</small>
                             </span>
                             <span class="a24-stylist-check" aria-hidden="true">
                               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -907,7 +907,7 @@
                         </div>
                         <div class="rp-recap-row">
                           <span>Coiffeur</span>
-                          <strong data-a24-picked-stylist>1er disponible</strong>
+                          <strong data-a24-picked-stylist>Sans préférence</strong>
                         </div>
                         <div class="rp-recap-split">
                           <div class="rp-recap-row is-emerald">
@@ -1087,74 +1087,56 @@
         </div>
 
         <div class="app-window">
-          <div class="app-window-bar">
-            <div class="app-window-left">
-              <span class="app-window-dots" aria-hidden="true">
-                <span></span>
-                <span></span>
-                <span></span>
-              </span>
-              <span id="app-window-title" class="app-window-title">STACK — Agenda</span>
-            </div>
-            <span class="app-window-pill">Aperçu interactif</span>
-          </div>
-
           <div class="app-window-body">
-            <!-- VUE 1 : AGENDA — Vrai planning horaire proportionnel (3 jours PC / 1 jour mobile) -->
+            <!-- VUE 1 : AGENDA — Grille horaire nette, zéro texte coupé -->
             <div id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda" class="tour-panel is-active" data-tour-panel="agenda">
               <div class="ui-canvas ui-agenda-view">
                 <div class="ui-agenda-toolbar">
                   <div class="ui-title-group">
                     <h3 class="ui-view-title">Agenda</h3>
-                    <span id="ui-agenda-count" class="ui-toolbar-sub tnum">11 RDV aujourd'hui · 42 cette semaine</span>
+                    <span id="ui-agenda-count" class="ui-toolbar-sub tnum">11 RDV aujourd'hui</span>
                   </div>
                   <div class="ui-agenda-controls">
-                    <div class="ui-seg-toggle" aria-hidden="true">
-                      <span class="is-active">Semaine</span>
-                      <span>Jour</span>
-                    </div>
-                    <span class="ui-date-chip tnum">Mar 14 – Jeu 16</span>
+                    <span class="ui-date-chip ui-desktop-only tnum">Mar 14 – Jeu 16</span>
                     <span class="ui-dark-action-chip">+ Nouveau RDV</span>
                   </div>
                 </div>
 
-                <!-- Filtre collaborateurs sur 1 seule ligne (PC et mobile) -->
-                <div class="ui-staff-filters" role="group" aria-label="Filtrer par collaborateur">
-                  <button type="button" class="ui-staff-pill is-active" data-agenda-filter="all" aria-pressed="true">Toute l'équipe</button>
-                  <button type="button" class="ui-staff-pill" data-agenda-filter="camille" aria-pressed="false">
-                    <span class="ui-staff-dot is-blue" aria-hidden="true"></span>Camille
-                  </button>
-                  <button type="button" class="ui-staff-pill" data-agenda-filter="chloe" aria-pressed="false">
-                    <span class="ui-staff-dot is-emerald" aria-hidden="true"></span>Chloé
-                  </button>
-                  <button type="button" class="ui-staff-pill" data-agenda-filter="lucas" aria-pressed="false">
-                    <span class="ui-staff-dot is-amber" aria-hidden="true"></span>Lucas
-                  </button>
-                  <button type="button" class="ui-staff-pill" data-agenda-filter="sarah" aria-pressed="false">
-                    <span class="ui-staff-dot is-rose" aria-hidden="true"></span>Sarah
-                  </button>
+                <!-- Filtres collaborateurs propres sur 1 ligne (fondu discret si 360px) -->
+                <div class="ui-staff-filters-wrap">
+                  <div class="ui-staff-filters" role="group" aria-label="Filtrer par collaborateur">
+                    <button type="button" class="ui-staff-pill is-active" data-agenda-filter="all" aria-pressed="true">Tous</button>
+                    <button type="button" class="ui-staff-pill" data-agenda-filter="camille" aria-pressed="false">
+                      <span class="ui-staff-dot is-blue" aria-hidden="true"></span>Camille
+                    </button>
+                    <button type="button" class="ui-staff-pill" data-agenda-filter="chloe" aria-pressed="false">
+                      <span class="ui-staff-dot is-emerald" aria-hidden="true"></span>Chloé
+                    </button>
+                    <button type="button" class="ui-staff-pill" data-agenda-filter="lucas" aria-pressed="false">
+                      <span class="ui-staff-dot is-amber" aria-hidden="true"></span>Lucas
+                    </button>
+                    <button type="button" class="ui-staff-pill" data-agenda-filter="sarah" aria-pressed="false">
+                      <span class="ui-staff-dot is-rose" aria-hidden="true"></span>Sarah
+                    </button>
+                  </div>
                 </div>
 
-                <!-- Vraie grille horaire 09:00 -> 17:00 -->
+                <!-- Grille horaire 09:00 -> 17:00 (trait courant 10:45 dans le creux) -->
                 <div class="ui-cal-shell">
                   <div class="ui-cal-head">
                     <div class="ui-cal-time-head">Heure</div>
                     <div class="ui-cal-day-head is-today">
                       <span>Mar</span><strong class="tnum">14</strong>
-                      <span class="ui-day-count tnum">4</span>
                     </div>
                     <div class="ui-cal-day-head ui-cal-desktop-col">
                       <span>Mer</span><strong class="tnum">15</strong>
-                      <span class="ui-day-count tnum">3</span>
                     </div>
                     <div class="ui-cal-day-head ui-cal-desktop-col">
                       <span>Jeu</span><strong class="tnum">16</strong>
-                      <span class="ui-day-count tnum">3</span>
                     </div>
                   </div>
 
                   <div class="ui-cal-body">
-                    <!-- Axe des heures -->
                     <div class="ui-cal-hours tnum" aria-hidden="true">
                       <span>09:00</span>
                       <span>10:00</span>
@@ -1164,110 +1146,109 @@
                       <span>14:00</span>
                       <span>15:00</span>
                       <span>16:00</span>
-                      <span>17:00</span>
                     </div>
 
-                    <!-- Trait d'heure courante 11:15 -->
-                    <div class="ui-cal-nowline" style="top: 108px;" aria-hidden="true">
+                    <!-- Trait d'heure courante 10:45 (entre deux créneaux, ne coupe aucune carte) -->
+                    <div class="ui-cal-nowline" aria-hidden="true">
                       <span class="ui-cal-nowdot"></span>
                     </div>
 
                     <!-- Colonne 1 : Mar 14 (visible PC & mobile) -->
                     <div class="ui-cal-col">
-                      <article class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" style="top: 24px; height: 48px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">09:30</span>
-                          <span class="ui-cal-badge is-ok">Acompte ✓</span>
+                      <article class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" style="top: 12px; min-height: 54px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">09:30</span>
+                          <strong>Shampoing, coupe &amp; brushing</strong>
+                          <span class="ui-cal-badge is-ok">Acompte</span>
                         </div>
-                        <strong>Shampoing, coupe &amp; brushing</strong>
-                        <span>Julie M. · Camille</span>
+                        <span class="ui-cal-ev-line2">Julie M. · Camille</span>
                       </article>
 
-                      <article class="ui-cal-ev is-rose" data-agenda-rdv data-staff="sarah" style="top: 96px; height: 118px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">11:00 – 13:30</span>
-                          <span class="ui-cal-badge is-ok">Acompte ✓</span>
+                      <article class="ui-cal-ev is-rose" data-agenda-rdv data-staff="sarah" style="top: 98px; min-height: 92px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">11:00</span>
+                          <strong>Balayage signature &amp; soin</strong>
+                          <span class="ui-cal-badge is-ok">Acompte</span>
                         </div>
-                        <strong>Balayage signature &amp; soin</strong>
-                        <span>Claire D. · Sarah · 150 min</span>
+                        <span class="ui-cal-ev-line2">Claire D. · Sarah · 150 min</span>
                       </article>
 
-                      <article class="ui-cal-ev is-amber" data-agenda-rdv data-staff="lucas" style="top: 240px; height: 46px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">14:00</span>
+                      <article class="ui-cal-ev is-amber" data-agenda-rdv data-staff="lucas" style="top: 214px; min-height: 54px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">14:00</span>
+                          <strong>Dégradé américain &amp; barbe</strong>
                           <span class="ui-cal-badge">SMS</span>
                         </div>
-                        <strong>Dégradé américain &amp; barbe</strong>
-                        <span>Thomas B. · Lucas</span>
+                        <span class="ui-cal-ev-line2">Thomas B. · Lucas</span>
                       </article>
 
-                      <article class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" style="top: 312px; height: 70px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">15:30 – 17:00</span>
-                          <span class="ui-cal-badge is-ok">Acompte ✓</span>
+                      <article class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" style="top: 286px; min-height: 68px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">15:30</span>
+                          <strong>Coloration racines &amp; brushing</strong>
+                          <span class="ui-cal-badge is-ok">Acompte</span>
                         </div>
-                        <strong>Coloration racines &amp; brushing</strong>
-                        <span>Élodie R. · Chloé</span>
+                        <span class="ui-cal-ev-line2">Élodie R. · Chloé</span>
                       </article>
                     </div>
 
                     <!-- Colonne 2 : Mer 15 (PC >= 900px) -->
                     <div class="ui-cal-col ui-cal-desktop-col">
-                      <article class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" style="top: 4px; height: 70px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">09:00 – 10:30</span>
-                          <span class="ui-cal-badge is-ok">Acompte ✓</span>
+                      <article class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" style="top: 8px; min-height: 64px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">09:00</span>
+                          <strong>Coloration racines &amp; brushing</strong>
+                          <span class="ui-cal-badge is-ok">Acompte</span>
                         </div>
-                        <strong>Coloration racines &amp; brushing</strong>
-                        <span>Marine L. · Chloé</span>
+                        <span class="ui-cal-ev-line2">Marine L. · Chloé</span>
                       </article>
 
-                      <article class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" style="top: 96px; height: 48px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">11:00</span>
-                          <span class="ui-cal-badge is-ok">Acompte ✓</span>
+                      <article class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" style="top: 98px; min-height: 54px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">11:00</span>
+                          <strong>Shampoing, coupe &amp; brushing</strong>
+                          <span class="ui-cal-badge is-ok">Acompte</span>
                         </div>
-                        <strong>Shampoing, coupe &amp; brushing</strong>
-                        <span>Sophie M. · Camille</span>
+                        <span class="ui-cal-ev-line2">Sophie M. · Camille</span>
                       </article>
 
-                      <article class="ui-cal-ev is-rose" data-agenda-rdv data-staff="sarah" style="top: 240px; height: 118px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">14:00 – 16:30</span>
-                          <span class="ui-cal-badge is-ok">Acompte ✓</span>
+                      <article class="ui-cal-ev is-rose" data-agenda-rdv data-staff="sarah" style="top: 214px; min-height: 92px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">14:00</span>
+                          <strong>Balayage signature &amp; soin</strong>
+                          <span class="ui-cal-badge is-ok">Acompte</span>
                         </div>
-                        <strong>Balayage signature &amp; soin</strong>
-                        <span>Inès K. · Sarah · 150 min</span>
+                        <span class="ui-cal-ev-line2">Inès K. · Sarah · 150 min</span>
                       </article>
                     </div>
 
                     <!-- Colonne 3 : Jeu 16 (PC >= 900px) -->
                     <div class="ui-cal-col ui-cal-desktop-col">
-                      <article class="ui-cal-ev is-amber" data-agenda-rdv data-staff="lucas" style="top: 24px; height: 46px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">09:30</span>
+                      <article class="ui-cal-ev is-amber" data-agenda-rdv data-staff="lucas" style="top: 12px; min-height: 54px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">09:30</span>
+                          <strong>Dégradé américain &amp; barbe</strong>
                           <span class="ui-cal-badge">SMS</span>
                         </div>
-                        <strong>Dégradé américain &amp; barbe</strong>
-                        <span>Marc C. · Lucas</span>
+                        <span class="ui-cal-ev-line2">Marc C. · Lucas</span>
                       </article>
 
-                      <article class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" style="top: 96px; height: 70px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">11:00 – 12:30</span>
-                          <span class="ui-cal-badge is-ok">Acompte ✓</span>
+                      <article class="ui-cal-ev is-blue" data-agenda-rdv data-staff="camille" style="top: 98px; min-height: 68px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">11:00</span>
+                          <strong>Soin profond &amp; brushing</strong>
+                          <span class="ui-cal-badge is-ok">Acompte</span>
                         </div>
-                        <strong>Soin profond &amp; brushing</strong>
-                        <span>Léa B. · Camille</span>
+                        <span class="ui-cal-ev-line2">Léa B. · Camille</span>
                       </article>
 
-                      <article class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" style="top: 264px; height: 48px;">
-                        <div class="ui-cal-ev-head">
-                          <span class="tnum">14:30</span>
+                      <article class="ui-cal-ev is-sage" data-agenda-rdv data-staff="chloe" style="top: 238px; min-height: 54px;">
+                        <div class="ui-cal-ev-line1">
+                          <span class="ui-cal-ev-time tnum">14:30</span>
+                          <strong>Shampoing, coupe &amp; brushing</strong>
                           <span class="ui-cal-badge">SMS</span>
                         </div>
-                        <strong>Shampoing, coupe &amp; brushing</strong>
-                        <span>Chloé V. · Chloé</span>
+                        <span class="ui-cal-ev-line2">Chloé V. · Chloé</span>
                       </article>
                     </div>
                   </div>
@@ -1275,7 +1256,7 @@
               </div>
             </div>
 
-            <!-- VUE 2 : CAISSE — Caisse tactile structurée 58% / 42% (quantités − 1 + live) -->
+            <!-- VUE 2 : CAISSE — Surface studio unifiée, zéro pointillés, zéro + Barbe sur Julie M. -->
             <div id="panel-caisse" role="tabpanel" aria-labelledby="tab-caisse" class="tour-panel" data-tour-panel="caisse" hidden>
               <div class="ui-canvas ui-caisse-view">
                 <div class="ui-caisse-layout">
@@ -1283,7 +1264,7 @@
                   <div class="ui-caisse-catalog" aria-label="Catalogue prestations et produits">
                     <div class="ui-pos-top">
                       <div class="ui-seg-toggle" role="group" aria-label="Type d'article">
-                        <button type="button" class="ui-pos-tab is-active" data-pos-kind="all" aria-pressed="true">Prestations &amp; produits</button>
+                        <button type="button" class="ui-pos-tab is-active" data-pos-kind="all" aria-pressed="true">Tout</button>
                         <button type="button" class="ui-pos-tab" data-pos-kind="revente" aria-pressed="false">Produits</button>
                       </div>
                       <div class="ui-pos-search" aria-hidden="true">
@@ -1296,7 +1277,6 @@
                       <button type="button" class="ui-pos-cat is-active" data-pos-cat="all" aria-pressed="true">Toutes</button>
                       <button type="button" class="ui-pos-cat" data-pos-cat="coupe" aria-pressed="false">Coupe</button>
                       <button type="button" class="ui-pos-cat" data-pos-cat="couleur" aria-pressed="false">Couleur</button>
-                      <button type="button" class="ui-pos-cat" data-pos-cat="barbe" aria-pressed="false">Barbe</button>
                       <button type="button" class="ui-pos-cat" data-pos-cat="revente" aria-pressed="false">Revente</button>
                     </div>
 
@@ -1334,14 +1314,14 @@
                         </div>
                       </button>
 
-                      <button type="button" class="ui-tile-card" data-caisse-item="barbe" data-pos-cat-item="barbe" aria-pressed="false">
+                      <button type="button" class="ui-tile-card" data-caisse-item="masque" data-pos-cat-item="revente" aria-pressed="false">
                         <div class="ui-tile-top">
-                          <span class="ui-tile-cat"><i class="ui-cat-dot is-amber" aria-hidden="true"></i>Barbe · 45 min</span>
-                          <span class="ui-tile-qty" data-tile-badge="barbe">+</span>
+                          <span class="ui-tile-cat"><i class="ui-cat-dot is-slate" aria-hidden="true"></i>Revente · Stock 12</span>
+                          <span class="ui-tile-qty" data-tile-badge="masque">+</span>
                         </div>
                         <div class="ui-tile-bottom">
-                          <strong>Dégradé américain &amp; barbe</strong>
-                          <strong class="ui-tile-price tnum nowrap">42,00&nbsp;€</strong>
+                          <strong>Masque 200&nbsp;ml</strong>
+                          <strong class="ui-tile-price tnum nowrap">36,00&nbsp;€</strong>
                         </div>
                       </button>
 
@@ -1372,33 +1352,26 @@
                   <!-- Colonne droite (42% desktop, plein cadre mobile) : Ticket #418 -->
                   <div class="ui-ticket-card">
                     <div class="ui-ticket-head">
-                      <div>
-                        <strong class="ui-ticket-title tnum">Ticket #418</strong>
-                        <span class="ui-ticket-meta">Coiffeur&nbsp;: Camille</span>
+                      <div class="ui-ticket-client-inline">
+                        <span class="ui-ticket-client-initials" aria-hidden="true">JM</span>
+                        <div>
+                          <strong class="ui-ticket-title">Julie M. <span class="ui-ticket-num tnum">#418</span></strong>
+                          <span class="ui-ticket-meta">Fidèle · 6e visite · Camille</span>
+                        </div>
                       </div>
                       <span class="ui-ticket-t600-pill">
                         <span class="ui-status-dot" aria-hidden="true"></span>
-                        T600 connecté
+                        T600 relié
                       </span>
                     </div>
 
-                    <div class="ui-ticket-client-bar">
-                      <span class="ui-ticket-client-initials" aria-hidden="true">JM</span>
-                      <div class="ui-ticket-client-info">
-                        <strong>Julie M.</strong>
-                        <span>Fidèle · 6e visite</span>
-                      </div>
-                    </div>
-
-                    <!-- Raccourci rapide ajout produit sur mobile uniquement -->
+                    <!-- Puces d'ajout rapide épurées sur mobile (zéro pointillés, cohérent Julie M.) -->
                     <div class="ui-mobile-quick-add">
                       <button type="button" class="ui-quick-chip" data-caisse-item="huile">+ Huile brillante (28&nbsp;€)</button>
-                      <button type="button" class="ui-quick-chip" data-caisse-item="barbe">+ Barbe (42&nbsp;€)</button>
+                      <button type="button" class="ui-quick-chip" data-caisse-item="masque">+ Masque 200&nbsp;ml (36&nbsp;€)</button>
                     </div>
 
-                    <div id="ui-ticket-lines" class="ui-ticket-lines" aria-live="polite">
-                      <!-- Rempli dynamiquement et initialisé dès le chargement par main.js -->
-                    </div>
+                    <div id="ui-ticket-lines" class="ui-ticket-lines" aria-live="polite"></div>
 
                     <div class="ui-ticket-summary">
                       <div class="ui-ticket-subrow">
@@ -1416,7 +1389,7 @@
                     </div>
 
                     <div class="ui-pay-modes" role="group" aria-label="Moyen d'encaissement">
-                      <button type="button" class="ui-pay-mode is-active" data-caisse-mode="t600" aria-pressed="true">Carte T600</button>
+                      <button type="button" class="ui-pay-mode is-active" data-caisse-mode="t600" aria-pressed="true"><span class="ui-pay-dot" aria-hidden="true"></span>Carte T600</button>
                       <button type="button" class="ui-pay-mode" data-caisse-mode="especes" aria-pressed="false">Espèces</button>
                       <button type="button" class="ui-pay-mode" data-caisse-mode="cheque" aria-pressed="false">Chèque</button>
                       <button type="button" class="ui-pay-mode" data-caisse-mode="cadeau" aria-pressed="false">Cadeau</button>
@@ -1430,27 +1403,27 @@
               </div>
             </div>
 
-            <!-- VUE 3 : COMPTA — Tableau de bord financier complet (4 KPI sparklines + 12 pts SVG + Clôtures Z) -->
+            <!-- VUE 3 : COMPTA — En-tête 1 ligne + courbe Bézier lisse + clôtures compactes -->
             <div id="panel-compta" role="tabpanel" aria-labelledby="tab-compta" class="tour-panel" data-tour-panel="compta" hidden>
               <div class="ui-canvas ui-compta-view">
-                <div class="ui-top-row">
+                <div class="ui-top-row ui-top-row-nowrap">
                   <div class="ui-title-group">
                     <h3 class="ui-view-title">Comptabilité</h3>
-                    <span class="ui-date-chip tnum">Exercice 2026</span>
+                    <span class="ui-date-chip tnum">2026</span>
                   </div>
-                  <span class="ui-dark-action-chip">Clôturer la caisse (Z)</span>
+                  <span class="ui-dark-action-chip">Clôture Z</span>
                 </div>
 
-                <!-- 4 cartes KPI avec mini-sparklines SVG -->
+                <!-- 4 KPI épurés avec sparklines Bézier lisses -->
                 <div class="ui-kpi-grid-4">
                   <div class="ui-kpi-card">
                     <div class="ui-kpi-head-row">
-                      <span class="ui-kpi-label">Chiffre d'affaires</span>
+                      <span class="ui-kpi-label">CA annuel</span>
                       <span class="ui-marge-pill tnum">+12&nbsp;%</span>
                     </div>
                     <div class="ui-kpi-val-row">
                       <strong class="ui-kpi-val tnum nowrap">61&nbsp;360&nbsp;€</strong>
-                      <svg class="ui-spark" viewBox="0 0 56 20" aria-hidden="true"><polyline points="2,16 12,14 22,11 32,12 43,6 54,3" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <svg class="ui-spark" viewBox="0 0 56 20" aria-hidden="true"><path d="M 2 16 C 14 15, 22 10, 32 10 C 42 10, 46 5, 54 3" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/></svg>
                     </div>
                   </div>
 
@@ -1458,7 +1431,7 @@
                     <span class="ui-kpi-label">Dépenses</span>
                     <div class="ui-kpi-val-row">
                       <strong class="ui-kpi-val tnum nowrap">26&nbsp;604&nbsp;€</strong>
-                      <svg class="ui-spark" viewBox="0 0 56 20" aria-hidden="true"><polyline points="2,11 12,13 22,9 32,12 43,10 54,11" fill="none" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <svg class="ui-spark" viewBox="0 0 56 20" aria-hidden="true"><path d="M 2 11 C 14 13, 24 8, 36 11 C 44 12, 49 10, 54 10" fill="none" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round"/></svg>
                     </div>
                   </div>
 
@@ -1466,7 +1439,7 @@
                     <span class="ui-kpi-label">Résultat net</span>
                     <div class="ui-kpi-val-row">
                       <strong class="ui-kpi-val is-emerald tnum nowrap">+34&nbsp;756&nbsp;€</strong>
-                      <svg class="ui-spark" viewBox="0 0 56 20" aria-hidden="true"><polyline points="2,17 12,14 22,13 32,9 43,7 54,3" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <svg class="ui-spark" viewBox="0 0 56 20" aria-hidden="true"><path d="M 2 17 C 14 15, 24 12, 34 9 C 44 6, 49 4, 54 3" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/></svg>
                     </div>
                   </div>
 
@@ -1477,14 +1450,11 @@
                   </div>
                 </div>
 
-                <!-- Corps 2 colonnes : 62% Graphique 12 pts / 38% Clôtures Z & Export FEC -->
+                <!-- Corps 2 colonnes PC / compact empilé mobile -->
                 <div class="ui-compta-body">
                   <div class="ui-chart-card">
-                    <div class="ui-chart-head">
-                      <div>
-                        <strong class="ui-chart-title">Évolution du chiffre d'affaires</strong>
-                        <span id="ui-chart-peak" class="ui-chart-tooltip-chip tnum">Déc. 2026 · <strong>8&nbsp;108&nbsp;€</strong></span>
-                      </div>
+                    <div class="ui-chart-head-single">
+                      <span id="ui-chart-peak" class="ui-chart-tooltip-chip tnum">Déc. · <strong>8&nbsp;108&nbsp;€</strong></span>
                       <div class="ui-chart-toggle" role="group" aria-label="Période du graphique">
                         <button type="button" class="ui-chart-btn is-active" data-compta-range="12m" aria-pressed="true">12 mois</button>
                         <button type="button" class="ui-chart-btn" data-compta-range="30d" aria-pressed="false">30 jours</button>
@@ -1498,41 +1468,27 @@
                         <span>0&nbsp;€</span>
                       </div>
                       <div class="ui-chart-svg-wrap">
-                        <svg id="ui-compta-svg" class="ui-compta-svg" viewBox="0 0 560 154" preserveAspectRatio="none" role="img" aria-label="Courbe financière mensuelle STACK">
-                          <defs>
-                            <linearGradient id="uiComptaFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stop-color="#059669" stop-opacity="0.20"/>
-                              <stop offset="100%" stop-color="#059669" stop-opacity="0.01"/>
-                            </linearGradient>
-                          </defs>
-                          <line x1="8" y1="22" x2="552" y2="22" class="ui-chart-gridline"/>
-                          <line x1="8" y1="78" x2="552" y2="78" class="ui-chart-gridline"/>
-                          <line x1="8" y1="134" x2="552" y2="134" class="ui-chart-gridline"/>
-                          <path id="ui-compta-area" d="M 12 104 L 61 98 L 110 86 L 159 74 L 208 64 L 257 52 L 306 68 L 355 82 L 404 58 L 453 48 L 502 36 L 548 18 L 548 134 L 12 134 Z" fill="url(#uiComptaFill)"/>
-                          <path id="ui-compta-line" d="M 12 104 L 61 98 L 110 86 L 159 74 L 208 64 L 257 52 L 306 68 L 355 82 L 404 58 L 453 48 L 502 36 L 548 18" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                          <g id="ui-compta-points">
-                            <circle cx="12" cy="104" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="61" cy="98" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="110" cy="86" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="159" cy="74" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="208" cy="64" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="257" cy="52" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="306" cy="68" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="355" cy="82" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="404" cy="58" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="453" cy="48" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                            <circle cx="502" cy="36" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
-                          </g>
-                          <circle id="ui-compta-dot-halo" cx="548" cy="18" r="9" fill="#059669" opacity="0.18"/>
-                          <circle id="ui-compta-dot" cx="548" cy="18" r="4.5" fill="#059669" stroke="#FFFFFF" stroke-width="2"/>
-                        </svg>
+                        <div class="ui-chart-plot">
+                          <svg id="ui-compta-svg" class="ui-compta-svg" viewBox="0 0 560 144" preserveAspectRatio="none" role="img" aria-label="Courbe financière lissée STACK">
+                            <defs>
+                              <linearGradient id="uiComptaFill" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#059669" stop-opacity="0.16"/>
+                                <stop offset="100%" stop-color="#059669" stop-opacity="0.00"/>
+                              </linearGradient>
+                            </defs>
+                            <line x1="6" y1="20" x2="554" y2="20" class="ui-chart-gridline"/>
+                            <line x1="6" y1="72" x2="554" y2="72" class="ui-chart-gridline"/>
+                            <line x1="6" y1="124" x2="554" y2="124" class="ui-chart-gridline"/>
+                            <path id="ui-compta-area" d="M 10 98 C 75 94, 120 74, 185 64 C 245 54, 290 78, 355 62 C 425 46, 480 34, 548 16 L 548 124 L 10 124 Z" fill="url(#uiComptaFill)"/>
+                            <path id="ui-compta-line" d="M 10 98 C 75 94, 120 74, 185 64 C 245 54, 290 78, 355 62 C 425 46, 480 34, 548 16" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+                          </svg>
+                          <span id="ui-compta-dot-html" class="ui-chart-dot-html" style="left: 97.86%; top: 11.11%;" aria-hidden="true"></span>
+                        </div>
                         <div id="ui-compta-axis" class="ui-chart-axis tnum">
                           <span>Jan</span>
-                          <span>Mar</span>
-                          <span>Mai</span>
+                          <span>Avr</span>
                           <span>Juil</span>
-                          <span>Sep</span>
-                          <span>Nov</span>
+                          <span>Oct</span>
                           <span class="is-active">Déc</span>
                         </div>
                       </div>
@@ -1540,25 +1496,25 @@
                   </div>
 
                   <div class="ui-closings-card">
-                    <strong class="ui-sub-title">Dernières clôtures Z</strong>
+                    <strong class="ui-sub-title">Clôtures Z</strong>
                     <div class="ui-closings-list">
                       <div class="ui-closing-item">
                         <div>
-                          <strong>Mar 14 · Bilan Z</strong>
+                          <strong>Mar 14</strong>
                           <span class="ui-closing-ok">0,00&nbsp;€ écart</span>
                         </div>
                         <strong class="tnum nowrap">+1&nbsp;250,00&nbsp;€</strong>
                       </div>
                       <div class="ui-closing-item">
                         <div>
-                          <strong>Sam 11 · Bilan Z</strong>
+                          <strong>Sam 11</strong>
                           <span class="ui-closing-ok">0,00&nbsp;€ écart</span>
                         </div>
                         <strong class="tnum nowrap">+1&nbsp;640,00&nbsp;€</strong>
                       </div>
-                      <div class="ui-closing-item">
+                      <div class="ui-closing-item ui-closing-desktop">
                         <div>
-                          <strong>Ven 10 · Bilan Z</strong>
+                          <strong>Ven 10</strong>
                           <span class="ui-closing-ok">0,00&nbsp;€ écart</span>
                         </div>
                         <strong class="tnum nowrap">+1&nbsp;180,00&nbsp;€</strong>
@@ -1567,34 +1523,34 @@
 
                     <div class="ui-compta-export-box">
                       <span class="ui-status-dot" aria-hidden="true"></span>
-                      <span><strong>Export FEC + Bilan PDF</strong> · Envoi auto le 1er à <span class="tnum nowrap">08:00</span></span>
+                      <span><strong>FEC + PDF</strong> auto le 1er à <span class="tnum nowrap">08:00</span></span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- VUE 4 : ÉQUIPE — Cockpit collaborateur interactif (Camille / Lucas / Sarah, zéro trou blanc) -->
+            <!-- VUE 4 : ÉQUIPE — 3 prénoms sur 1 ligne (zéro coupure Sa|), bloc bas intégré -->
             <div id="panel-equipe" role="tabpanel" aria-labelledby="tab-equipe" class="tour-panel" data-tour-panel="equipe" hidden>
               <div class="ui-canvas ui-equipe-view">
                 <div class="ui-team-switcher" role="group" aria-label="Sélectionner un collaborateur">
                   <button type="button" class="ui-team-tab is-active" data-team-member="camille" aria-pressed="true">
                     <img src="/assets/team/camille.webp" alt="" width="24" height="24" decoding="async" aria-hidden="true">
-                    <span>Camille Laurent</span>
+                    <span>Camille</span>
                   </button>
                   <button type="button" class="ui-team-tab" data-team-member="lucas" aria-pressed="false">
                     <img src="/assets/team/lucas.webp" alt="" width="24" height="24" decoding="async" aria-hidden="true">
-                    <span>Lucas Morel</span>
+                    <span>Lucas</span>
                   </button>
                   <button type="button" class="ui-team-tab" data-team-member="sarah" aria-pressed="false">
                     <img src="/assets/team/sarah.webp" alt="" width="24" height="24" decoding="async" aria-hidden="true">
-                    <span>Sarah Benali</span>
+                    <span>Sarah</span>
                   </button>
                 </div>
 
                 <div class="ui-profile-bar">
                   <div class="ui-profile-left">
-                    <img id="ui-team-avatar" src="/assets/team/camille.webp" alt="Portrait de Camille Laurent" class="ui-profile-avatar" width="44" height="44" decoding="async">
+                    <img id="ui-team-avatar" src="/assets/team/camille.webp" alt="Portrait de Camille Laurent" class="ui-profile-avatar" width="42" height="42" decoding="async">
                     <div>
                       <strong id="ui-team-name" class="ui-profile-name">Camille Laurent</strong>
                       <span id="ui-team-role" class="ui-profile-role">Directrice Artistique</span>
@@ -1602,47 +1558,40 @@
                   </div>
                   <div class="ui-profile-tags">
                     <span class="ui-status-badge is-ok">En poste</span>
-                    <span id="ui-team-contract" class="ui-date-chip tnum">Contrat 35&nbsp;h</span>
-                    <span class="ui-date-chip">PIN caisse actif</span>
+                    <span id="ui-team-contract" class="ui-date-chip tnum">35&nbsp;h · PIN actif</span>
                   </div>
                 </div>
 
                 <div class="ui-equipe-kpis">
                   <div class="ui-kpi-card">
-                    <span class="ui-kpi-label">Rendez-vous</span>
                     <strong id="ui-team-rdv" class="ui-kpi-val tnum nowrap">25 RDV</strong>
-                    <span id="ui-team-rdv-sub" class="ui-kpi-sub is-ok tnum">+4 vs mois dernier</span>
+                    <span id="ui-team-rdv-sub" class="ui-kpi-sub is-ok tnum nowrap">+4 ce mois</span>
                   </div>
                   <div class="ui-kpi-card">
-                    <span class="ui-kpi-label">CA généré</span>
                     <strong id="ui-team-ca" class="ui-kpi-val tnum nowrap">2&nbsp;446&nbsp;€</strong>
-                    <span id="ui-team-ca-sub" class="ui-kpi-sub tnum">36&nbsp;% du salon</span>
+                    <span id="ui-team-ca-sub" class="ui-kpi-sub tnum nowrap">36&nbsp;% du CA</span>
                   </div>
                   <div class="ui-kpi-card">
-                    <span class="ui-kpi-label">Note moyenne</span>
                     <strong id="ui-team-rating" class="ui-kpi-val tnum nowrap">4,9&nbsp;/&nbsp;5</strong>
-                    <span id="ui-team-rating-sub" class="ui-kpi-sub tnum">18 avis vérifiés</span>
+                    <span id="ui-team-rating-sub" class="ui-kpi-sub tnum nowrap">18 avis</span>
                   </div>
                 </div>
 
-                <!-- Mini-bandeau Planning de la semaine -->
-                <div class="ui-week-strip tnum">
-                  <span class="ui-week-label">Planning semaine</span>
-                  <div class="ui-week-pills">
-                    <span class="ui-week-pill is-off">Lun&nbsp;: Repos</span>
-                    <span id="ui-team-hours" class="ui-week-pill is-on">Mar–Sam&nbsp;: 09:30–19:00</span>
-                    <span class="ui-week-pill is-off">Dim&nbsp;: Repos</span>
-                  </div>
+                <!-- Ligne planning discrète sans pilules orphelines -->
+                <div class="ui-week-line tnum">
+                  <span id="ui-team-hours" class="ui-week-main">Mar – Sam · 09:30 – 19:00</span>
+                  <span class="ui-week-off">Lun &amp; Dim · Repos</span>
                 </div>
 
-                <div class="ui-equipe-cols">
-                  <div class="ui-equipe-card">
-                    <strong class="ui-sub-title">Répartition d'activité</strong>
+                <!-- Bloc bas intégré 2 colonnes PC / condensé mobile -->
+                <div class="ui-equipe-bottom">
+                  <div class="ui-equipe-pane">
+                    <strong class="ui-sub-title">Activité</strong>
                     <div class="ui-activity-rows">
                       <div class="ui-activity-item">
                         <div class="ui-activity-head">
-                          <span>Prestations coiffure</span>
-                          <strong id="ui-team-act-presta" class="tnum nowrap">60&nbsp;% · 15 clients</strong>
+                          <span>Prestations</span>
+                          <strong id="ui-team-act-presta" class="tnum nowrap">60&nbsp;%</strong>
                         </div>
                         <div class="ui-activity-track">
                           <span id="ui-team-bar-presta" class="ui-activity-fill is-dark" style="width: 60%;"></span>
@@ -1650,43 +1599,27 @@
                       </div>
                       <div class="ui-activity-item">
                         <div class="ui-activity-head">
-                          <span>Revente produits</span>
-                          <strong id="ui-team-act-prod" class="tnum nowrap">40&nbsp;% · 10 produits</strong>
+                          <span>Revente</span>
+                          <strong id="ui-team-act-prod" class="tnum nowrap">40&nbsp;%</strong>
                         </div>
                         <div class="ui-activity-track">
                           <span id="ui-team-bar-prod" class="ui-activity-fill is-emerald" style="width: 40%;"></span>
                         </div>
                       </div>
-                      <div class="ui-activity-item">
-                        <div class="ui-activity-head">
-                          <span>Volume horaire</span>
-                          <strong id="ui-team-act-hours" class="tnum nowrap">138&nbsp;h / 151,67&nbsp;h</strong>
-                        </div>
-                        <div class="ui-activity-track">
-                          <span id="ui-team-bar-hours" class="ui-activity-fill is-slate" style="width: 91%;"></span>
-                        </div>
-                      </div>
                     </div>
                   </div>
 
-                  <div class="ui-equipe-card">
+                  <div class="ui-equipe-pane ui-equipe-pane-divider">
                     <div class="ui-equipe-card-head">
-                      <strong class="ui-sub-title">Primes &amp; paie automatiques</strong>
-                      <span class="ui-status-badge is-ok">Export paie prêt</span>
+                      <strong class="ui-sub-title">Prime mensuelle</strong>
+                      <span class="ui-status-badge is-ok">Paie prête</span>
                     </div>
-                    <div class="ui-payroll-rows">
-                      <div class="ui-payroll-row">
-                        <span>Commission prestations (<span id="ui-team-rate-presta" class="tnum">12&nbsp;%</span>)</span>
-                        <strong id="ui-team-comm-presta" class="tnum nowrap">176,10&nbsp;€</strong>
-                      </div>
-                      <div class="ui-payroll-row">
-                        <span>Commission revente (<span id="ui-team-rate-prod" class="tnum">15&nbsp;%</span>)</span>
-                        <strong id="ui-team-comm-prod" class="tnum nowrap">117,40&nbsp;€</strong>
-                      </div>
-                      <div class="ui-payroll-row is-total">
-                        <span>Prime mensuelle HT</span>
+                    <div class="ui-payroll-compact">
+                      <div class="ui-payroll-hero">
+                        <span>Prime HT</span>
                         <strong id="ui-team-prime-total" class="tnum nowrap">293,50&nbsp;€</strong>
                       </div>
+                      <span id="ui-team-rates" class="ui-payroll-rates tnum">12&nbsp;% presta · 15&nbsp;% prod</span>
                     </div>
                   </div>
                 </div>

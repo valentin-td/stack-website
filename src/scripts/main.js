@@ -175,6 +175,39 @@ const appState = {
 };
 
 const scrollSyncers = [];
+let stableViewportWidth = window.innerWidth || 390;
+let stableViewportHeight = window.innerHeight || 800;
+const widthResizeCallbacks = [];
+
+function onWidthResize(cb) {
+  if (typeof cb === 'function') widthResizeCallbacks.push(cb);
+}
+
+function initStableViewportWatcher() {
+  const handleResize = (force = false) => {
+    const curW = window.innerWidth || stableViewportWidth;
+    if (!force && Math.abs(curW - stableViewportWidth) <= 2) {
+      // Ignore les simples variations verticales de la barre d'adresse iOS Safari
+      return;
+    }
+    stableViewportWidth = curW;
+    stableViewportHeight = window.innerHeight || stableViewportHeight;
+    widthResizeCallbacks.forEach((cb) => cb());
+  };
+  window.addEventListener('resize', () => handleResize(false), { passive: true });
+  window.addEventListener('orientationchange', () => {
+    window.setTimeout(() => handleResize(true), 120);
+  }, { passive: true });
+}
+
+function safeFocus(el) {
+  if (!el || typeof el.focus !== 'function') return;
+  try {
+    el.focus({ preventScroll: true });
+  } catch {
+    el.focus();
+  }
+}
 
 function prefersReducedMotion() {
   return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -312,7 +345,8 @@ function initScrollEngine() {
   function frame() {
     ticking = false;
     const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const vh = isDesktopSplit() ? (window.innerHeight || stableViewportHeight) : stableViewportHeight;
+    const maxScroll = document.documentElement.scrollHeight - vh;
 
     if (progressBar && maxScroll > 0) {
       progressBar.style.transform = `scaleX(${clamp(scrollY / maxScroll, 0, 1).toFixed(4)})`;
@@ -345,7 +379,7 @@ function initScrollEngine() {
 
     if (watermark && !prefersReducedMotion()) {
       const rect = watermark.getBoundingClientRect();
-      const vis = clamp((window.innerHeight - rect.top) / 260, 0, 1);
+      const vis = clamp((vh - rect.top) / 260, 0, 1);
       watermark.style.transform = `translate3d(0, ${Math.round((1 - vis) * 14)}px, 0)`;
     }
 
@@ -362,7 +396,7 @@ function initScrollEngine() {
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
+  onWidthResize(onScroll);
   frame();
 }
 
@@ -399,11 +433,11 @@ function initMobileNav() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !drawer.hidden) {
       closeDrawer();
-      toggleBtn.focus();
+      safeFocus(toggleBtn);
     }
   });
 
-  window.addEventListener('resize', () => {
+  onWidthResize(() => {
     if (window.innerWidth >= 768 && !drawer.hidden) closeDrawer();
   });
 }
@@ -453,7 +487,7 @@ function initAppleTextReveal() {
     .filter(Boolean);
 
   function syncAppleWords() {
-    const vh = window.innerHeight || 800;
+    const vh = isDesktopSplit() ? (window.innerHeight || stableViewportHeight) : stableViewportHeight;
     entries.forEach(({ el, spans }) => {
       const rect = el.getBoundingClientRect();
       if (rect.top > vh + 80) {
@@ -497,10 +531,11 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
   function syncFromScroll() {
     if (Date.now() < manualLockUntil) return;
     const rect = runwayEl.getBoundingClientRect();
+    const vh = isDesktopSplit() ? (window.innerHeight || stableViewportHeight) : stableViewportHeight;
 
     if (isDesktopSplit() && chapters.length === stepCount) {
-      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-      const focusY = window.innerHeight * 0.42;
+      if (rect.bottom < 0 || rect.top > vh) return;
+      const focusY = vh * 0.42;
       let bestIdx = 0;
       let bestDist = Infinity;
       chapters.forEach((ch, idx) => {
@@ -511,7 +546,7 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
           bestIdx = idx;
         }
       });
-      const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
+      const scrollable = Math.max(1, runwayEl.offsetHeight - vh);
       const progress = clamp((68 - rect.top) / scrollable, 0, 1);
       if (progressEl) {
         progressEl.style.transform = `scaleX(${Math.max(0.05, progress).toFixed(4)})`;
@@ -520,8 +555,8 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
       return;
     }
 
-    // Mode Mobile / Tablette (< 1024px) : calage exact sur sticky top: 68px
-    const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
+    // Mode Mobile / Tablette (< 1024px) : vh figé contre les resizes barre d'adresse iOS Safari
+    const scrollable = Math.max(1, runwayEl.offsetHeight - vh);
     const progress = clamp((68 - rect.top) / scrollable, 0, 1);
     if (progressEl) {
       progressEl.style.transform = `scaleX(${Math.max(0.04, progress).toFixed(4)})`;
@@ -531,6 +566,7 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
 
   function jumpToStep(idx) {
     const target = clamp(Number(idx) || 0, 0, stepCount - 1);
+    const vh = isDesktopSplit() ? (window.innerHeight || stableViewportHeight) : stableViewportHeight;
     if (prefersReducedMotion()) {
       onStep(target);
       if (progressEl) progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
@@ -542,7 +578,7 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
       onStep(target);
       if (progressEl) progressEl.style.transform = `scaleX(${((target + 1) / stepCount).toFixed(4)})`;
       const cr = chapters[target].getBoundingClientRect();
-      const targetY = Math.max(0, Math.round(cr.top + (window.scrollY || 0) - window.innerHeight * 0.32));
+      const targetY = Math.max(0, Math.round(cr.top + (window.scrollY || 0) - vh * 0.32));
       window.scrollTo({ top: targetY, behavior: 'smooth' });
       return;
     }
@@ -551,7 +587,7 @@ function bindHybridScrolly({ runwayEl, chapters, progressEl, stepCount, threshol
     onStep(target);
     const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
     const runwayTop = runwayEl.getBoundingClientRect().top + scrollY;
-    const scrollable = Math.max(1, runwayEl.offsetHeight - window.innerHeight);
+    const scrollable = Math.max(1, runwayEl.offsetHeight - vh);
     const prevBound = target === 0 ? 0 : thresholds[target - 1];
     const nextBound = target === stepCount - 1 ? 1 : thresholds[target];
     const midProgress = (prevBound + nextBound) * 0.5;
@@ -881,10 +917,10 @@ function initGoogleScrolly() {
   dotBtns.forEach((btn) => btn.addEventListener('click', () => controller.jumpToStep(btn.dataset.googleGoto)));
   chapters.forEach((ch) => ch.addEventListener('click', () => controller.jumpToStep(ch.dataset.googleChapter)));
 
-  window.addEventListener('resize', () => {
+  onWidthResize(() => {
     const curState = GOOGLE_STEPS[Math.max(0, activeStep)] || GOOGLE_STEPS[0];
     applyRowPositions(curState);
-  }, { passive: true });
+  });
 
   const initState = GOOGLE_STEPS[0];
   applyRankChrome(initState);
@@ -916,7 +952,7 @@ function initIphoneClientPreview() {
     duration: '60\u00A0min',
     price: 55
   };
-  let pickedStylist = '1er disponible';
+  let pickedStylist = 'Sans préférence';
   let pickedDay = 'Jeu 16';
   let pickedSlot = '14:00';
 
@@ -1010,7 +1046,7 @@ function initIphoneClientPreview() {
 
   stylistButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      pickedStylist = btn.dataset.a24Stylist || '1er disponible';
+      pickedStylist = btn.dataset.a24Stylist || 'Sans préférence';
       stylistButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
       syncPickedServiceUi();
     });
@@ -1178,7 +1214,7 @@ function initTourGallery() {
         const dir = e.key === 'ArrowRight' ? 1 : -1;
         const next = tabs[(idx + dir + tabs.length) % tabs.length];
         activateTab(next.dataset.tourTab);
-        next.focus();
+        safeFocus(next);
       }
     });
   });
@@ -1194,13 +1230,13 @@ function initTourGallery() {
       if (cur) positionIndicator(cur);
     });
   }
-  window.addEventListener('resize', () => {
+  onWidthResize(() => {
     const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
     if (cur) positionIndicator(cur);
   });
 }
 
-/* Micro-interactions des 4 vues cockpit STACK (Agenda, Caisse + qty, Compta 12 pts, Équipe switcher) */
+/* Micro-interactions des 4 vues studio STACK (Agenda, Caisse + qty, Compta Bézier, Équipe switcher) */
 function initProductUiInteractions() {
   // 1. Agenda : filtre par collaborateur
   const filterBtns = Array.from(document.querySelectorAll('[data-agenda-filter]'));
@@ -1230,8 +1266,8 @@ function initProductUiInteractions() {
       });
       if (countEl) {
         countEl.textContent = staff === 'all'
-          ? '11 RDV aujourd\u2019hui · 42 cette semaine'
-          : `${matchCount} créneaux affichés · ${staffDisplayNames[staff] || ''}`;
+          ? '11 RDV aujourd\u2019hui'
+          : `${matchCount} créneaux · ${staffDisplayNames[staff] || ''}`;
       }
     });
   });
@@ -1241,7 +1277,7 @@ function initProductUiInteractions() {
     coupe: { name: 'Shampoing, coupe & brushing', meta: 'Prestation · 60\u00A0min', price: 55 },
     balayage: { name: 'Balayage signature & soin', meta: 'Prestation · 150\u00A0min', price: 145 },
     coloration: { name: 'Coloration racines & brushing', meta: 'Prestation · 90\u00A0min', price: 78 },
-    barbe: { name: 'Dégradé américain & barbe', meta: 'Prestation · 45\u00A0min', price: 42 },
+    masque: { name: 'Masque 200\u00A0ml', meta: 'Stock \u22121 auto', price: 36 },
     soin: { name: 'Soin nutritif 250\u00A0ml', meta: 'Stock \u22121 auto', price: 32 },
     huile: { name: 'Huile brillante 100\u00A0ml', meta: 'Stock \u22121 auto', price: 28 }
   };
@@ -1277,16 +1313,18 @@ function initProductUiInteractions() {
           subtotal += lineTotal;
           return `
             <div class="ui-ticket-row" data-ticket-line="${key}">
-              <div class="ui-ticket-row-info">
-                <strong>${item.name}</strong>
-                <span>${item.meta}</span>
+              <strong class="ui-ticket-row-title">${item.name}</strong>
+              <div class="ui-ticket-row-foot">
+                <span class="ui-ticket-row-meta">${item.meta}</span>
+                <div class="ui-ticket-row-right">
+                  <div class="ui-qty-ctrl" aria-label="Quantité pour ${item.name}">
+                    <button type="button" class="ui-qty-btn" data-qty-dec="${key}" aria-label="Retirer un exemplaire">&minus;</button>
+                    <span class="ui-qty-val tnum">${qty}</span>
+                    <button type="button" class="ui-qty-btn" data-qty-inc="${key}" aria-label="Ajouter un exemplaire">+</button>
+                  </div>
+                  <span class="ui-ticket-price tnum nowrap">${formatEuroFr(lineTotal, 2)}</span>
+                </div>
               </div>
-              <div class="ui-qty-ctrl" aria-label="Quantité pour ${item.name}">
-                <button type="button" class="ui-qty-btn" data-qty-dec="${key}" aria-label="Retirer un exemplaire">&minus;</button>
-                <span class="ui-qty-val tnum">${qty}</span>
-                <button type="button" class="ui-qty-btn" data-qty-inc="${key}" aria-label="Ajouter un exemplaire">+</button>
-              </div>
-              <span class="ui-ticket-price tnum nowrap">${formatEuroFr(lineTotal, 2)}</span>
             </div>
           `;
         })
@@ -1305,7 +1343,7 @@ function initProductUiInteractions() {
       const qty = ticketQty[key] || 0;
       const badge = document.querySelector(`[data-tile-badge="${key}"]`);
       if (badge) badge.textContent = qty > 0 ? `${qty}×` : '+';
-      document.querySelectorAll(`.ui-tile-card[data-caisse-item="${key}"]`).forEach((card) => {
+      document.querySelectorAll(`[data-caisse-item="${key}"]`).forEach((card) => {
         card.classList.toggle('is-added', qty > 0);
         card.setAttribute('aria-pressed', qty > 0 ? 'true' : 'false');
       });
@@ -1345,10 +1383,10 @@ function initProductUiInteractions() {
     btn.addEventListener('click', () => {
       const key = btn.dataset.caisseItem;
       if (!key || !POS_CATALOG[key]) return;
-      if ((ticketQty[key] || 0) > 0 && btn.classList.contains('ui-tile-card')) {
+      if ((ticketQty[key] || 0) > 0) {
         delete ticketQty[key];
       } else {
-        ticketQty[key] = (ticketQty[key] || 0) + 1;
+        ticketQty[key] = 1;
       }
       renderCaisseTicket();
     });
@@ -1398,7 +1436,7 @@ function initProductUiInteractions() {
       if (sendTimer) window.clearTimeout(sendTimer);
       payBtn.classList.add('is-sent');
       payBtn.textContent = payMode === 't600'
-        ? 'Montant envoyé au T600 ✓'
+        ? 'Envoyé au T600 ✓'
         : 'Encaissement validé ✓';
       sendTimer = window.setTimeout(() => {
         payBtn.classList.remove('is-sent');
@@ -1410,11 +1448,10 @@ function initProductUiInteractions() {
 
   renderCaisseTicket();
 
-  // 3. Compta : toggle courbe SVG 12 mois (12 points) | 30 jours
+  // 3. Compta : toggle courbe Bézier cubique lisse (12 mois | 30 jours)
   const chartBtns = Array.from(document.querySelectorAll('[data-compta-range]'));
   const linePath = document.getElementById('ui-compta-line');
   const areaPath = document.getElementById('ui-compta-area');
-  const pointsGroup = document.getElementById('ui-compta-points');
   const dotEl = document.getElementById('ui-compta-dot');
   const haloEl = document.getElementById('ui-compta-dot-halo');
   const axisEl = document.getElementById('ui-compta-axis');
@@ -1423,13 +1460,19 @@ function initProductUiInteractions() {
 
   const COMPTA_CHARTS = {
     '12m': {
-      pts: [[12, 104], [61, 98], [110, 86], [159, 74], [208, 64], [257, 52], [306, 68], [355, 82], [404, 58], [453, 48], [502, 36], [548, 18]],
-      axis: ['Jan', 'Mar', 'Mai', 'Juil', 'Sep', 'Nov', 'Déc'],
+      line: 'M 10 98 C 75 94, 120 74, 185 64 C 245 54, 290 78, 355 62 C 425 46, 480 34, 548 16',
+      area: 'M 10 98 C 75 94, 120 74, 185 64 C 245 54, 290 78, 355 62 C 425 46, 480 34, 548 16 L 548 124 L 10 124 Z',
+      dotX: '548',
+      dotY: '16',
+      axis: ['Jan', 'Avr', 'Juil', 'Oct', 'Déc'],
       yAxis: ['8\u00A0k€', '4\u00A0k€', '0\u00A0€'],
-      peakHtml: `Déc. 2026 · <strong>${formatEuroFr(8108, 0)}</strong>`
+      peakHtml: `Déc. · <strong>${formatEuroFr(8108, 0)}</strong>`
     },
     '30d': {
-      pts: [[12, 96], [89, 88], [166, 70], [243, 76], [320, 56], [397, 46], [474, 38], [548, 24]],
+      line: 'M 10 88 C 90 80, 155 58, 230 66 C 305 74, 385 44, 465 36 C 505 32, 528 26, 548 20',
+      area: 'M 10 88 C 90 80, 155 58, 230 66 C 305 74, 385 44, 465 36 C 505 32, 528 26, 548 20 L 548 124 L 10 124 Z',
+      dotX: '548',
+      dotY: '20',
       axis: ['Sem. 1', 'Sem. 2', 'Sem. 3', 'Sem. 4'],
       yAxis: ['2,5\u00A0k€', '1,2\u00A0k€', '0\u00A0€'],
       peakHtml: `Sem. 4 · <strong>${formatEuroFr(2140, 0)}</strong>`
@@ -1445,24 +1488,20 @@ function initProductUiInteractions() {
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      const dLine = data.pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
-      const last = data.pts[data.pts.length - 1];
-      const dArea = `${dLine} L ${last[0]} 134 L ${data.pts[0][0]} 134 Z`;
-      if (linePath) linePath.setAttribute('d', dLine);
-      if (areaPath) areaPath.setAttribute('d', dArea);
-      if (pointsGroup) {
-        pointsGroup.innerHTML = data.pts
-          .slice(0, -1)
-          .map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>`)
-          .join('');
+      if (linePath) linePath.setAttribute('d', data.line);
+      if (areaPath) areaPath.setAttribute('d', data.area);
+      const htmlDot = document.getElementById('ui-compta-dot-html');
+      if (htmlDot) {
+        htmlDot.style.left = `${((Number(data.dotX) / 560) * 100).toFixed(2)}%`;
+        htmlDot.style.top = `${((Number(data.dotY) / 144) * 100).toFixed(2)}%`;
       }
       if (dotEl) {
-        dotEl.setAttribute('cx', String(last[0]));
-        dotEl.setAttribute('cy', String(last[1]));
+        dotEl.setAttribute('cx', data.dotX);
+        dotEl.setAttribute('cy', data.dotY);
       }
       if (haloEl) {
-        haloEl.setAttribute('cx', String(last[0]));
-        haloEl.setAttribute('cy', String(last[1]));
+        haloEl.setAttribute('cx', data.dotX);
+        haloEl.setAttribute('cy', data.dotY);
       }
       if (peakEl) peakEl.innerHTML = data.peakHtml;
       if (yAxisEl) yAxisEl.innerHTML = data.yAxis.map((v) => `<span>${v}</span>`).join('');
@@ -1480,72 +1519,57 @@ function initProductUiInteractions() {
       name: 'Camille Laurent',
       role: 'Directrice Artistique',
       avatar: '/assets/team/camille.webp',
-      contract: 'Contrat 35\u00A0h',
+      contract: '35\u00A0h · PIN actif',
       rdv: '25 RDV',
-      rdvSub: '+4 vs mois dernier',
+      rdvSub: '+4 ce mois',
       ca: formatEuroFr(2446, 0),
-      caSub: '36\u00A0% du salon',
+      caSub: '36\u00A0% du CA',
       rating: '4,9\u00A0/\u00A05',
-      ratingSub: '18 avis vérifiés',
-      hours: 'Mar–Sam\u00A0: 09:30–19:00',
-      prestaTxt: '60\u00A0% · 15 clients',
+      ratingSub: '18 avis',
+      hours: 'Mar – Sam · 09:30 – 19:00',
+      prestaTxt: '60\u00A0%',
       prestaW: '60%',
-      prodTxt: '40\u00A0% · 10 produits',
+      prodTxt: '40\u00A0%',
       prodW: '40%',
-      volTxt: '138\u00A0h / 151,67\u00A0h',
-      volW: '91%',
-      ratePresta: '12\u00A0%',
-      commPresta: formatEuroFr(176.1, 2),
-      rateProd: '15\u00A0%',
-      commProd: formatEuroFr(117.4, 2),
+      rates: '12\u00A0% presta · 15\u00A0% prod',
       primeTotal: formatEuroFr(293.5, 2)
     },
     lucas: {
       name: 'Lucas Morel',
       role: 'Barbier & Styliste',
       avatar: '/assets/team/lucas.webp',
-      contract: 'Contrat 35\u00A0h',
+      contract: '35\u00A0h · PIN actif',
       rdv: '34 RDV',
-      rdvSub: '+6 vs mois dernier',
+      rdvSub: '+6 ce mois',
       ca: formatEuroFr(1890, 0),
-      caSub: '28\u00A0% du salon',
+      caSub: '28\u00A0% du CA',
       rating: '4,8\u00A0/\u00A05',
-      ratingSub: '24 avis vérifiés',
-      hours: 'Mar–Sam\u00A0: 10:00–19:30',
-      prestaTxt: '72\u00A0% · 26 clients',
+      ratingSub: '24 avis',
+      hours: 'Mar – Sam · 10:00 – 19:30',
+      prestaTxt: '72\u00A0%',
       prestaW: '72%',
-      prodTxt: '28\u00A0% · 8 produits',
+      prodTxt: '28\u00A0%',
       prodW: '28%',
-      volTxt: '142\u00A0h / 151,67\u00A0h',
-      volW: '94%',
-      ratePresta: '10\u00A0%',
-      commPresta: formatEuroFr(136.1, 2),
-      rateProd: '15\u00A0%',
-      commProd: formatEuroFr(79.4, 2),
+      rates: '10\u00A0% presta · 15\u00A0% prod',
       primeTotal: formatEuroFr(215.5, 2)
     },
     sarah: {
       name: 'Sarah Benali',
       role: 'Experte Couleur & Balayage',
       avatar: '/assets/team/sarah.webp',
-      contract: 'Contrat 35\u00A0h',
+      contract: '35\u00A0h · PIN actif',
       rdv: '21 RDV',
-      rdvSub: '+3 vs mois dernier',
+      rdvSub: '+3 ce mois',
       ca: formatEuroFr(2680, 0),
-      caSub: '36\u00A0% du salon',
+      caSub: '36\u00A0% du CA',
       rating: '4,9\u00A0/\u00A05',
-      ratingSub: '21 avis vérifiés',
-      hours: 'Mar–Sam\u00A0: 09:30–18:30',
-      prestaTxt: '68\u00A0% · 14 clients',
+      ratingSub: '21 avis',
+      hours: 'Mar – Sam · 09:30 – 18:30',
+      prestaTxt: '68\u00A0%',
       prestaW: '68%',
-      prodTxt: '32\u00A0% · 9 produits',
+      prodTxt: '32\u00A0%',
       prodW: '32%',
-      volTxt: '134\u00A0h / 151,67\u00A0h',
-      volW: '88%',
-      ratePresta: '12\u00A0%',
-      commPresta: formatEuroFr(218.7, 2),
-      rateProd: '15\u00A0%',
-      commProd: formatEuroFr(128.6, 2),
+      rates: '12\u00A0% presta · 15\u00A0% prod',
       primeTotal: formatEuroFr(347.3, 2)
     }
   };
@@ -1575,18 +1599,12 @@ function initProductUiInteractions() {
       setTxt('ui-team-hours', m.hours);
       setTxt('ui-team-act-presta', m.prestaTxt);
       setTxt('ui-team-act-prod', m.prodTxt);
-      setTxt('ui-team-act-hours', m.volTxt);
-      setTxt('ui-team-rate-presta', m.ratePresta);
-      setTxt('ui-team-comm-presta', m.commPresta);
-      setTxt('ui-team-rate-prod', m.rateProd);
-      setTxt('ui-team-comm-prod', m.commProd);
+      setTxt('ui-team-rates', m.rates);
       setTxt('ui-team-prime-total', m.primeTotal);
       const bp = document.getElementById('ui-team-bar-presta');
       const bpr = document.getElementById('ui-team-bar-prod');
-      const bh = document.getElementById('ui-team-bar-hours');
       if (bp) bp.style.width = m.prestaW;
       if (bpr) bpr.style.width = m.prodW;
-      if (bh) bh.style.width = m.volW;
     });
   });
 }
@@ -1757,9 +1775,9 @@ function initPricingAndBillingToggle() {
       }
     });
 
-    window.addEventListener('resize', () => {
+    onWidthResize(() => {
       if (!isDesktopHoverPricing()) setFeaturedCard(defaultProCard);
-    }, { passive: true });
+    });
   }
 
   applyBilling('annuel', false);
@@ -1767,7 +1785,7 @@ function initPricingAndBillingToggle() {
     const active = toggleButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
     if (active) positionBillingSlider(active);
   });
-  window.addEventListener('resize', () => {
+  onWidthResize(() => {
     const active = toggleButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
     if (active) positionBillingSlider(active);
   });
@@ -1832,9 +1850,9 @@ function initDemoModal() {
       const firstInput = document.getElementById('modal-nom-salon');
       const formEl = document.getElementById('modal-demo-form');
       if (firstInput && formEl && !formEl.hidden) {
-        firstInput.focus();
+        safeFocus(firstInput);
       } else {
-        closeBtn.focus();
+        safeFocus(closeBtn);
       }
     }, 60);
   }
@@ -1844,9 +1862,7 @@ function initDemoModal() {
     modal.hidden = true;
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
-    if (lastTrigger && typeof lastTrigger.focus === 'function') {
-      lastTrigger.focus();
-    }
+    safeFocus(lastTrigger);
   }
 
   appState.renderModalPlanBar = renderModalPlanBar;
@@ -1898,10 +1914,10 @@ function initDemoModal() {
       const last = focusables[focusables.length - 1];
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
-        last.focus();
+        safeFocus(last);
       } else if (!e.shiftKey && document.activeElement === last) {
         e.preventDefault();
-        first.focus();
+        safeFocus(first);
       }
     }
   });
@@ -1990,21 +2006,21 @@ function bindSharedDemoForm(form) {
     if (nom_salon.length < 2) {
       nomInput.classList.add('is-invalid');
       if (errorBox) errorBox.textContent = 'Indiquez le nom de votre salon.';
-      nomInput.focus();
+      safeFocus(nomInput);
       return;
     }
 
     if (ville.length < 2) {
       villeInput.classList.add('is-invalid');
       if (errorBox) errorBox.textContent = 'Indiquez la ville de votre salon.';
-      villeInput.focus();
+      safeFocus(villeInput);
       return;
     }
 
     if (!isValidPhoneFr(telephone)) {
       telInput.classList.add('is-invalid');
       if (errorBox) errorBox.textContent = 'Saisissez un numéro de téléphone français à 10 chiffres (ex. 06 12 34 56 78).';
-      telInput.focus();
+      safeFocus(telInput);
       return;
     }
 
@@ -2060,6 +2076,7 @@ function initAllDemoForms() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initStableViewportWatcher();
   bindAppLinks(document);
   bindImageFallbacks();
   initSmoothAnchors();
