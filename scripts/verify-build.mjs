@@ -64,6 +64,9 @@ const requiredFiles = [
   'apple-touch-icon.png',
   'assets/stack-client-mark.png',
   'assets/atelier24-banner.webp',
+  'assets/team/camille.webp',
+  'assets/team/lucas.webp',
+  'assets/team/sarah.webp',
   'assets/og-stack.png',
   'assets/t600-frame.png'
 ];

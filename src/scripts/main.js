@@ -464,10 +464,10 @@ function initAppleTextReveal() {
         spans.forEach((s) => { s.style.opacity = '1'; });
         return;
       }
-      // Démarre dès l'entrée (94% vh) et atteint 100% net dès le milieu d'écran (~52% vh)
-      const startY = vh * 0.94;
-      const endY = vh * 0.52;
-      const progress = clamp((startY - rect.top) / Math.max(96, startY - endY), 0, 1);
+      // Démarre dès l'entrée (96% vh) et atteint 100% net dès ~62% de la hauteur d'écran
+      const startY = vh * 0.96;
+      const endY = vh * 0.62;
+      const progress = clamp((startY - rect.top) / Math.max(88, startY - endY), 0, 1);
       const total = spans.length;
       const spread = 0.24;
       for (let i = 0; i < total; i += 1) {
@@ -689,7 +689,7 @@ function initComptaScrolly() {
     chapters,
     progressEl: progressFill,
     stepCount: 3,
-    thresholds: [0.24, 0.76],
+    thresholds: [0.22, 0.62],
     onStep: setStep
   });
 
@@ -741,12 +741,7 @@ function initGoogleScrolly() {
     return window.innerWidth < 1024 ? 39 : 43;
   }
 
-  function applyMetrics(ratingVal, reviewsVal, state) {
-    const ratingStr = formatMontantFr(ratingVal, 1);
-    if (scoreNum) scoreNum.textContent = ratingStr;
-    if (starsFill) starsFill.style.width = `${(ratingVal / 5) * 100}%`;
-    if (reviewsCount) reviewsCount.textContent = `(${Math.round(reviewsVal)} avis)`;
-    if (rowRating) rowRating.textContent = `${ratingStr} ★`;
+  function applyRankChrome(state) {
     if (rankPill) {
       rankPill.textContent = state.rankLabel;
       rankPill.classList.toggle('is-first', state.rank === 1);
@@ -755,6 +750,14 @@ function initGoogleScrolly() {
       profileCard.classList.toggle('is-winner', state.rank === 1);
     }
     if (rowPos) rowPos.textContent = `#${state.rank}`;
+  }
+
+  function applyScoreNumbers(ratingVal, reviewsVal) {
+    const ratingStr = formatMontantFr(ratingVal, 1);
+    if (scoreNum) scoreNum.textContent = ratingStr;
+    if (starsFill) starsFill.style.width = `${(ratingVal / 5) * 100}%`;
+    if (reviewsCount) reviewsCount.textContent = `(${Math.round(reviewsVal)} avis)`;
+    if (rowRating) rowRating.textContent = `${ratingStr} ★`;
   }
 
   function applyRowPositions(state) {
@@ -782,10 +785,14 @@ function initGoogleScrolly() {
       window.clearTimeout(scoreGuard);
       scoreGuard = null;
     }
-    if (prefersReducedMotion()) {
+    // Toujours synchroniser instantanément les badges de rang et positions (source de vérité unique)
+    applyRankChrome(state);
+
+    // Sur mobile (< 1024px) ou reduced-motion : mise à jour atomique instantanée sans désynchro rAF
+    if (prefersReducedMotion() || !isDesktopSplit()) {
       curRating = state.rating;
       curReviews = state.reviews;
-      applyMetrics(state.rating, state.reviews, state);
+      applyScoreNumbers(state.rating, state.reviews);
       return;
     }
     const runId = animRunId;
@@ -802,14 +809,14 @@ function initGoogleScrolly() {
       if (p >= 1) {
         curRating = toRating;
         curReviews = toReviews;
-        applyMetrics(toRating, toReviews, state);
+        applyScoreNumbers(toRating, toReviews);
         scoreRaf = null;
         return;
       }
       const eased = 1 - Math.pow(1 - p, 3);
       curRating = fromRating + (toRating - fromRating) * eased;
       curReviews = fromReviews + (toReviews - fromReviews) * eased;
-      applyMetrics(curRating, curReviews, state);
+      applyScoreNumbers(curRating, curReviews);
       scoreRaf = window.requestAnimationFrame(tick);
     };
     scoreRaf = window.requestAnimationFrame(tick);
@@ -819,7 +826,7 @@ function initGoogleScrolly() {
         scoreRaf = null;
         curRating = toRating;
         curReviews = toReviews;
-        applyMetrics(toRating, toReviews, state);
+        applyScoreNumbers(toRating, toReviews);
       }
     }, duration + 20);
   }
@@ -844,8 +851,9 @@ function initGoogleScrolly() {
       if (scoreGuard) { window.clearTimeout(scoreGuard); scoreGuard = null; }
       curRating = state.rating;
       curReviews = state.reviews;
+      applyRankChrome(state);
       applyRowPositions(state);
-      applyMetrics(state.rating, state.reviews, state);
+      applyScoreNumbers(state.rating, state.reviews);
       rankView.hidden = true;
       loopView.hidden = false;
     } else {
@@ -866,7 +874,7 @@ function initGoogleScrolly() {
     chapters,
     progressEl: progressFill,
     stepCount: 4,
-    thresholds: [0.25, 0.50, 0.75],
+    thresholds: [0.20, 0.44, 0.70],
     onStep: setStep
   });
 
@@ -879,8 +887,9 @@ function initGoogleScrolly() {
   }, { passive: true });
 
   const initState = GOOGLE_STEPS[0];
+  applyRankChrome(initState);
   applyRowPositions(initState);
-  applyMetrics(initState.rating, initState.reviews, initState);
+  applyScoreNumbers(initState.rating, initState.reviews);
   setStep(0);
   if (prefersReducedMotion() && progressFill) {
     progressFill.style.transform = 'scaleX(0.25)';
@@ -907,7 +916,7 @@ function initIphoneClientPreview() {
     duration: '60\u00A0min',
     price: 55
   };
-  let pickedStylist = 'Sans préférence';
+  let pickedStylist = '1er disponible';
   let pickedDay = 'Jeu 16';
   let pickedSlot = '14:00';
 
@@ -1001,7 +1010,7 @@ function initIphoneClientPreview() {
 
   stylistButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      pickedStylist = btn.dataset.a24Stylist || 'Sans préférence';
+      pickedStylist = btn.dataset.a24Stylist || '1er disponible';
       stylistButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
       syncPickedServiceUi();
     });
@@ -1191,7 +1200,7 @@ function initTourGallery() {
   });
 }
 
-/* Micro-interactions des 4 vues UI STACK (Agenda, Caisse T600, Compta SVG) */
+/* Micro-interactions des 4 vues cockpit STACK (Agenda, Caisse + qty, Compta 12 pts, Équipe switcher) */
 function initProductUiInteractions() {
   // 1. Agenda : filtre par collaborateur
   const filterBtns = Array.from(document.querySelectorAll('[data-agenda-filter]'));
@@ -1212,69 +1221,163 @@ function initProductUiInteractions() {
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      let visibleCount = 0;
+      let matchCount = 0;
       rdvCards.forEach((card) => {
         const match = staff === 'all' || card.dataset.staff === staff;
         card.classList.toggle('is-dimmed', !match);
         card.classList.toggle('is-highlighted', staff !== 'all' && match);
-        if (match) visibleCount += 1;
+        if (match) matchCount += 1;
       });
       if (countEl) {
         countEl.textContent = staff === 'all'
-          ? `${visibleCount} rendez-vous`
-          : `${visibleCount} rendez-vous · ${staffDisplayNames[staff] || ''}`;
+          ? '11 RDV aujourd\u2019hui · 42 cette semaine'
+          : `${matchCount} créneaux affichés · ${staffDisplayNames[staff] || ''}`;
       }
     });
   });
 
-  // 2. Caisse : ajout/retrait produit + mode encaissement + envoi T600
-  const itemBtns = Array.from(document.querySelectorAll('[data-caisse-item]'));
-  const modeBtns = Array.from(document.querySelectorAll('[data-caisse-mode]'));
+  // 2. Caisse : 6 tuiles cliquables, catégories, contrôles quantité (− 1 +), modes paiement, T600
+  const POS_CATALOG = {
+    coupe: { name: 'Shampoing, coupe & brushing', meta: 'Prestation · 60\u00A0min', price: 55 },
+    balayage: { name: 'Balayage signature & soin', meta: 'Prestation · 150\u00A0min', price: 145 },
+    coloration: { name: 'Coloration racines & brushing', meta: 'Prestation · 90\u00A0min', price: 78 },
+    barbe: { name: 'Dégradé américain & barbe', meta: 'Prestation · 45\u00A0min', price: 42 },
+    soin: { name: 'Soin nutritif 250\u00A0ml', meta: 'Stock \u22121 auto', price: 32 },
+    huile: { name: 'Huile brillante 100\u00A0ml', meta: 'Stock \u22121 auto', price: 28 }
+  };
+
+  const ticketQty = { coupe: 1, soin: 1 };
+  const ticketLinesEl = document.getElementById('ui-ticket-lines');
+  const subtotalValEl = document.getElementById('ui-ticket-subtotal-val');
   const totalValEl = document.getElementById('ui-ticket-total-val');
   const payBtn = document.getElementById('ui-caisse-pay-btn');
+  const itemBtns = Array.from(document.querySelectorAll('[data-caisse-item]'));
+  const modeBtns = Array.from(document.querySelectorAll('[data-caisse-mode]'));
+  const catBtns = Array.from(document.querySelectorAll('[data-pos-cat]'));
+  const kindBtns = Array.from(document.querySelectorAll('[data-pos-kind]'));
+  const tileCards = Array.from(document.querySelectorAll('[data-pos-cat-item]'));
 
-  const activeExtras = new Set(['soin']);
-  const extraPrices = { soin: 32, huile: 28, masque: 36 };
   let payMode = 't600';
   let sendTimer = null;
 
-  function computeTicketTotal() {
-    let sum = 55;
-    activeExtras.forEach((key) => {
-      sum += extraPrices[key] || 0;
-    });
-    return Math.max(0, sum - 16.5);
-  }
-
   function renderCaisseTicket() {
-    const total = computeTicketTotal();
-    const formatted = formatEuroFr(total, 2);
-    if (totalValEl) totalValEl.textContent = formatted;
-    document.querySelectorAll('[data-ticket-extra]').forEach((row) => {
-      row.hidden = !activeExtras.has(row.dataset.ticketExtra);
+    let subtotal = 0;
+    const keys = Object.keys(POS_CATALOG).filter((k) => (ticketQty[k] || 0) > 0);
+    if (keys.length === 0) {
+      ticketQty.coupe = 1;
+      keys.push('coupe');
+    }
+
+    if (ticketLinesEl) {
+      ticketLinesEl.innerHTML = keys
+        .map((key) => {
+          const item = POS_CATALOG[key];
+          const qty = ticketQty[key];
+          const lineTotal = item.price * qty;
+          subtotal += lineTotal;
+          return `
+            <div class="ui-ticket-row" data-ticket-line="${key}">
+              <div class="ui-ticket-row-info">
+                <strong>${item.name}</strong>
+                <span>${item.meta}</span>
+              </div>
+              <div class="ui-qty-ctrl" aria-label="Quantité pour ${item.name}">
+                <button type="button" class="ui-qty-btn" data-qty-dec="${key}" aria-label="Retirer un exemplaire">&minus;</button>
+                <span class="ui-qty-val tnum">${qty}</span>
+                <button type="button" class="ui-qty-btn" data-qty-inc="${key}" aria-label="Ajouter un exemplaire">+</button>
+              </div>
+              <span class="ui-ticket-price tnum nowrap">${formatEuroFr(lineTotal, 2)}</span>
+            </div>
+          `;
+        })
+        .join('');
+    } else {
+      keys.forEach((k) => { subtotal += POS_CATALOG[k].price * ticketQty[k]; });
+    }
+
+    const rest = Math.max(0, subtotal - 16.5);
+    const formattedRest = formatEuroFr(rest, 2);
+
+    if (subtotalValEl) subtotalValEl.textContent = formatEuroFr(subtotal, 2);
+    if (totalValEl) totalValEl.textContent = formattedRest;
+
+    Object.keys(POS_CATALOG).forEach((key) => {
+      const qty = ticketQty[key] || 0;
+      const badge = document.querySelector(`[data-tile-badge="${key}"]`);
+      if (badge) badge.textContent = qty > 0 ? `${qty}×` : '+';
+      document.querySelectorAll(`.ui-tile-card[data-caisse-item="${key}"]`).forEach((card) => {
+        card.classList.toggle('is-added', qty > 0);
+        card.setAttribute('aria-pressed', qty > 0 ? 'true' : 'false');
+      });
     });
+
     if (payBtn && !payBtn.classList.contains('is-sent')) {
       const prefix = payMode === 't600'
         ? 'Encaisser sur T600'
         : payMode === 'especes'
           ? 'Encaisser en espèces'
-          : 'Encaisser par chèque';
-      payBtn.innerHTML = `${prefix} · <span id="ui-caisse-btn-amount" class="tnum nowrap">${formatted}</span>`;
+          : payMode === 'cheque'
+            ? 'Encaisser par chèque'
+            : 'Encaisser par carte cadeau';
+      payBtn.innerHTML = `${prefix} · <span id="ui-caisse-btn-amount" class="tnum nowrap">${formattedRest}</span>`;
     }
+  }
+
+  if (ticketLinesEl) {
+    ticketLinesEl.addEventListener('click', (e) => {
+      const dec = e.target.closest('[data-qty-dec]');
+      const inc = e.target.closest('[data-qty-inc]');
+      if (dec) {
+        const key = dec.dataset.qtyDec;
+        const next = Math.max(0, (ticketQty[key] || 0) - 1);
+        if (next === 0) delete ticketQty[key];
+        else ticketQty[key] = next;
+        renderCaisseTicket();
+      } else if (inc) {
+        const key = inc.dataset.qtyInc;
+        ticketQty[key] = Math.min(9, (ticketQty[key] || 0) + 1);
+        renderCaisseTicket();
+      }
+    });
   }
 
   itemBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.caisseItem;
-      if (!key) return;
-      if (activeExtras.has(key)) activeExtras.delete(key);
-      else activeExtras.add(key);
-      const added = activeExtras.has(key);
-      btn.classList.toggle('is-added', added);
-      btn.setAttribute('aria-pressed', added ? 'true' : 'false');
-      const badge = btn.querySelector('[data-tile-badge]');
-      if (badge) badge.textContent = added ? '1×' : '+ Ajouter';
+      if (!key || !POS_CATALOG[key]) return;
+      if ((ticketQty[key] || 0) > 0 && btn.classList.contains('ui-tile-card')) {
+        delete ticketQty[key];
+      } else {
+        ticketQty[key] = (ticketQty[key] || 0) + 1;
+      }
       renderCaisseTicket();
+    });
+  });
+
+  function applyPosFilter(cat) {
+    catBtns.forEach((b) => {
+      const active = b.dataset.posCat === cat;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    tileCards.forEach((card) => {
+      card.hidden = cat !== 'all' && card.dataset.posCatItem !== cat;
+    });
+  }
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyPosFilter(btn.dataset.posCat || 'all'));
+  });
+
+  kindBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kind = btn.dataset.posKind || 'all';
+      kindBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      applyPosFilter(kind === 'revente' ? 'revente' : 'all');
     });
   });
 
@@ -1305,30 +1408,30 @@ function initProductUiInteractions() {
     });
   }
 
-  // 3. Compta : toggle courbe SVG 12 mois | 30 jours
+  renderCaisseTicket();
+
+  // 3. Compta : toggle courbe SVG 12 mois (12 points) | 30 jours
   const chartBtns = Array.from(document.querySelectorAll('[data-compta-range]'));
   const linePath = document.getElementById('ui-compta-line');
   const areaPath = document.getElementById('ui-compta-area');
+  const pointsGroup = document.getElementById('ui-compta-points');
   const dotEl = document.getElementById('ui-compta-dot');
   const haloEl = document.getElementById('ui-compta-dot-halo');
   const axisEl = document.getElementById('ui-compta-axis');
+  const yAxisEl = document.getElementById('ui-chart-yaxis');
   const peakEl = document.getElementById('ui-chart-peak');
 
   const COMPTA_CHARTS = {
     '12m': {
-      line: 'M 16 118 C 80 112, 130 92, 185 78 C 245 64, 305 84, 365 68 C 430 50, 495 46, 560 32 L 620 22',
-      area: 'M 16 118 C 80 112, 130 92, 185 78 C 245 64, 305 84, 365 68 C 430 50, 495 46, 560 32 L 620 22 L 620 148 L 16 148 Z',
-      dotX: '620',
-      dotY: '22',
-      axis: ['Jan', 'Avr', 'Juil', 'Oct', 'Déc'],
-      peakHtml: `Déc · <strong>${formatEuroFr(8108, 0)}</strong>`
+      pts: [[12, 104], [61, 98], [110, 86], [159, 74], [208, 64], [257, 52], [306, 68], [355, 82], [404, 58], [453, 48], [502, 36], [548, 18]],
+      axis: ['Jan', 'Mar', 'Mai', 'Juil', 'Sep', 'Nov', 'Déc'],
+      yAxis: ['8\u00A0k€', '4\u00A0k€', '0\u00A0€'],
+      peakHtml: `Déc. 2026 · <strong>${formatEuroFr(8108, 0)}</strong>`
     },
     '30d': {
-      line: 'M 16 106 C 95 94, 165 72, 235 76 C 315 80, 390 52, 470 48 C 535 44, 580 34, 620 28',
-      area: 'M 16 106 C 95 94, 165 72, 235 76 C 315 80, 390 52, 470 48 C 535 44, 580 34, 620 28 L 620 148 L 16 148 Z',
-      dotX: '620',
-      dotY: '28',
+      pts: [[12, 96], [89, 88], [166, 70], [243, 76], [320, 56], [397, 46], [474, 38], [548, 24]],
       axis: ['Sem. 1', 'Sem. 2', 'Sem. 3', 'Sem. 4'],
+      yAxis: ['2,5\u00A0k€', '1,2\u00A0k€', '0\u00A0€'],
       peakHtml: `Sem. 4 · <strong>${formatEuroFr(2140, 0)}</strong>`
     }
   };
@@ -1342,22 +1445,148 @@ function initProductUiInteractions() {
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      if (linePath) linePath.setAttribute('d', data.line);
-      if (areaPath) areaPath.setAttribute('d', data.area);
+      const dLine = data.pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+      const last = data.pts[data.pts.length - 1];
+      const dArea = `${dLine} L ${last[0]} 134 L ${data.pts[0][0]} 134 Z`;
+      if (linePath) linePath.setAttribute('d', dLine);
+      if (areaPath) areaPath.setAttribute('d', dArea);
+      if (pointsGroup) {
+        pointsGroup.innerHTML = data.pts
+          .slice(0, -1)
+          .map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>`)
+          .join('');
+      }
       if (dotEl) {
-        dotEl.setAttribute('cx', data.dotX);
-        dotEl.setAttribute('cy', data.dotY);
+        dotEl.setAttribute('cx', String(last[0]));
+        dotEl.setAttribute('cy', String(last[1]));
       }
       if (haloEl) {
-        haloEl.setAttribute('cx', data.dotX);
-        haloEl.setAttribute('cy', data.dotY);
+        haloEl.setAttribute('cx', String(last[0]));
+        haloEl.setAttribute('cy', String(last[1]));
       }
       if (peakEl) peakEl.innerHTML = data.peakHtml;
+      if (yAxisEl) yAxisEl.innerHTML = data.yAxis.map((v) => `<span>${v}</span>`).join('');
       if (axisEl) {
         axisEl.innerHTML = data.axis
           .map((lbl, i) => `<span${i === data.axis.length - 1 ? ' class="is-active"' : ''}>${lbl}</span>`)
           .join('');
       }
+    });
+  });
+
+  // 4. Équipe : sélecteur collaborateur dynamique (Camille / Lucas / Sarah)
+  const TEAM_PROFILES = {
+    camille: {
+      name: 'Camille Laurent',
+      role: 'Directrice Artistique',
+      avatar: '/assets/team/camille.webp',
+      contract: 'Contrat 35\u00A0h',
+      rdv: '25 RDV',
+      rdvSub: '+4 vs mois dernier',
+      ca: formatEuroFr(2446, 0),
+      caSub: '36\u00A0% du salon',
+      rating: '4,9\u00A0/\u00A05',
+      ratingSub: '18 avis vérifiés',
+      hours: 'Mar–Sam\u00A0: 09:30–19:00',
+      prestaTxt: '60\u00A0% · 15 clients',
+      prestaW: '60%',
+      prodTxt: '40\u00A0% · 10 produits',
+      prodW: '40%',
+      volTxt: '138\u00A0h / 151,67\u00A0h',
+      volW: '91%',
+      ratePresta: '12\u00A0%',
+      commPresta: formatEuroFr(176.1, 2),
+      rateProd: '15\u00A0%',
+      commProd: formatEuroFr(117.4, 2),
+      primeTotal: formatEuroFr(293.5, 2)
+    },
+    lucas: {
+      name: 'Lucas Morel',
+      role: 'Barbier & Styliste',
+      avatar: '/assets/team/lucas.webp',
+      contract: 'Contrat 35\u00A0h',
+      rdv: '34 RDV',
+      rdvSub: '+6 vs mois dernier',
+      ca: formatEuroFr(1890, 0),
+      caSub: '28\u00A0% du salon',
+      rating: '4,8\u00A0/\u00A05',
+      ratingSub: '24 avis vérifiés',
+      hours: 'Mar–Sam\u00A0: 10:00–19:30',
+      prestaTxt: '72\u00A0% · 26 clients',
+      prestaW: '72%',
+      prodTxt: '28\u00A0% · 8 produits',
+      prodW: '28%',
+      volTxt: '142\u00A0h / 151,67\u00A0h',
+      volW: '94%',
+      ratePresta: '10\u00A0%',
+      commPresta: formatEuroFr(136.1, 2),
+      rateProd: '15\u00A0%',
+      commProd: formatEuroFr(79.4, 2),
+      primeTotal: formatEuroFr(215.5, 2)
+    },
+    sarah: {
+      name: 'Sarah Benali',
+      role: 'Experte Couleur & Balayage',
+      avatar: '/assets/team/sarah.webp',
+      contract: 'Contrat 35\u00A0h',
+      rdv: '21 RDV',
+      rdvSub: '+3 vs mois dernier',
+      ca: formatEuroFr(2680, 0),
+      caSub: '36\u00A0% du salon',
+      rating: '4,9\u00A0/\u00A05',
+      ratingSub: '21 avis vérifiés',
+      hours: 'Mar–Sam\u00A0: 09:30–18:30',
+      prestaTxt: '68\u00A0% · 14 clients',
+      prestaW: '68%',
+      prodTxt: '32\u00A0% · 9 produits',
+      prodW: '32%',
+      volTxt: '134\u00A0h / 151,67\u00A0h',
+      volW: '88%',
+      ratePresta: '12\u00A0%',
+      commPresta: formatEuroFr(218.7, 2),
+      rateProd: '15\u00A0%',
+      commProd: formatEuroFr(128.6, 2),
+      primeTotal: formatEuroFr(347.3, 2)
+    }
+  };
+
+  const teamBtns = Array.from(document.querySelectorAll('[data-team-member]'));
+  teamBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = TEAM_PROFILES[btn.dataset.teamMember];
+      if (!m) return;
+      teamBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const av = document.getElementById('ui-team-avatar');
+      if (av) { av.src = m.avatar; av.alt = `Portrait de ${m.name}`; }
+      setTxt('ui-team-name', m.name);
+      setTxt('ui-team-role', m.role);
+      setTxt('ui-team-contract', m.contract);
+      setTxt('ui-team-rdv', m.rdv);
+      setTxt('ui-team-rdv-sub', m.rdvSub);
+      setTxt('ui-team-ca', m.ca);
+      setTxt('ui-team-ca-sub', m.caSub);
+      setTxt('ui-team-rating', m.rating);
+      setTxt('ui-team-rating-sub', m.ratingSub);
+      setTxt('ui-team-hours', m.hours);
+      setTxt('ui-team-act-presta', m.prestaTxt);
+      setTxt('ui-team-act-prod', m.prodTxt);
+      setTxt('ui-team-act-hours', m.volTxt);
+      setTxt('ui-team-rate-presta', m.ratePresta);
+      setTxt('ui-team-comm-presta', m.commPresta);
+      setTxt('ui-team-rate-prod', m.rateProd);
+      setTxt('ui-team-comm-prod', m.commProd);
+      setTxt('ui-team-prime-total', m.primeTotal);
+      const bp = document.getElementById('ui-team-bar-presta');
+      const bpr = document.getElementById('ui-team-bar-prod');
+      const bh = document.getElementById('ui-team-bar-hours');
+      if (bp) bp.style.width = m.prestaW;
+      if (bpr) bpr.style.width = m.prodW;
+      if (bh) bh.style.width = m.volW;
     });
   });
 }
