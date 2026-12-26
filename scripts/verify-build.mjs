@@ -251,7 +251,7 @@ assert.ok(mentionsHtml.includes('130 737 240 00015'), 'SIRET reel manquant dans 
 assert.ok(mentionsHtml.includes('https://site.stack-app.fr'), 'URL vitrine Option B manquante dans mentions-legales');
 assert.ok(mentionsHtml.includes('https://stack-app.fr'), 'URL application Option B manquante dans mentions-legales');
 
-// 11. Verification sitemap & robots (Option B)
+// 11. Verification sitemap, robots & SEO technique (Option B)
 const robotsTxt = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
 assert.ok(robotsTxt.includes('https://site.stack-app.fr/sitemap.xml'), 'robots.txt doit pointer vers https://site.stack-app.fr/sitemap.xml');
 
@@ -264,5 +264,35 @@ for (const url of [
 ]) {
   assert.ok(sitemapXml.includes(`<loc>${url}</loc>`), `URL manquante dans sitemap.xml : ${url}`);
 }
+assert.ok(sitemapXml.includes('<lastmod>'), 'sitemap.xml doit contenir des balises <lastmod>');
 
-console.log('OK — Tous les controles Scrollytelling Studio Option B (vrai logo, favicons, OG 1200x630, 5 pages HTML, 0 app.stack-app.fr, 0 Valentin/Strasbourg/tel sur vitrine, 0 prefixes 01·/02·/03·, tarifs, formatMontantFr) ont reussi.');
+// Verification JSON-LD valide et balises SEO uniques sur les 4 pages publiques
+const publicPages = [
+  { file: 'index.html', canonical: 'https://site.stack-app.fr/' },
+  { file: 'mentions-legales/index.html', canonical: 'https://site.stack-app.fr/mentions-legales/' },
+  { file: 'cgv/index.html', canonical: 'https://site.stack-app.fr/cgv/' },
+  { file: 'confidentialite/index.html', canonical: 'https://site.stack-app.fr/confidentialite/' }
+];
+const seenTitles = new Set();
+const seenDescs = new Set();
+for (const { file, canonical } of publicPages) {
+  const html = fs.readFileSync(path.join(distDir, file), 'utf8');
+  assert.ok(/<html\s+lang="fr"/i.test(html), `lang="fr" manquant dans dist/${file}`);
+  assert.ok(html.includes('<meta name="robots" content="index, follow">'), `meta robots manquant dans dist/${file}`);
+  assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`), `canonical exact manquant dans dist/${file}`);
+  const t = html.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
+  const d = html.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1]?.trim();
+  assert.ok(t && t.length >= 15 && t.length <= 75, `title hors plage SEO (${t?.length}) dans dist/${file}`);
+  assert.ok(d && d.length >= 80 && d.length <= 165, `meta description hors plage SEO (${d?.length}) dans dist/${file}`);
+  assert.equal(seenTitles.has(t), false, `title en doublon dans dist/${file}`);
+  assert.equal(seenDescs.has(d), false, `meta description en doublon dans dist/${file}`);
+  seenTitles.add(t);
+  seenDescs.add(d);
+}
+const jsonLdMatches = [...indexHtml.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+assert.ok(jsonLdMatches.length >= 2, 'index.html doit contenir au moins 2 blocs JSON-LD');
+for (const m of jsonLdMatches) {
+  assert.doesNotThrow(() => JSON.parse(m[1]), 'JSON-LD invalide dans dist/index.html');
+}
+
+console.log('OK — Tous les controles Scrollytelling Studio Option B (vrai logo, favicons, OG 1200x630, 5 pages HTML, 0 app.stack-app.fr, 0 Valentin/Strasbourg/tel sur vitrine, 0 prefixes 01·/02·/03·, tarifs, formatMontantFr, SEO/JSON-LD) ont reussi.');

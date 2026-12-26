@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>STACK — Comptabilité automatique, avis Google et agenda sans commission pour salons</title>
-  <meta name="description" content="Libérez vos soirées de la comptabilité, faites grimper votre fiche Google grâce à l'écoute client à chaud et remplissez votre agenda sans commission ni lapin. TPE T600 inclus à 0 €.">
+  <title>STACK — Logiciel de caisse, agenda &amp; compta pour salons de coiffure</title>
+  <meta name="description" content="Logiciel tout-en-un pour salons de coiffure : caisse tactile avec TPE T600, réservation en ligne 0 % commission, clôture Z et export FEC automatique.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://site.stack-app.fr/">
 
@@ -15,79 +15,170 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#0B0B0C">
 
-  <!-- Preload logo STACK Client -->
-  <link rel="preload" as="image" href="/assets/stack-client-mark.png">
+  <!-- Preload logo STACK Client (priorité haute above-the-fold) -->
+  <link rel="preload" as="image" href="/assets/stack-client-mark.png" fetchpriority="high">
 
   <!-- OpenGraph -->
-  <meta property="og:title" content="STACK — Vos soirées libres. Votre fiche Google en tête.">
-  <meta property="og:description" content="Clôture comptable envoyée seule au comptable, écoute client à chaud, réservation en ligne avec acompte anti-lapin et TPE T600 inclus à 0 €.">
+  <meta property="og:title" content="STACK — Logiciel de caisse, agenda &amp; compta pour salons de coiffure">
+  <meta property="og:description" content="Logiciel tout-en-un pour salons de coiffure : caisse tactile avec TPE T600, réservation en ligne 0 % commission, clôture Z et export FEC automatique.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://site.stack-app.fr/">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="STACK">
   <meta property="og:image" content="https://site.stack-app.fr/assets/og-stack.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="STACK — Logiciel de caisse, agenda et comptabilité pour salons de coiffure">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="STACK — Vos soirées libres. Votre fiche Google en tête.">
-  <meta name="twitter:description" content="Comptabilité automatique à 0,00 € d'écart, écoute client à chaud, 0 % commission et TPE T600 inclus à 0 €.">
+  <meta name="twitter:title" content="STACK — Logiciel de caisse, agenda &amp; compta pour salons de coiffure">
+  <meta name="twitter:description" content="Caisse tactile avec TPE T600 inclus à 0 €, réservation en ligne 0 % commission, clôture Z à 0,00 € d'écart et export FEC automatique.">
   <meta name="twitter:image" content="https://site.stack-app.fr/assets/og-stack.png">
+  <meta name="twitter:image:alt" content="STACK — Logiciel de caisse, agenda et comptabilité pour salons de coiffure">
 
   <!-- Fonts : Inter + Instrument Serif italique (accent éditorial studio) + JetBrains Mono léger -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
-  <!-- Structured Data 1 : SoftwareApplication -->
+  <!-- Structured Data 1 : SoftwareApplication + Organization + WebSite -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "STACK",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web, iOS, Android",
-    "url": "https://site.stack-app.fr/",
-    "description": "Logiciel tout-en-un pour salons de coiffure et barbershops : clôture comptable automatique, écoute client à chaud et avis Google, réservation en ligne avec acompte anti-lapin et terminal T600 inclus à 0 €.",
-    "areaServed": {
-      "@type": "Country",
-      "name": "France"
-    },
-    "audience": {
-      "@type": "BusinessAudience",
-      "audienceType": "Salons de coiffure et barbershops"
-    },
-    "offers": [
+    "@graph": [
       {
-        "@type": "Offer",
-        "name": "Essentiel (Annuel)",
-        "price": "590",
-        "priceCurrency": "EUR",
-        "url": "https://site.stack-app.fr/#tarifs"
+        "@type": "Organization",
+        "@id": "https://site.stack-app.fr/#organization",
+        "name": "STACK",
+        "url": "https://site.stack-app.fr/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://site.stack-app.fr/assets/stack-client-mark.png",
+          "width": 512,
+          "height": 512
+        },
+        "email": "contact@stack-app.fr",
+        "sameAs": [
+          "https://stack-app.fr/"
+        ]
       },
       {
-        "@type": "Offer",
-        "name": "Pro (Annuel)",
-        "price": "690",
-        "priceCurrency": "EUR",
-        "url": "https://site.stack-app.fr/#tarifs"
+        "@type": "WebSite",
+        "@id": "https://site.stack-app.fr/#website",
+        "url": "https://site.stack-app.fr/",
+        "name": "STACK",
+        "inLanguage": "fr-FR",
+        "publisher": {
+          "@id": "https://site.stack-app.fr/#organization"
+        }
       },
       {
-        "@type": "Offer",
-        "name": "Premium (Annuel)",
-        "price": "990",
-        "priceCurrency": "EUR",
-        "url": "https://site.stack-app.fr/#tarifs"
+        "@type": "SoftwareApplication",
+        "@id": "https://site.stack-app.fr/#software",
+        "name": "STACK",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web, iOS, Android",
+        "inLanguage": "fr-FR",
+        "url": "https://site.stack-app.fr/",
+        "image": "https://site.stack-app.fr/assets/og-stack.png",
+        "screenshot": "https://site.stack-app.fr/assets/og-stack.png",
+        "description": "Logiciel tout-en-un pour salons de coiffure et barbershops : caisse tactile avec terminal T600 inclus à 0 €, réservation en ligne 0 % commission avec acompte anti-lapin, clôture Z automatique, export comptable FEC et écoute client à chaud.",
+        "featureList": [
+          "Caisse tactile reliée au terminal de paiement T600 inclus à 0 €",
+          "Agenda multi-collaborateurs et réservation en ligne 0 % commission avec acompte anti-lapin",
+          "Clôture Z automatique à 0,00 € d'écart, bilan PDF et export FEC transmis le 1er du mois",
+          "Écoute client à chaud après encaissement et visibilité locale Google",
+          "Suivi d'équipe, calcul automatique des primes et export paie"
+        ],
+        "areaServed": {
+          "@type": "Country",
+          "name": "France"
+        },
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Salons de coiffure et barbershops"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Essentiel (Annuel)",
+            "price": "590",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "https://site.stack-app.fr/#tarifs",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "590",
+              "priceCurrency": "EUR",
+              "billingDuration": "P1Y"
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro (Annuel)",
+            "price": "690",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "https://site.stack-app.fr/#tarifs",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "690",
+              "priceCurrency": "EUR",
+              "billingDuration": "P1Y"
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro (Mensuel)",
+            "price": "69",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "https://site.stack-app.fr/#tarifs",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "69",
+              "priceCurrency": "EUR",
+              "billingDuration": "P1M"
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Premium (Annuel)",
+            "price": "990",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "https://site.stack-app.fr/#tarifs",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "990",
+              "priceCurrency": "EUR",
+              "billingDuration": "P1Y"
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Premium (Mensuel)",
+            "price": "99",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "https://site.stack-app.fr/#tarifs",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "99",
+              "priceCurrency": "EUR",
+              "billingDuration": "P1M"
+            }
+          }
+        ],
+        "provider": {
+          "@id": "https://site.stack-app.fr/#organization"
+        }
       }
-    ],
-    "provider": {
-      "@type": "Organization",
-      "name": "STACK",
-      "url": "https://site.stack-app.fr/",
-      "logo": "https://site.stack-app.fr/assets/stack-client-mark.png",
-      "email": "contact@stack-app.fr"
-    }
+    ]
   }
   </script>
 
@@ -160,7 +251,7 @@
   <header class="site-nav site-nav-has-drawer">
     <div class="container site-nav-inner">
       <a href="/" class="brand-logo-link" aria-label="STACK Accueil">
-        <img src="/assets/stack-client-mark.png" alt="" class="brand-logo-mark" width="512" height="512" aria-hidden="true">
+        <img src="/assets/stack-client-mark.png" alt="" class="brand-logo-mark" width="512" height="512" decoding="async" fetchpriority="high" aria-hidden="true">
         <span class="brand-logo-wordmark">STACK</span>
       </a>
 
@@ -198,7 +289,7 @@
   <div id="mobile-nav-drawer" class="mobile-nav-drawer" hidden>
     <div class="container mobile-nav-inner">
       <div class="mobile-nav-brand">
-        <img src="/assets/stack-client-mark.png" alt="" class="brand-logo-mark" width="512" height="512" aria-hidden="true">
+        <img src="/assets/stack-client-mark.png" alt="" class="brand-logo-mark" width="512" height="512" loading="lazy" decoding="async" aria-hidden="true">
         <span class="brand-logo-wordmark">STACK</span>
       </div>
       <nav class="mobile-nav-list" aria-label="Navigation mobile">
@@ -1430,17 +1521,17 @@
                   <div class="ui-caisse-topbar-right">
                     <div class="ui-pos-staff-inline" role="group" aria-label="Coiffeur assigné au ticket">
                       <button type="button" class="ui-team-tab is-active" data-caisse-staff="Camille" aria-pressed="true">
-                        <img src="/assets/team/camille.webp" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                        <img src="/assets/team/camille.webp" alt="" width="22" height="22" loading="lazy" decoding="async" aria-hidden="true">
                         <span>Camille</span>
                         <i class="ui-online-dot" aria-hidden="true"></i>
                       </button>
                       <button type="button" class="ui-team-tab" data-caisse-staff="Lucas" aria-pressed="false">
-                        <img src="/assets/team/lucas.webp" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                        <img src="/assets/team/lucas.webp" alt="" width="22" height="22" loading="lazy" decoding="async" aria-hidden="true">
                         <span>Lucas</span>
                         <i class="ui-online-dot" aria-hidden="true"></i>
                       </button>
                       <button type="button" class="ui-team-tab" data-caisse-staff="Sarah" aria-pressed="false">
-                        <img src="/assets/team/sarah.webp" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                        <img src="/assets/team/sarah.webp" alt="" width="22" height="22" loading="lazy" decoding="async" aria-hidden="true">
                         <span>Sarah</span>
                         <i class="ui-online-dot" aria-hidden="true"></i>
                       </button>
@@ -1848,22 +1939,22 @@
                   <aside class="ui-card ui-equipe-sidebar">
                     <div class="ui-team-switcher" role="group" aria-label="Sélectionner un collaborateur">
                       <button type="button" class="ui-team-tab is-active" data-team-member="camille" aria-pressed="true">
-                        <img src="/assets/team/camille.webp" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                        <img src="/assets/team/camille.webp" alt="" width="22" height="22" loading="lazy" decoding="async" aria-hidden="true">
                         <span>Camille</span>
                       </button>
                       <button type="button" class="ui-team-tab" data-team-member="lucas" aria-pressed="false">
-                        <img src="/assets/team/lucas.webp" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                        <img src="/assets/team/lucas.webp" alt="" width="22" height="22" loading="lazy" decoding="async" aria-hidden="true">
                         <span>Lucas</span>
                       </button>
                       <button type="button" class="ui-team-tab" data-team-member="sarah" aria-pressed="false">
-                        <img src="/assets/team/sarah.webp" alt="" width="22" height="22" decoding="async" aria-hidden="true">
+                        <img src="/assets/team/sarah.webp" alt="" width="22" height="22" loading="lazy" decoding="async" aria-hidden="true">
                         <span>Sarah</span>
                       </button>
                     </div>
 
                     <div class="ui-equipe-identity">
                       <span class="ui-avatar-wrap is-xl">
-                        <img id="ui-team-avatar" src="/assets/team/camille.webp" alt="Portrait de Camille Laurent" class="ui-profile-avatar is-xl" width="76" height="76" decoding="async">
+                        <img id="ui-team-avatar" src="/assets/team/camille.webp" alt="Portrait de Camille Laurent" class="ui-profile-avatar is-xl" width="76" height="76" loading="lazy" decoding="async">
                         <span class="ui-avatar-presence" aria-hidden="true"></span>
                       </span>
                       <div class="ui-equipe-id-text">
@@ -2513,7 +2604,7 @@
           <div class="footer-top">
             <div class="footer-brand-col">
               <a href="/" class="brand-logo-link" aria-label="STACK Accueil">
-                <img src="/assets/stack-client-mark.png" alt="" class="brand-logo-mark" width="512" height="512" loading="lazy" aria-hidden="true">
+                <img src="/assets/stack-client-mark.png" alt="" class="brand-logo-mark" width="512" height="512" loading="lazy" decoding="async" aria-hidden="true">
                 <span class="brand-logo-wordmark">STACK</span>
               </a>
               <p class="footer-tagline">Comptabilité automatique, avis Google et agenda sans commission pour salons de coiffure et barbershops.</p>
@@ -2544,7 +2635,7 @@
           </div>
 
           <div id="footer-watermark" class="footer-watermark" aria-hidden="true">
-            <img src="/assets/stack-client-mark.png" alt="" class="footer-watermark-mark" width="512" height="512" loading="lazy">
+            <img src="/assets/stack-client-mark.png" alt="" class="footer-watermark-mark" width="512" height="512" loading="lazy" decoding="async" aria-hidden="true">
             <span class="footer-watermark-word">STACK</span>
           </div>
         </footer>
@@ -2562,7 +2653,7 @@
 
       <div class="demo-modal-topbar">
         <div class="demo-modal-brand">
-          <img src="/assets/stack-client-mark.png" alt="" class="demo-modal-mark" width="512" height="512" aria-hidden="true">
+          <img src="/assets/stack-client-mark.png" alt="" class="demo-modal-mark" width="512" height="512" loading="lazy" decoding="async" aria-hidden="true">
           <span class="demo-modal-wordmark">STACK</span>
         </div>
         <button id="demo-modal-close" type="button" class="demo-modal-close" aria-label="Fermer la fenêtre de demande de démo">
