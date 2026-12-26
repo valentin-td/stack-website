@@ -935,7 +935,7 @@ function initGoogleScrolly() {
     chapters,
     progressEl: progressFill,
     stepCount: 4,
-    thresholds: [0.25, 0.50, 0.75],
+    thresholds: [0.24, 0.50, 0.76],
     onStep: setStep
   });
 
@@ -1209,6 +1209,7 @@ function initTourGallery() {
     const idx = Math.max(0, TOUR_SCREENS.findIndex((s) => s.key === key));
     const screen = TOUR_SCREENS[idx];
     appState.activeTourIndex = idx;
+    if (typeof appState.closeStackDrawer === 'function') appState.closeStackDrawer(false);
 
     let activeBtn = null;
     tabs.forEach((btn) => {
@@ -1269,49 +1270,71 @@ function initProductUiInteractions() {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-  // 0. Contrôleur de modales applicatives internes STACK (zéro saut de scroll iOS)
-  const appModal = document.getElementById('stack-app-modal');
-  const appModalSheet = document.getElementById('stack-app-modal-sheet');
+  // 0. Contrôleur de tiroirs confinés DANS le châssis STACK (zéro popup plein écran, zéro blocage scroll page)
+  const appDrawer = document.getElementById('ui-app-drawer');
+  const appDrawerSheet = document.getElementById('ui-app-drawer-sheet');
   let lastTriggerEl = null;
 
   function closeStackModal(restoreFocus = false) {
-    if (!appModal || appModal.hidden) return;
-    appModal.hidden = true;
-    document.body.style.overflow = '';
-    if (appModalSheet) appModalSheet.innerHTML = '';
+    if (!appDrawer || appDrawer.hidden) return;
+    appDrawer.hidden = true;
+    if (appDrawerSheet) appDrawerSheet.innerHTML = '';
     if (restoreFocus && lastTriggerEl) {
       safeFocus(lastTriggerEl);
     }
     lastTriggerEl = null;
   }
 
-  function openStackModal({ templateId, html, compact = false, trigger = null }) {
-    if (!appModal || !appModalSheet) return;
+  appState.closeStackDrawer = closeStackModal;
+
+  function buildDrawerShell({ title, sub = '', iconClass = 'is-mint', iconSvg = '', bodyHtml = '', footerHtml = '' }) {
+    return `
+      <div class="sdrawer-head">
+        <button type="button" class="sdrawer-back" data-drawer-close>&larr; Retour</button>
+        <div class="sdrawer-head-title">
+          ${iconSvg ? `<span class="ui-icon-badge ${iconClass} is-sm" aria-hidden="true">${iconSvg}</span>` : ''}
+          <div>
+            <h4 class="sdrawer-title">${title}</h4>
+            ${sub ? `<p class="sdrawer-sub">${sub}</p>` : ''}
+          </div>
+        </div>
+        <button type="button" class="smodal-close" data-drawer-close aria-label="Fermer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sdrawer-body">${bodyHtml}</div>
+      ${footerHtml ? `<div class="sdrawer-footer">${footerHtml}</div>` : ''}
+    `;
+  }
+
+  function openStackModal({ templateId, html, shell, compact = false, trigger = null }) {
+    if (!appDrawer || !appDrawerSheet) return;
     lastTriggerEl = trigger || document.activeElement;
-    appModalSheet.classList.toggle('is-compact', compact);
-    appModalSheet.innerHTML = '';
+    appDrawerSheet.classList.toggle('is-compact', compact);
+    appDrawerSheet.innerHTML = '';
     if (templateId) {
       const tpl = document.getElementById(templateId);
       if (tpl && 'content' in tpl) {
-        appModalSheet.appendChild(tpl.content.cloneNode(true));
+        appDrawerSheet.appendChild(tpl.content.cloneNode(true));
       }
+    } else if (shell) {
+      appDrawerSheet.innerHTML = buildDrawerShell(shell);
     } else if (html) {
-      appModalSheet.innerHTML = html;
+      appDrawerSheet.innerHTML = html;
     }
-    appModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    safeFocus(appModalSheet);
-    appModalSheet.querySelectorAll('[data-smodal-close]').forEach((btn) => {
-      btn.addEventListener('click', closeStackModal);
+    appDrawer.hidden = false;
+    safeFocus(appDrawerSheet);
+    appDrawerSheet.querySelectorAll('[data-drawer-close], [data-smodal-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeStackModal(false));
     });
   }
 
-  if (appModal) {
-    appModal.addEventListener('click', (e) => {
-      if (e.target === appModal) closeStackModal(false);
+  if (appDrawer) {
+    appDrawer.querySelectorAll('[data-drawer-close]').forEach((el) => {
+      el.addEventListener('click', () => closeStackModal(false));
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !appModal.hidden) closeStackModal(true);
+      if (e.key === 'Escape' && !appDrawer.hidden) closeStackModal(true);
     });
   }
 
@@ -1394,16 +1417,13 @@ function initProductUiInteractions() {
 
   if (openNewRdvBtn) {
     openNewRdvBtn.addEventListener('click', () => {
-      openStackModal({ templateId: 'tpl-modal-new-rdv', trigger: openNewRdvBtn });
+      openStackModal({ templateId: 'tpl-drawer-new-rdv', trigger: openNewRdvBtn });
       const form = document.getElementById('smodal-rdv-form');
       const clientInput = document.getElementById('smodal-rdv-client');
       const staffSel = document.getElementById('smodal-rdv-staff');
       const serviceSel = document.getElementById('smodal-rdv-service');
       const timeSel = document.getElementById('smodal-rdv-time');
-      const durationInput = document.getElementById('smodal-rdv-duration');
 
-      const recapService = document.getElementById('smodal-rdv-recap-service');
-      const recapPrice = document.getElementById('smodal-rdv-recap-price');
       const recapClient = document.getElementById('smodal-rdv-recap-client');
       const recapStaff = document.getElementById('smodal-rdv-recap-staff');
       const recapSlot = document.getElementById('smodal-rdv-recap-slot');
@@ -1416,16 +1436,13 @@ function initProductUiInteractions() {
         const clientName = (clientInput?.value || '').trim() || 'Client de passage';
         const staffKey = staffSel?.value || 'camille';
 
-        if (durationInput) durationInput.value = `${svc.duration} min`;
-        if (recapService) recapService.textContent = svc.label;
-        if (recapPrice) recapPrice.textContent = formatEuroFr(svc.price, 2);
         if (recapClient) recapClient.textContent = clientName;
         if (recapStaff) recapStaff.textContent = staffDisplayNames[staffKey] || 'Camille';
         if (recapSlot) recapSlot.textContent = `${t} \u2192 ${endT} (${svc.duration} min)`;
         if (recapTotal) recapTotal.textContent = formatEuroFr(svc.price, 2);
       }
 
-      appModalSheet?.querySelectorAll('[data-rdv-preset-client]').forEach((chip) => {
+      appDrawerSheet?.querySelectorAll('[data-rdv-preset-client]').forEach((chip) => {
         chip.addEventListener('click', () => {
           if (clientInput) clientInput.value = chip.dataset.rdvPresetClient || 'Sophie M.';
           syncRdvRecap();
@@ -1445,7 +1462,7 @@ function initProductUiInteractions() {
         const cards = Array.from(col.querySelectorAll('[data-agenda-rdv]')).map((el) => {
           el.classList.remove('is-half-left', 'is-half-right');
           const top = parseFloat(el.style.top) || 0;
-          const height = parseFloat(el.style.minHeight) || el.offsetHeight || 50;
+          const height = parseFloat(el.style.height) || el.offsetHeight || 46;
           return { el, top, bottom: top + height };
         });
         for (let i = 0; i < cards.length; i += 1) {
@@ -1467,9 +1484,11 @@ function initProductUiInteractions() {
           const t = timeSel?.value || '17:00';
           const clientName = (clientInput?.value || '').trim() || 'Sophie M.';
           const staffKey = staffSel?.value || 'camille';
-          // Positionnement aligné à la minute sur 44px/h (09:00 = 0px, 10:30 = 66px, 12:30 = 154px, 17:00 = 352px)
-          const topMap = { '10:30': 66, '12:30': 154, '17:00': 352 };
-          const topPx = topMap[t] ?? 352;
+          // Échelle mathématique stricte 40px/h (09:00=0, 10:30=60, 13:30=180, 17:00=320, fin=400)
+          const topMap = { '10:30': 60, '13:30': 180, '17:00': 320 };
+          const topPx = topMap[t] ?? 320;
+          const rawHeight = Math.max(46, Math.round(svc.duration * (40 / 60)));
+          const heightPx = Math.min(rawHeight, Math.max(46, 396 - topPx));
 
           if (marCol) {
             const existingAdded = marCol.querySelector(`[data-rdv-added="${t}"]`);
@@ -1490,7 +1509,7 @@ function initProductUiInteractions() {
             btn.dataset.rdvPrice = String(svc.price);
             btn.dataset.rdvStatus = 'Acompte réglé';
             btn.style.top = `${topPx}px`;
-            btn.style.minHeight = '48px';
+            btn.style.height = `${heightPx}px`;
             btn.innerHTML = `
               <span class="ui-cal-ev-line1">
                 <span class="ui-cal-ev-time tnum">${escapeHtml(t)}</span>
@@ -1504,7 +1523,7 @@ function initProductUiInteractions() {
           }
 
           applyAgendaFilter('all');
-          closeStackModal();
+          closeStackModal(false);
         });
       }
     });
@@ -1663,46 +1682,42 @@ function initProductUiInteractions() {
       openStackModal({
         compact: true,
         trigger: card,
-        html: `
-          <div class="smodal-head">
-            <div class="smodal-head-left">
-              <span class="ui-icon-badge is-mint" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              </span>
-              <div>
-                <h3 id="stack-app-modal-title" class="smodal-title">${escapeHtml(client)}</h3>
-                <p class="smodal-sub">${escapeHtml(time)} · ${escapeHtml(duration)} · ${escapeHtml(staffLabel)}</p>
+        shell: {
+          title: escapeHtml(client),
+          sub: `${escapeHtml(time)} · ${escapeHtml(duration)} · ${escapeHtml(staffLabel)}`,
+          iconClass: 'is-mint',
+          iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+          bodyHtml: `
+            <div class="smodal-card">
+              <div class="smodal-meta-list">
+                <div class="smodal-meta-row"><span>Prestation</span><strong>${escapeHtml(service)}</strong></div>
+                <div class="smodal-meta-row"><span>Coiffeur</span><strong>${escapeHtml(staffLabel)}</strong></div>
+                <div class="smodal-meta-row"><span>Statut</span><span class="smodal-tag is-mint">${escapeHtml(status)}</span></div>
+              </div>
+              <div class="smodal-total-line">
+                <span>Montant prestation</span>
+                <strong class="tnum nowrap">${formatEuroFr(price, 2)}</strong>
               </div>
             </div>
-            <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-          <div class="smodal-card">
-            <div class="smodal-meta-list">
-              <div class="smodal-meta-row"><span>Prestation</span><strong>${escapeHtml(service)}</strong></div>
-              <div class="smodal-meta-row"><span>Coiffeur</span><strong>${escapeHtml(staffLabel)}</strong></div>
-              <div class="smodal-meta-row"><span>Statut</span><span class="smodal-tag is-mint">${escapeHtml(status)}</span></div>
-            </div>
-            <div class="smodal-total-line">
-              <span>Montant prestation</span>
-              <strong class="tnum nowrap">${formatEuroFr(price, 2)}</strong>
-            </div>
-          </div>
-          <div class="smodal-actions" style="margin-top:12px;">
-            <button type="button" class="smodal-btn-secondary" data-smodal-close>Fermer</button>
+          `,
+          footerHtml: `
+            <button type="button" class="smodal-btn-secondary" data-drawer-close>Fermer</button>
             <button id="smodal-open-in-caisse" type="button" class="smodal-btn-primary">Ouvrir en caisse &rarr;</button>
-          </div>
-        `
+          `
+        }
       });
 
       document.getElementById('smodal-open-in-caisse')?.addEventListener('click', () => {
         activeTicketClient = client;
         ticketQty = { [POS_CATALOG[itemKey] ? itemKey : 'coupe']: 1 };
-        const matchedStaff = ['Camille', 'Lucas', 'Sarah'].includes(staffLabel) ? staffLabel : 'Camille';
+        const matchedStaff = ['Camille', 'Lucas', 'Sarah', 'Chloé'].includes(staffLabel) ? staffLabel : 'Camille';
         setCaisseStaff(matchedStaff);
+        const activeView = document.getElementById('ui-ticket-active-view');
+        const paidView = document.getElementById('ui-ticket-paid-view');
+        if (activeView) activeView.hidden = false;
+        if (paidView) paidView.hidden = true;
         renderCaisseTicket();
-        closeStackModal();
+        closeStackModal(false);
         document.getElementById('tab-caisse')?.click();
       });
     });
@@ -1793,41 +1808,37 @@ function initProductUiInteractions() {
       openStackModal({
         compact: true,
         trigger: openHistoryBtn,
-        html: `
-          <div class="smodal-head">
-            <div class="smodal-head-left">
-              <span class="ui-icon-badge is-sky" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              </span>
-              <div>
-                <h3 id="stack-app-modal-title" class="smodal-title">Historique tickets</h3>
-                <p class="smodal-sub">Derniers encaissements de Mardi 14</p>
+        shell: {
+          title: 'Historique tickets',
+          sub: 'Derniers encaissements de Mardi 14',
+          iconClass: 'is-sky',
+          iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+          bodyHtml: `
+            <div class="smodal-card">
+              <div class="smodal-list">
+                ${ticketHistory.slice(0, 5).map((t) => `
+                  <div class="smodal-list-row">
+                    <div>
+                      <strong>${escapeHtml(t.num)} · ${escapeHtml(t.client)}</strong>
+                      <span>${escapeHtml(t.time)} · ${escapeHtml(t.staff)} · ${escapeHtml(t.mode)}</span>
+                    </div>
+                    <strong class="is-emerald tnum nowrap">${formatEuroFr(t.total, 2)}</strong>
+                  </div>
+                `).join('')}
               </div>
             </div>
-            <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-          <div class="smodal-card">
-            <div class="smodal-list">
-              ${ticketHistory.slice(0, 5).map((t) => `
-                <div class="smodal-list-row">
-                  <div>
-                    <strong>${escapeHtml(t.num)} · ${escapeHtml(t.client)}</strong>
-                    <span>${escapeHtml(t.time)} · ${escapeHtml(t.staff)} · ${escapeHtml(t.mode)}</span>
-                  </div>
-                  <strong class="is-emerald tnum nowrap">${formatEuroFr(t.total, 2)}</strong>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-          <div class="smodal-actions" style="margin-top:12px;">
-            <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
-          </div>
-        `
+          `,
+          footerHtml: '<button type="button" class="smodal-btn-primary" data-drawer-close>Fermer</button>'
+        }
       });
     });
   }
+
+  const ticketActiveView = document.getElementById('ui-ticket-active-view');
+  const ticketPaidView = document.getElementById('ui-ticket-paid-view');
+  const ticketPaidTitle = document.getElementById('ui-ticket-paid-title');
+  const ticketPaidDesc = document.getElementById('ui-ticket-paid-desc');
+  const ticketNewBtn = document.getElementById('ui-ticket-new-btn');
 
   if (payBtn) {
     payBtn.addEventListener('click', () => {
@@ -1849,32 +1860,24 @@ function initProductUiInteractions() {
         time: 'À l\u2019instant'
       });
 
-      openStackModal({
-        compact: true,
-        trigger: payBtn,
-        html: `
-          <div class="smodal-done-state">
-            <span class="ui-icon-badge is-mint is-lg" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <h3 id="stack-app-modal-title" class="smodal-done-title">Encaissement validé · ${formatEuroFr(rest, 2)}</h3>
-            <p class="smodal-done-desc">Ticket ${escapeHtml(paidNum)} (${escapeHtml(activeTicketClient)} · ${escapeHtml(modeLabel)}) réglé. Stock mis à jour automatiquement et écoute client programmée.</p>
-            <div class="smodal-actions" style="width:100%; justify-content:center; margin-top:4px;">
-              <button type="button" class="smodal-btn-secondary" data-smodal-close>Fermer</button>
-              <button id="smodal-new-ticket-btn" type="button" class="smodal-btn-primary">Nouveau ticket</button>
-            </div>
-          </div>
-        `
-      });
+      if (ticketPaidTitle) ticketPaidTitle.textContent = `Encaissement validé · ${formatEuroFr(rest, 2)}`;
+      if (ticketPaidDesc) {
+        ticketPaidDesc.textContent = `Ticket ${paidNum} (${activeTicketClient} · ${modeLabel}) réglé. Stock mis à jour automatiquement · Écoute client programmée.`;
+      }
+      if (ticketActiveView) ticketActiveView.hidden = true;
+      if (ticketPaidView) ticketPaidView.hidden = false;
+    });
+  }
 
-      document.getElementById('smodal-new-ticket-btn')?.addEventListener('click', () => {
-        activeTicketNum += 1;
-        activeTicketClient = 'Julie M.';
-        ticketQty = { coupe: 1, soin: 1 };
-        setCaisseStaff('Camille');
-        renderCaisseTicket();
-        closeStackModal();
-      });
+  if (ticketNewBtn) {
+    ticketNewBtn.addEventListener('click', () => {
+      activeTicketNum += 1;
+      activeTicketClient = 'Julie M.';
+      ticketQty = { coupe: 1, soin: 1 };
+      setCaisseStaff('Camille');
+      renderCaisseTicket();
+      if (ticketPaidView) ticketPaidView.hidden = true;
+      if (ticketActiveView) ticketActiveView.hidden = false;
     });
   }
 
@@ -2021,45 +2024,35 @@ function initProductUiInteractions() {
   });
   renderComptaChart('12m');
 
-  // Popups Actions rapides Compta + bouton Exporter
+  // Tiroirs confinés Actions rapides Compta + bouton Exporter
   function openExportModal(trigger) {
     openStackModal({
       compact: true,
       trigger,
-      html: `
-        <div class="smodal-head">
-          <div class="smodal-head-left">
-            <span class="ui-icon-badge is-sky" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </span>
-            <div>
-              <h3 id="stack-app-modal-title" class="smodal-title">Exports FEC &amp; Bilan PDF</h3>
-              <p class="smodal-sub">Envoi automatique le 1er de chaque mois à 08:00</p>
+      shell: {
+        title: 'Exports FEC &amp; Bilan PDF',
+        sub: 'Envoi automatique le 1er à 08:00',
+        iconClass: 'is-sky',
+        iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+        bodyHtml: `
+          <div class="smodal-card">
+            <div class="smodal-list">
+              <div class="smodal-list-row">
+                <div><strong>Bilan mensuel PDF</strong><span>Recettes CB, espèces, acomptes et TVA</span></div>
+                <span class="smodal-tag is-mint">Prêt</span>
+              </div>
+              <div class="smodal-list-row">
+                <div><strong>Fichier FEC comptable</strong><span>Import direct cabinet d'expertise</span></div>
+                <span class="smodal-tag is-mint">Prêt</span>
+              </div>
+            </div>
+            <div class="smodal-mint-banner">
+              <span>Bilan PDF + Fichier FEC prêts pour votre comptable.</span>
             </div>
           </div>
-          <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-        <div class="smodal-card">
-          <div class="smodal-list">
-            <div class="smodal-list-row">
-              <div><strong>Bilan mensuel PDF</strong><span>Recettes CB, espèces, acomptes et TVA</span></div>
-              <span class="smodal-tag is-mint">Prêt</span>
-            </div>
-            <div class="smodal-list-row">
-              <div><strong>Fichier FEC comptable</strong><span>Import direct cabinet d'expertise</span></div>
-              <span class="smodal-tag is-mint">Prêt</span>
-            </div>
-          </div>
-          <div class="smodal-mint-banner">
-            <span>Bilan PDF + Fichier FEC prêts pour votre comptable.</span>
-          </div>
-        </div>
-        <div class="smodal-actions" style="margin-top:12px;">
-          <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
-        </div>
-      `
+        `,
+        footerHtml: '<button type="button" class="smodal-btn-primary" data-drawer-close>Fermer</button>'
+      }
     });
   }
 
@@ -2074,36 +2067,28 @@ function initProductUiInteractions() {
         openStackModal({
           compact: true,
           trigger: btn,
-          html: `
-            <div class="smodal-head">
-              <div class="smodal-head-left">
-                <span class="ui-icon-badge is-amber" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                </span>
-                <div>
-                  <h3 id="stack-app-modal-title" class="smodal-title">Nouvelle dépense</h3>
-                  <p class="smodal-sub">Mise à jour instantanée du résultat net</p>
+          shell: {
+            title: 'Nouvelle dépense',
+            sub: 'Mise à jour instantanée du résultat net',
+            iconClass: 'is-amber',
+            iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+            bodyHtml: `
+              <form id="smodal-expense-form" class="smodal-card" novalidate>
+                <div class="smodal-field">
+                  <label for="smodal-exp-vendor">Fournisseur</label>
+                  <input id="smodal-exp-vendor" type="text" class="smodal-input" value="Grossiste Soins Pro" required>
                 </div>
-              </div>
-              <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
-            </div>
-            <form id="smodal-expense-form" class="smodal-card" novalidate>
-              <div class="smodal-field">
-                <label for="smodal-exp-vendor">Fournisseur</label>
-                <input id="smodal-exp-vendor" type="text" class="smodal-input" value="Grossiste Soins Pro" required>
-              </div>
-              <div class="smodal-field">
-                <label for="smodal-exp-amount">Montant TTC (€)</label>
-                <input id="smodal-exp-amount" type="number" class="smodal-input tnum" value="180" min="1" max="50000" required>
-              </div>
-              <div class="smodal-actions">
-                <button type="button" class="smodal-btn-secondary" data-smodal-close>Annuler</button>
-                <button type="submit" class="smodal-btn-primary">Enregistrer la dépense</button>
-              </div>
-            </form>
-          `
+                <div class="smodal-field">
+                  <label for="smodal-exp-amount">Montant TTC (€)</label>
+                  <input id="smodal-exp-amount" type="number" class="smodal-input tnum" value="180" min="1" max="50000" required>
+                </div>
+              </form>
+            `,
+            footerHtml: `
+              <button type="button" class="smodal-btn-secondary" data-drawer-close>Annuler</button>
+              <button type="submit" form="smodal-expense-form" class="smodal-btn-primary">Enregistrer</button>
+            `
+          }
         });
         document.getElementById('smodal-expense-form')?.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -2112,92 +2097,74 @@ function initProductUiInteractions() {
             comptaState.depenses += Math.round(val);
             syncComptaKpis();
           }
-          closeStackModal();
+          closeStackModal(false);
         });
       } else if (action === 'ocr') {
         openStackModal({
           compact: true,
           trigger: btn,
-          html: `
-            <div class="smodal-head">
-              <div class="smodal-head-left">
-                <span class="ui-icon-badge is-lavender" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                </span>
-                <div>
-                  <h3 id="stack-app-modal-title" class="smodal-title">Scan IA de facture (OCR)</h3>
-                  <p class="smodal-sub">Lecture automatique du justificatif fournisseur</p>
+          shell: {
+            title: 'Scan IA de facture (OCR)',
+            sub: 'Lecture automatique du justificatif',
+            iconClass: 'is-lavender',
+            iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+            bodyHtml: `
+              <div class="smodal-card">
+                <div class="smodal-meta-list">
+                  <div class="smodal-meta-row"><span>Fournisseur</span><strong>Atelier Soins Pro</strong></div>
+                  <div class="smodal-meta-row"><span>Montant TTC</span><strong class="tnum nowrap">432,00&nbsp;€</strong></div>
+                  <div class="smodal-meta-row"><span>Catégorie</span><strong>Fournitures</strong></div>
+                  <div class="smodal-meta-row"><span>Extraction IA</span><span class="smodal-tag is-mint">Validée</span></div>
                 </div>
               </div>
-              <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
-            </div>
-            <div class="smodal-card">
-              <div class="smodal-meta-list">
-                <div class="smodal-meta-row"><span>Fournisseur</span><strong>Atelier Soins Pro</strong></div>
-                <div class="smodal-meta-row"><span>Montant TTC</span><strong class="tnum nowrap">432,00&nbsp;€</strong></div>
-                <div class="smodal-meta-row"><span>Catégorie</span><strong>Fournitures</strong></div>
-                <div class="smodal-meta-row"><span>Extraction IA</span><span class="smodal-tag is-mint">Validée</span></div>
-              </div>
-              <div class="smodal-actions">
-                <button type="button" class="smodal-btn-secondary" data-smodal-close>Fermer</button>
-                <button id="smodal-ocr-apply" type="button" class="smodal-btn-primary">Importer (+432&nbsp;€)</button>
-              </div>
-            </div>
-          `
+            `,
+            footerHtml: `
+              <button type="button" class="smodal-btn-secondary" data-drawer-close>Fermer</button>
+              <button id="smodal-ocr-apply" type="button" class="smodal-btn-primary">Importer (+432&nbsp;€)</button>
+            `
+          }
         });
         document.getElementById('smodal-ocr-apply')?.addEventListener('click', () => {
           comptaState.depenses += 432;
           syncComptaKpis();
-          closeStackModal();
+          closeStackModal(false);
         });
       } else if (action === 'zlist') {
         openStackModal({
           compact: true,
           trigger: btn,
-          html: `
-            <div class="smodal-head">
-              <div class="smodal-head-left">
-                <span class="ui-icon-badge is-mint" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                </span>
-                <div>
-                  <h3 id="stack-app-modal-title" class="smodal-title">Clôtures Z &amp; Liasse mensuelle</h3>
-                  <p class="smodal-sub">Archives journalières rapprochées automatiquement</p>
+          shell: {
+            title: 'Clôtures Z &amp; Liasse mensuelle',
+            sub: 'Archives journalières rapprochées',
+            iconClass: 'is-mint',
+            iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+            bodyHtml: `
+              <div class="smodal-card">
+                <div class="smodal-list">
+                  ${comptaState.zHistory.slice(0, 5).map((z) => `
+                    <div class="smodal-list-row">
+                      <div>
+                        <strong>${escapeHtml(z.day)}</strong>
+                        <span style="color:#059669; font-weight:600;">${escapeHtml(z.gap)}</span>
+                      </div>
+                      <strong class="tnum nowrap">+${formatEuroFr(z.total, 2)}</strong>
+                    </div>
+                  `).join('')}
                 </div>
               </div>
-              <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
-            </div>
-            <div class="smodal-card">
-              <div class="smodal-list">
-                ${comptaState.zHistory.slice(0, 5).map((z) => `
-                  <div class="smodal-list-row">
-                    <div>
-                      <strong>${escapeHtml(z.day)}</strong>
-                      <span style="color:#059669; font-weight:600;">${escapeHtml(z.gap)}</span>
-                    </div>
-                    <strong class="tnum nowrap">+${formatEuroFr(z.total, 2)}</strong>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-            <div class="smodal-actions" style="margin-top:12px;">
-              <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
-            </div>
-          `
+            `,
+            footerHtml: '<button type="button" class="smodal-btn-primary" data-drawer-close>Fermer</button>'
+          }
         });
       }
     });
   });
 
-  // Popup Clôture de Caisse (Clôture Z — fond de caisse réaliste 150,00 € & comptage 287,50 €)
+  // Tiroir confiné Clôture de Caisse (Clôture Z — fond de caisse réaliste 150,00 € & comptage 287,50 €)
   const openClotureBtn = document.getElementById('ui-open-cloture-z');
   if (openClotureBtn) {
     openClotureBtn.addEventListener('click', () => {
-      openStackModal({ templateId: 'tpl-modal-cloture-z', trigger: openClotureBtn });
+      openStackModal({ templateId: 'tpl-drawer-cloture-z', trigger: openClotureBtn });
 
       const OPENING = 150;
       const EXPECTED_CASH = 287.5;
@@ -2266,9 +2233,9 @@ function initProductUiInteractions() {
         });
       }
 
-      appModalSheet?.querySelectorAll('[data-z-send]').forEach((p) => {
+      appDrawerSheet?.querySelectorAll('[data-z-send]').forEach((p) => {
         p.addEventListener('click', () => {
-          appModalSheet.querySelectorAll('[data-z-send]').forEach((b) => {
+          appDrawerSheet.querySelectorAll('[data-z-send]').forEach((b) => {
             const active = b === p;
             b.classList.toggle('is-active', active);
             b.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -2381,12 +2348,12 @@ function initProductUiInteractions() {
   };
 
   let activeTeamKey = 'camille';
-  const weekGridEl = document.getElementById('ui-team-week-grid');
+  const weekGridEls = Array.from(document.querySelectorAll('[data-team-week-grid]'));
 
   function renderTeamWeek() {
     const m = TEAM_PROFILES[activeTeamKey];
-    if (!weekGridEl || !m) return;
-    weekGridEl.innerHTML = WEEK_DAYS.map((day, i) => {
+    if (!m || weekGridEls.length === 0) return;
+    const html = WEEK_DAYS.map((day, i) => {
       const on = m.days[i];
       return `
         <button type="button" class="ui-day-btn${on ? '' : ' is-off'}" data-team-day="${i}" aria-pressed="${on ? 'true' : 'false'}">
@@ -2395,10 +2362,11 @@ function initProductUiInteractions() {
         </button>
       `;
     }).join('');
+    weekGridEls.forEach((el) => { el.innerHTML = html; });
   }
 
-  if (weekGridEl) {
-    weekGridEl.addEventListener('click', (e) => {
+  weekGridEls.forEach((grid) => {
+    grid.addEventListener('click', (e) => {
       const dayBtn = e.target.closest('[data-team-day]');
       if (!dayBtn) return;
       const idx = Number(dayBtn.dataset.teamDay);
@@ -2407,7 +2375,7 @@ function initProductUiInteractions() {
       m.days[idx] = !m.days[idx];
       renderTeamWeek();
     });
-  }
+  });
 
   function renderTeamProfile(key) {
     const m = TEAM_PROFILES[key];
@@ -2418,13 +2386,19 @@ function initProductUiInteractions() {
     if (av) { av.src = m.avatar; av.alt = `Portrait de ${m.name}`; }
     setTxt('ui-team-name', m.name);
     setTxt('ui-team-role', m.role);
-    setTxt('ui-team-contract', m.contract);
+    setTxt('ui-team-info-role', m.role);
+    setTxt('ui-team-contract-full', `${m.contract} (151,67\u00A0h/mois)`);
+    setTxt('ui-team-info-contract', '35\u00A0h (151,67\u00A0h/mois)');
+    setTxt('ui-team-com-short', `Com. Presta ${m.prestaRate} · Prod ${m.prodRate}`);
     setTxt('ui-team-rdv', m.rdv);
     setTxt('ui-team-rdv-sub', m.rdvSub);
+    setTxt('ui-team-rdv-sub-m', `${m.rdvSub} ce mois`);
     setTxt('ui-team-ca', m.ca);
-    setTxt('ui-team-ca-sub', m.caSub);
+    setTxt('ui-team-ca-sub', `Chiffre d\u2019affaires (${m.caSub.replace(' du salon', '')})`);
+    setTxt('ui-team-ca-sub-m', m.caSub);
     setTxt('ui-team-rating', m.rating);
-    setTxt('ui-team-rating-sub', m.ratingSub);
+    setTxt('ui-team-rating-sub', `Note moyenne (${m.ratingSub})`);
+    setTxt('ui-team-rating-sub-m', m.ratingSub);
     setTxt('ui-team-clients-sub', m.clientsSub);
     setTxt('ui-team-sales-sub', m.salesSub);
     setTxt('ui-team-act-presta', m.prestaTxt);
@@ -2474,51 +2448,45 @@ function initProductUiInteractions() {
     });
   });
 
-  document.getElementById('ui-open-schedule-modal')?.addEventListener('click', (e) => {
-    const m = TEAM_PROFILES[activeTeamKey];
-    openStackModal({
-      compact: true,
-      trigger: e.currentTarget,
-      html: `
-        <div class="smodal-head">
-          <div class="smodal-head-left">
-            <span class="ui-icon-badge is-mint" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            </span>
-            <div>
-              <h3 id="stack-app-modal-title" class="smodal-title">Modifier l'emploi du temps</h3>
-              <p class="smodal-sub">${escapeHtml(m.name)}</p>
-            </div>
-          </div>
-          <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-        <form id="smodal-schedule-form" class="smodal-card" novalidate>
-          <div class="smodal-field">
-            <label for="smodal-shift-select">Amplitude horaire journalière</label>
-            <select id="smodal-shift-select" class="smodal-select tnum">
-              <option value="09:00–18:30"${m.shift === '09:00–18:30' ? ' selected' : ''}>09:00 – 18:30</option>
-              <option value="09:30–19:00"${m.shift === '09:30–19:00' ? ' selected' : ''}>09:30 – 19:00</option>
-              <option value="10:00–19:30"${m.shift === '10:00–19:30' ? ' selected' : ''}>10:00 – 19:30</option>
-              <option value="09:30–18:30"${m.shift === '09:30–18:30' ? ' selected' : ''}>09:30 – 18:30</option>
-            </select>
-          </div>
-          <div class="smodal-actions">
-            <button type="button" class="smodal-btn-secondary" data-smodal-close>Annuler</button>
-            <button type="submit" class="smodal-btn-primary">Appliquer au planning</button>
-          </div>
-        </form>
-      `
-    });
-    document.getElementById('smodal-schedule-form')?.addEventListener('submit', (ev) => {
-      ev.preventDefault();
-      const nextShift = document.getElementById('smodal-shift-select')?.value;
-      if (nextShift) {
-        TEAM_PROFILES[activeTeamKey].shift = nextShift;
-        renderTeamWeek();
-      }
-      closeStackModal();
+  document.querySelectorAll('[data-open-schedule-modal]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const m = TEAM_PROFILES[activeTeamKey];
+      openStackModal({
+        compact: true,
+        trigger: e.currentTarget,
+        shell: {
+          title: 'Modifier l’emploi du temps',
+          sub: escapeHtml(m.name),
+          iconClass: 'is-mint',
+          iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+          bodyHtml: `
+            <form id="smodal-schedule-form" class="smodal-card" novalidate>
+              <div class="smodal-field">
+                <label for="smodal-shift-select">Amplitude horaire journalière</label>
+                <select id="smodal-shift-select" class="smodal-select tnum">
+                  <option value="09:00–18:30"${m.shift === '09:00–18:30' ? ' selected' : ''}>09:00 – 18:30</option>
+                  <option value="09:30–19:00"${m.shift === '09:30–19:00' ? ' selected' : ''}>09:30 – 19:00</option>
+                  <option value="10:00–19:30"${m.shift === '10:00–19:30' ? ' selected' : ''}>10:00 – 19:30</option>
+                  <option value="09:30–18:30"${m.shift === '09:30–18:30' ? ' selected' : ''}>09:30 – 18:30</option>
+                </select>
+              </div>
+            </form>
+          `,
+          footerHtml: `
+            <button type="button" class="smodal-btn-secondary" data-drawer-close>Annuler</button>
+            <button type="submit" form="smodal-schedule-form" class="smodal-btn-primary">Appliquer</button>
+          `
+        }
+      });
+      document.getElementById('smodal-schedule-form')?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const nextShift = document.getElementById('smodal-shift-select')?.value;
+        if (nextShift) {
+          TEAM_PROFILES[activeTeamKey].shift = nextShift;
+          renderTeamWeek();
+        }
+        closeStackModal(false);
+      });
     });
   });
 
@@ -2527,38 +2495,28 @@ function initProductUiInteractions() {
       openStackModal({
         compact: true,
         trigger: e.currentTarget,
-        html: `
-          <div class="smodal-head">
-            <div class="smodal-head-left">
-              <span class="ui-icon-badge is-mint" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              </span>
-              <div>
-                <h3 id="stack-app-modal-title" class="smodal-title">Aperçu export paie</h3>
-                <p class="smodal-sub">Primes calculées automatiquement · Prêt pour le comptable</p>
+        shell: {
+          title: 'Aperçu export paie',
+          sub: 'Primes calculées · Prêt pour le comptable',
+          iconClass: 'is-mint',
+          iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+          bodyHtml: `
+            <div class="smodal-card">
+              <div class="smodal-list">
+                ${Object.values(TEAM_PROFILES).map((p) => `
+                  <div class="smodal-list-row">
+                    <div>
+                      <strong>${escapeHtml(p.name)}</strong>
+                      <span>${escapeHtml(p.rates)} · ${escapeHtml(p.contract)}</span>
+                    </div>
+                    <strong class="is-emerald tnum nowrap">${escapeHtml(p.primeTotal)}</strong>
+                  </div>
+                `).join('')}
               </div>
             </div>
-            <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-          <div class="smodal-card">
-            <div class="smodal-list">
-              ${Object.values(TEAM_PROFILES).map((p) => `
-                <div class="smodal-list-row">
-                  <div>
-                    <strong>${escapeHtml(p.name)}</strong>
-                    <span>${escapeHtml(p.rates)} · ${escapeHtml(p.contract)}</span>
-                  </div>
-                  <strong class="is-emerald tnum nowrap">${escapeHtml(p.primeTotal)}</strong>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-          <div class="smodal-actions" style="margin-top:12px;">
-            <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
-          </div>
-        `
+          `,
+          footerHtml: '<button type="button" class="smodal-btn-primary" data-drawer-close>Fermer</button>'
+        }
       });
     });
   });
@@ -2764,6 +2722,7 @@ function initDemoModal() {
   if (!modal || !closeBtn) return;
 
   let lastTrigger = null;
+  let savedScrollY = 0;
 
   function renderModalPlanBar() {
     if (!planBar) return;
@@ -2794,6 +2753,7 @@ function initDemoModal() {
   }
 
   function openDemoModal({ plan = null, triggerEl = null } = {}) {
+    savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
     lastTrigger = triggerEl || document.activeElement;
     appState.selectedPlan = plan || null;
     renderModalPlanBar();
@@ -2814,12 +2774,15 @@ function initDemoModal() {
     }, 60);
   }
 
-  function closeDemoModal() {
+  function closeDemoModal(restoreFocus = false) {
     if (modal.hidden) return;
     modal.hidden = true;
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
-    safeFocus(lastTrigger);
+    window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+    if (restoreFocus && lastTrigger) {
+      safeFocus(lastTrigger);
+    }
   }
 
   appState.renderModalPlanBar = renderModalPlanBar;
@@ -2854,14 +2817,14 @@ function initDemoModal() {
     });
   }
 
-  closeBtn.addEventListener('click', closeDemoModal);
-  if (backdrop) backdrop.addEventListener('click', closeDemoModal);
+  closeBtn.addEventListener('click', () => closeDemoModal(false));
+  if (backdrop) backdrop.addEventListener('click', () => closeDemoModal(false));
 
   document.addEventListener('keydown', (e) => {
     if (modal.hidden) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeDemoModal();
+      closeDemoModal(true);
       return;
     }
     if (e.key === 'Tab') {
@@ -2948,13 +2911,27 @@ function bindSharedDemoForm(form) {
     });
   });
 
+  const callbackBtns = Array.from(form.querySelectorAll('[data-callback-slot]'));
+  let selectedCallbackSlot = '';
+  callbackBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = btn.dataset.callbackSlot || '';
+      selectedCallbackSlot = selectedCallbackSlot === slot ? '' : slot;
+      callbackBtns.forEach((b) => {
+        const active = b.dataset.callbackSlot === selectedCallbackSlot;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (errorBox) errorBox.textContent = '';
     if (fallbackAlert) fallbackAlert.hidden = true;
 
     const nom_salon = nomInput.value.trim();
-    const ville = villeInput.value.trim();
+    const villeRaw = villeInput.value.trim();
     const telephone = formatPhoneFr(telInput.value);
     const website = hpInput ? hpInput.value : '';
 
@@ -2967,7 +2944,7 @@ function bindSharedDemoForm(form) {
       return;
     }
 
-    if (ville.length < 2) {
+    if (villeRaw.length < 2) {
       villeInput.classList.add('is-invalid');
       if (errorBox) errorBox.textContent = 'Indiquez la ville de votre salon.';
       safeFocus(villeInput);
@@ -2980,6 +2957,10 @@ function bindSharedDemoForm(form) {
       safeFocus(telInput);
       return;
     }
+
+    // Compatibilité API stricte ({ nom_salon, ville <= 80, telephone, website }) : transmet le créneau facultatif sans clé inconnue
+    const callbackSuffix = selectedCallbackSlot ? ` · Rappel ${selectedCallbackSlot}` : '';
+    const ville = (villeRaw + callbackSuffix).length <= 80 ? `${villeRaw}${callbackSuffix}` : villeRaw;
 
     const originalLabel = submitBtn.textContent;
     submitBtn.disabled = true;

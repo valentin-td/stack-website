@@ -3068,6 +3068,7 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .t600-nfc-btn {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
@@ -3076,12 +3077,42 @@ body.mobile-nav-open .site-nav .btn-nav {
   padding: 2.6cqi 4cqi;
   border-radius: 9px;
   background: rgba(48, 209, 88, 0.16);
-  border: 1px solid rgba(48, 209, 88, 0.45);
+  border: 1px solid rgba(48, 209, 88, 0.48);
   color: var(--emerald-bright);
   font-size: clamp(10px, 2.7cqi, 13px);
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.34);
+  animation: t600HaloPulse 2.8s ease-in-out infinite;
   transition: background-color 180ms ease, transform 180ms ease;
+}
+
+@keyframes t600HaloPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.30);
+  }
+  55% {
+    box-shadow: 0 0 0 7px rgba(48, 209, 88, 0);
+  }
+}
+
+.t600-nfc-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.t600-nfc-icon .nfc-arc-inner {
+  animation: nfcWaveArc 2.2s ease-in-out infinite;
+}
+
+.t600-nfc-icon .nfc-arc-outer {
+  animation: nfcWaveArc 2.2s ease-in-out 0.35s infinite;
+}
+
+@keyframes nfcWaveArc {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 1; }
 }
 
 @media (hover: hover) {
@@ -3327,13 +3358,21 @@ body.mobile-nav-open .site-nav .btn-nav {
    SUITE ACTE 4 — 4 VUES UI FOCALISÉES PURE HTML/CSS/SVG (Retina PC & Mobile)
    ========================================================================== */
 
+.tour-tabs-sticky {
+  position: relative;
+  margin-bottom: 24px;
+}
+
 .tour-tabs {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border-bottom: 1px solid var(--line-light);
-  margin-bottom: 24px;
+}
+
+.ui-mobile-only {
+  display: none !important;
 }
 
 .tour-tab {
@@ -3391,6 +3430,8 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .app-window-body {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(180deg, #F1F6F6 0%, #EBF2F3 100%);
 }
 
@@ -3742,13 +3783,13 @@ body.mobile-nav-open .site-nav .btn-nav {
   position: relative;
   display: grid;
   grid-template-columns: 48px repeat(3, minmax(0, 1fr));
-  height: 404px;
+  height: 400px;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent 43px,
-    #F1F5F9 43px,
-    #F1F5F9 44px
+    transparent 39px,
+    #F1F5F9 39px,
+    #F1F5F9 40px
   );
 }
 
@@ -3758,7 +3799,7 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .ui-cal-hours span {
-  height: 44px;
+  height: 40px;
   font-size: 0.68rem;
   font-weight: 500;
   color: #94A3B8;
@@ -3770,11 +3811,11 @@ body.mobile-nav-open .site-nav .btn-nav {
 
 .ui-cal-nowline {
   position: absolute;
-  top: 80px;
+  top: 72px;
   left: 48px;
   right: 0;
   height: 1.5px;
-  background: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.52);
   z-index: 4;
   pointer-events: none;
 }
@@ -3922,9 +3963,8 @@ body.mobile-nav-open .site-nav .btn-nav {
   color: #FFFFFF;
 }
 
-/* VUE 2 — CAISSE : Barre Collaborateur + Catalogue blanc + Ticket */
-.ui-pos-staff-bar {
-  padding: 10px 14px;
+/* VUE 2 — CAISSE : Barre haute unifiée + Tuiles pastel + Ticket + Confirmation en place */
+.ui-caisse-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3932,25 +3972,89 @@ body.mobile-nav-open .site-nav .btn-nav {
   flex-wrap: wrap;
 }
 
-.ui-pos-staff-label {
+.ui-caisse-topbar-right {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.ui-micro-kicker {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #64748B;
-}
-
-.ui-pos-staff-pills {
-  display: flex;
+.ui-pos-staff-inline {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+.ui-staff-monogram {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #E6F7F0;
+  color: #059669;
+  font-size: 0.64rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ui-tile-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ui-tile-dur {
+  font-size: 0.68rem;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+.ui-tile-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0F172A;
+}
+
+.ui-ticket-active-view {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  flex: 1;
+}
+
+.ui-ticket-active-view[hidden] {
+  display: none;
+}
+
+.ui-ticket-paid-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 28px 12px;
+  animation: sceneFadeIn 220ms var(--ease-atelier);
+}
+
+.ui-ticket-paid-view[hidden] {
+  display: none;
+}
+
+.ui-ticket-paid-title {
+  font-size: 1.02rem;
+  color: #0F172A;
+}
+
+.ui-ticket-paid-desc {
+  font-size: 0.8rem;
+  color: #64748B;
+  line-height: 1.5;
+  max-width: 30ch;
 }
 
 .ui-online-dot {
@@ -5176,42 +5280,345 @@ body.mobile-nav-open .site-nav .btn-nav {
   color: #059669;
 }
 
-/* ==========================================================================
-   MODALES INTERNES APPLICATIVES STACK (flou 8px, carte blanche 24px, safe-area)
-   ========================================================================== */
-.stack-app-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1250;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(15, 23, 42, 0.44);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+/* VUE 4 — ÉQUIPE : Vraie architecture 2 colonnes STACK (30% gauche / 70% droite) */
+.ui-equipe-shell {
+  display: grid;
+  grid-template-columns: minmax(248px, 0.31fr) minmax(0, 0.69fr);
+  gap: 14px;
+  align-items: stretch;
 }
 
-.stack-app-modal[hidden] {
+.ui-equipe-sidebar {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ui-equipe-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.ui-equipe-id-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.ui-equipe-id-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ui-profile-avatar.is-xl {
+  width: 74px;
+  height: 74px;
+}
+
+.ui-avatar-wrap.is-xl .ui-avatar-presence {
+  width: 15px;
+  height: 15px;
+  right: 2px;
+  bottom: 2px;
+  border-width: 2.5px;
+}
+
+.ui-equipe-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.ui-spec-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ui-spec-row svg {
+  color: #64748B;
+  flex-shrink: 0;
+}
+
+.ui-equipe-sidebar-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+}
+
+.ui-equipe-sidebar-actions > button {
+  width: 100%;
+}
+
+.ui-equipe-main {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ui-equipe-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ui-equipe-kpi-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ui-kpi-mobile-lbl {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1.15;
+}
+
+.ui-inline-week-card {
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ui-inline-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ui-inline-week-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.83rem;
+  color: #0F172A;
+}
+
+.ui-inline-link-btn {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.ui-inline-link-btn:hover {
+  color: #0F172A;
+}
+
+.ui-week-grid.is-compact {
+  gap: 6px;
+}
+
+.ui-week-grid.is-compact .ui-day-btn {
+  padding: 7px 4px;
+  gap: 4px;
+  border-radius: 11px;
+}
+
+.ui-week-grid.is-compact .ui-day-slot {
+  font-size: 0.63rem;
+  padding: 3px 4px;
+}
+
+.ui-activity-fill.is-indigo {
+  background: #6366F1;
+}
+
+.ui-info-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ui-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.77rem;
+  color: #64748B;
+}
+
+.ui-info-row strong {
+  color: #0F172A;
+  font-weight: 600;
+  text-align: right;
+}
+
+.ui-info-row strong.is-emerald {
+  color: #059669;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   TIROIR CONFINÉ DANS LE CHÂSSIS STACK (aucune modale plein écran sur la page)
+   ========================================================================== */
+.ui-app-drawer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ui-app-drawer[hidden] {
   display: none;
 }
 
-.stack-app-modal-sheet {
-  width: min(100%, 780px);
-  max-height: min(90svh, 760px);
-  overflow-y: auto;
-  background: #F4F8F8;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 32px 80px -20px rgba(15, 23, 42, 0.36);
-  padding: 22px 24px 24px;
-  color: #0F172A;
-  outline: none;
-  animation: sceneFadeIn 200ms var(--ease-atelier);
+.ui-app-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fadeOnly 180ms ease;
 }
 
-.stack-app-modal-sheet.is-compact {
-  width: min(100%, 480px);
+.ui-app-drawer-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 86%);
+  height: 100%;
+  background: #F4F8F8;
+  border-left: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: -16px 0 42px -16px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  color: #0F172A;
+  outline: none;
+  animation: drawerSlideIn 220ms var(--ease-atelier);
+}
+
+.ui-app-drawer-sheet.is-compact {
+  width: min(410px, 76%);
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.sdrawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  background: #FFFFFF;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  flex-shrink: 0;
+}
+
+.sdrawer-back {
+  display: none;
+  border: 0;
+  background: #F1F5F9;
+  color: #0F172A;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sdrawer-head-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sdrawer-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.2;
+}
+
+.sdrawer-sub {
+  font-size: 0.73rem;
+  color: #64748B;
+  margin-top: 1px;
+}
+
+.sdrawer-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.sdrawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sdrawer-footer {
+  padding: 12px 18px;
+  background: #FFFFFF;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.sdrawer-footer-total span {
+  display: block;
+  font-size: 0.69rem;
+  color: #64748B;
+}
+
+.sdrawer-footer-total strong {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.smodal-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .smodal-head {
@@ -6478,11 +6885,49 @@ body.mobile-nav-open .site-nav .btn-nav {
   cursor: pointer;
 }
 
+.demo-plan-pills-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
 .demo-plan-pills {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
+}
+
+.field-opt {
+  font-weight: 400;
+  color: rgba(250, 250, 250, 0.44);
+}
+
+.callback-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.callback-pill {
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(250, 250, 250, 0.76);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.callback-pill.is-active {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #0B0B0C;
+  font-weight: 600;
 }
 
 .demo-plan-pill {
@@ -6750,7 +7195,8 @@ body.mobile-nav-open .site-nav .btn-nav {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100lvh;
+  min-height: 100vh;
   z-index: 220;
   display: flex;
   align-items: center;
@@ -6763,8 +7209,9 @@ body.mobile-nav-open .site-nav .btn-nav {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100dvh;
-  background: rgba(5, 5, 7, 0.78);
+  height: 100lvh;
+  min-height: 100vh;
+  background: rgba(5, 5, 7, 0.80);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   animation: fadeOnly 220ms ease;
@@ -7109,6 +7556,173 @@ body.mobile-nav-open .site-nav .btn-nav {
    ========================================================================== */
 
 @media (max-width: 1023px) {
+  .ui-desktop-only {
+    display: none !important;
+  }
+
+  .ui-mobile-only {
+    display: inline-flex !important;
+  }
+
+  .ui-kpi-mobile-lbl.ui-mobile-only,
+  .ui-kpi-sub.ui-mobile-only {
+    display: block !important;
+  }
+
+  .ui-equipe-card-head.ui-mobile-only,
+  .ui-info-row.ui-mobile-only {
+    display: flex !important;
+  }
+
+  .ui-payroll-btn.ui-mobile-only {
+    display: inline-flex !important;
+  }
+
+  /* Barre d'onglets Agenda|Caisse|Compta|Équipe sticky sous la navbar sur mobile/tablette */
+  .tour-tabs-sticky {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 40;
+    margin: 0 -18px 16px;
+    padding: 0 18px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .tour-tabs-sticky .tour-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    border-bottom: 0;
+    gap: 0;
+  }
+
+  /* Tiroir mobile confiné plein cadre avec Retour + pied fixe */
+  .ui-app-drawer-sheet,
+  .ui-app-drawer-sheet.is-compact {
+    width: 100%;
+    border-left: 0;
+    box-shadow: none;
+  }
+
+  .sdrawer-back {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sdrawer-head .smodal-close {
+    display: none;
+  }
+
+  .sdrawer-head-title .ui-icon-badge {
+    display: none;
+  }
+
+  /* Équipe mobile condensé et uniforme */
+  .ui-equipe-shell {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ui-equipe-sidebar {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .ui-equipe-identity {
+    flex-direction: row;
+    text-align: left;
+    gap: 11px;
+    padding: 4px 0 0;
+    border-bottom: 0;
+  }
+
+  .ui-equipe-id-text {
+    align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ui-equipe-id-line {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ui-profile-avatar.is-xl {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ui-avatar-wrap.is-xl .ui-avatar-presence {
+    width: 12px;
+    height: 12px;
+    right: 0;
+    bottom: 0;
+  }
+
+  .ui-equipe-kpis .ui-kpi-card {
+    padding: 10px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ui-equipe-kpis .ui-equipe-kpi-head {
+    margin-bottom: 0;
+  }
+
+  .ui-equipe-kpis .ui-kpi-val {
+    font-size: 0.94rem;
+  }
+
+  .ui-equipe-kpis .ui-kpi-label,
+  .ui-equipe-kpis .ui-kpi-sub {
+    font-size: 0.65rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ui-caisse-topbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px 8px;
+  }
+
+  .ui-caisse-topbar-right {
+    display: contents;
+  }
+
+  #ui-open-tickets-history {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+  }
+
+  .ui-pos-staff-inline {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+
+  .ui-pos-staff-inline .ui-team-tab {
+    justify-content: center;
+    padding: 5px 8px 5px 5px;
+    font-size: 0.74rem;
+  }
+
+  .ui-quick-action-row {
+    min-height: 46px;
+  }
+
   .band {
     padding: 76px 0;
   }
@@ -7645,7 +8259,7 @@ body.mobile-nav-open .site-nav .btn-nav {
   }
 
   .ui-cal-body {
-    height: 404px;
+    height: 400px;
   }
 
   .ui-cal-ev {
@@ -7902,11 +8516,11 @@ body.mobile-nav-open .site-nav .btn-nav {
     width: 100%;
     max-height: 92dvh;
     border-radius: 22px 22px 0 0;
-    padding: 12px 20px calc(32px + env(safe-area-inset-bottom));
+    padding: 12px 20px calc(28px + env(safe-area-inset-bottom));
     border-bottom: 0;
     border-left: 0;
     border-right: 0;
-    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.65), 0 96px 0 96px #121316;
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.65), 0 140px 0 140px #121316;
     animation: sheetSlideUp 280ms var(--ease-atelier);
   }
 
