@@ -526,46 +526,107 @@
               </div>
 
               <div class="google-stage-visual">
-                <!-- Vue classement local (étapes 0, 1, 2) — finition Google / Apple -->
+                <!-- Vue classement local + mini-carte vectorielle (étapes 0, 1, 2) -->
                 <div id="google-rank-view" class="google-rank-view">
-                  <div class="google-search-bar" aria-hidden="true">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <!-- Barre de recherche locale à statut dynamique (sans double bloc Atelier 24) -->
+                  <div class="google-search-bar">
+                    <svg class="google-search-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <span class="google-search-query">salon de coiffure autour de moi</span>
-                    <span class="google-search-pin">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    </span>
+                    <span id="google-status-badge" class="google-status-badge is-outside tnum">Hors Top 3</span>
                   </div>
 
-                  <div id="google-profile-card" class="google-profile-card">
-                    <div class="google-profile-top">
-                      <div class="google-profile-id">
-                        <strong class="google-salon-name" data-salon-name>Atelier 24</strong>
-                        <span class="google-salon-cat">Salon de coiffure · <em class="google-open-tag">Ouvert</em> · Paris 4e</span>
-                      </div>
-                      <span id="google-rank-pill" class="google-rank-pill tnum">5e position</span>
-                    </div>
-                    <div class="google-score-line">
-                      <strong id="google-score-num" class="google-score-big tnum">4,3</strong>
-                      <div class="google-stars-wrap" aria-hidden="true">
-                        <div class="google-stars-bg">★★★★★</div>
-                        <div id="google-stars-fill" class="google-stars-fill" style="width: 86%;">★★★★★</div>
-                      </div>
-                      <span id="google-reviews-count" class="google-reviews-count tnum">(34 avis)</span>
-                      <span id="google-reviews-gain" class="google-reviews-gain tnum" hidden>+152 avis</span>
+                  <!-- Mini-carte vectorielle de quartier interactive -->
+                  <div id="google-mini-map" class="gmap-frame" role="region" aria-label="Carte locale interactive des 5 salons du quartier">
+                    <div id="google-map-camera" class="gmap-camera" data-zoom-step="0">
+                      <svg class="gmap-svg" viewBox="0 0 460 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <!-- Fond pierre chaude -->
+                        <rect width="460" height="150" fill="#F4F3EE"/>
+                        <!-- Pâtés de maisons doux -->
+                        <g fill="#EAE8E1">
+                          <rect x="8" y="8" width="76" height="44" rx="5"/>
+                          <rect x="96" y="8" width="92" height="44" rx="5"/>
+                          <rect x="200" y="8" width="84" height="44" rx="5"/>
+                          <rect x="296" y="8" width="72" height="44" rx="5"/>
+                          <rect x="380" y="8" width="72" height="44" rx="5"/>
+                          <rect x="8" y="64" width="66" height="36" rx="5"/>
+                          <rect x="86" y="64" width="102" height="36" rx="5"/>
+                          <rect x="200" y="64" width="84" height="36" rx="5"/>
+                          <rect x="380" y="64" width="72" height="36" rx="5"/>
+                          <rect x="8" y="110" width="94" height="34" rx="5"/>
+                          <rect x="114" y="110" width="74" height="34" rx="5"/>
+                          <rect x="200" y="110" width="94" height="34" rx="5"/>
+                          <rect x="306" y="110" width="146" height="34" rx="5"/>
+                        </g>
+                        <!-- Espace vert discret du quartier -->
+                        <rect x="296" y="64" width="72" height="36" rx="7" fill="#E2EFE7"/>
+                        <circle cx="316" cy="78" r="5" fill="#CFE4D7"/>
+                        <circle cx="344" cy="85" r="6" fill="#CFE4D7"/>
+                        <circle cx="354" cy="74" r="3.5" fill="#CFE4D7"/>
+                        <!-- Réseau de rues blanches fines -->
+                        <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+                          <path d="M 0 58 L 460 58" stroke-width="6"/>
+                          <path d="M 0 105 L 460 105" stroke-width="4.5"/>
+                          <path d="M 194 0 L 194 150" stroke-width="5.5"/>
+                          <path d="M 290 0 L 290 150" stroke-width="4"/>
+                          <path d="M 88 0 L 82 150" stroke-width="3.5"/>
+                          <path d="M 374 0 L 374 150" stroke-width="3.5"/>
+                          <path d="M 0 132 Q 160 106 310 58 T 460 22" stroke-width="2.2" opacity="0.72"/>
+                        </g>
+                      </svg>
+
+                      <!-- 5 marqueurs interactifs synchronisés au classement -->
+                      <button type="button" class="gmap-pin is-peer" data-salon-id="rivoli" style="left: 18%; top: 26%;" aria-label="Salon Rivoli, 4,8 étoiles" aria-pressed="false">
+                        <span class="gmap-pin-dot" aria-hidden="true"></span>
+                        <span class="gmap-pin-score tnum">4,8 <span class="google-star-gold" aria-hidden="true">★</span></span>
+                        <span class="gmap-pin-tip">Salon Rivoli</span>
+                      </button>
+
+                      <button type="button" class="gmap-pin is-peer" data-salon-id="parc" style="left: 81%; top: 26%;" aria-label="Maison du Parc, 4,6 étoiles" aria-pressed="false">
+                        <span class="gmap-pin-dot" aria-hidden="true"></span>
+                        <span class="gmap-pin-score tnum">4,6 <span class="google-star-gold" aria-hidden="true">★</span></span>
+                        <span class="gmap-pin-tip">Maison du Parc</span>
+                      </button>
+
+                      <button type="button" class="gmap-pin is-peer" data-salon-id="lumiere" style="left: 21%; top: 76%;" aria-label="Studio Lumière, 4,5 étoiles" aria-pressed="false">
+                        <span class="gmap-pin-dot" aria-hidden="true"></span>
+                        <span class="gmap-pin-score tnum">4,5 <span class="google-star-gold" aria-hidden="true">★</span></span>
+                        <span class="gmap-pin-tip">Studio Lumière</span>
+                      </button>
+
+                      <button type="button" class="gmap-pin is-peer" data-salon-id="hair" style="left: 80%; top: 76%;" aria-label="L'Atelier Hair, 4,4 étoiles" aria-pressed="false">
+                        <span class="gmap-pin-dot" aria-hidden="true"></span>
+                        <span class="gmap-pin-score tnum">4,4 <span class="google-star-gold" aria-hidden="true">★</span></span>
+                        <span class="gmap-pin-tip">L'Atelier Hair</span>
+                      </button>
+
+                      <button id="google-target-pin" type="button" class="gmap-pin is-target is-stage-0" data-salon-id="target" style="left: 51%; top: 50%;" aria-label="Atelier 24, votre salon" aria-pressed="false">
+                        <span class="gmap-pin-halo" aria-hidden="true"></span>
+                        <span class="gmap-pin-brand" data-salon-name>Atelier 24</span>
+                        <span id="google-pin-score" class="gmap-pin-score tnum">4,3 <span class="google-star-gold" aria-hidden="true">★</span></span>
+                      </button>
                     </div>
                   </div>
 
-                  <div class="google-local-list" aria-label="Simulation de classement local Salon de coiffure à proximité">
+                  <!-- Classement local animé autour de la ligne Top 3 Google -->
+                  <div class="google-local-list" aria-label="Simulation de classement local autour du Top 3 Google">
                     <div class="google-list-track">
-                      <div id="google-moving-row" class="google-rank-row is-target">
+                      <div class="google-top3-divider" aria-hidden="true">
+                        <span class="google-top3-line"></span>
+                        <span class="google-top3-label">TOP 3 GOOGLE<span class="google-top3-ext"> · VISIBLE SANS SCROLL</span></span>
+                        <span class="google-top3-line"></span>
+                      </div>
+
+                      <div id="google-moving-row" class="google-rank-row is-target" data-salon-id="target" tabindex="0" role="button" aria-label="Mettre en évidence Atelier 24 sur la carte">
                         <span id="google-row-pos" class="google-row-pos tnum">#5</span>
                         <span class="google-row-main">
                           <strong class="google-row-name" data-salon-name>Atelier 24</strong>
                           <span id="google-row-sub" class="google-row-sub tnum">À 120 m · 34 avis</span>
+                          <span id="google-row-gain" class="google-row-gain tnum" hidden>+78</span>
                         </span>
                         <span id="google-row-rating" class="tnum google-row-score"><span class="google-row-val">4,3</span> <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
-                      <div class="google-rank-row is-anon" data-anon-row="0">
+
+                      <div class="google-rank-row is-anon" data-anon-row="0" data-salon-id="rivoli" tabindex="0" role="button" aria-label="Mettre en évidence Salon Rivoli sur la carte">
                         <span class="google-row-pos tnum">#1</span>
                         <span class="google-row-main">
                           <span class="google-row-name">Salon Rivoli</span>
@@ -573,7 +634,8 @@
                         </span>
                         <span class="tnum anon-score">4,8 <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
-                      <div class="google-rank-row is-anon" data-anon-row="1">
+
+                      <div class="google-rank-row is-anon" data-anon-row="1" data-salon-id="parc" tabindex="0" role="button" aria-label="Mettre en évidence Maison du Parc sur la carte">
                         <span class="google-row-pos tnum">#2</span>
                         <span class="google-row-main">
                           <span class="google-row-name">Maison du Parc</span>
@@ -581,7 +643,8 @@
                         </span>
                         <span class="tnum anon-score">4,6 <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
-                      <div class="google-rank-row is-anon" data-anon-row="2">
+
+                      <div class="google-rank-row is-anon" data-anon-row="2" data-salon-id="lumiere" tabindex="0" role="button" aria-label="Mettre en évidence Studio Lumière sur la carte">
                         <span class="google-row-pos tnum">#3</span>
                         <span class="google-row-main">
                           <span class="google-row-name">Studio Lumière</span>
@@ -589,7 +652,8 @@
                         </span>
                         <span class="tnum anon-score">4,5 <span class="google-star-gold" aria-hidden="true">★</span></span>
                       </div>
-                      <div class="google-rank-row is-anon" data-anon-row="3">
+
+                      <div class="google-rank-row is-anon" data-anon-row="3" data-salon-id="hair" tabindex="0" role="button" aria-label="Mettre en évidence L'Atelier Hair sur la carte">
                         <span class="google-row-pos tnum">#4</span>
                         <span class="google-row-main">
                           <span class="google-row-name">L'Atelier Hair</span>
@@ -599,17 +663,58 @@
                       </div>
                     </div>
                   </div>
+
+                  <!-- Bandeau d'impact synthétique en 3 indicateurs -->
+                  <div class="google-impact-strip" aria-label="Impact local estimé à cette étape">
+                    <div class="google-impact-kpi">
+                      <span class="google-impact-lbl">Position locale</span>
+                      <strong id="google-kpi-pos" class="google-impact-val tnum nowrap">5e</strong>
+                    </div>
+                    <div class="google-impact-kpi">
+                      <span class="google-impact-lbl">Note &amp; volume</span>
+                      <strong id="google-kpi-score" class="google-impact-val tnum nowrap">4,3 <span class="google-star-gold" aria-hidden="true">★</span> · 34</strong>
+                    </div>
+                    <div class="google-impact-kpi">
+                      <span class="google-impact-lbl">Gain d'avis</span>
+                      <strong id="google-kpi-gain" class="google-impact-val tnum nowrap">Base</strong>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Étape 3 : Boucle d'écoute à chaud (compacte, jamais coupée sur mobile) -->
+                <!-- Étape 4 / 4 : Prise de pouls interactive + connecteur SVG en Y -->
                 <div id="google-loop-view" class="google-loop-view" hidden>
                   <div class="pulse-origin">
-                    <span class="pulse-origin-label">Prise de pouls immédiate après l'encaissement</span>
-                    <strong>Comment s'est passée votre visite chez <span data-salon-name>Atelier 24</span>&nbsp;?</strong>
+                    <div class="pulse-origin-top">
+                      <span class="pulse-origin-label">Prise de pouls immédiate après l'encaissement</span>
+                      <span id="pulse-rating-badge" class="pulse-rating-badge is-positive tnum nowrap">5 / 5 <span class="google-star-gold" aria-hidden="true">★</span></span>
+                    </div>
+                    <strong class="pulse-origin-q">Comment s'est passée votre visite chez <span data-salon-name>Atelier 24</span>&nbsp;?</strong>
+
+                    <div class="pulse-stars-row" role="radiogroup" aria-label="Simuler la note laissée par le client">
+                      <button type="button" class="pulse-star-btn is-lit" data-pulse-star="1" role="radio" aria-checked="false" aria-label="Tester 1 étoile sur 5">★</button>
+                      <button type="button" class="pulse-star-btn is-lit" data-pulse-star="2" role="radio" aria-checked="false" aria-label="Tester 2 étoiles sur 5">★</button>
+                      <button type="button" class="pulse-star-btn is-lit" data-pulse-star="3" role="radio" aria-checked="false" aria-label="Tester 3 étoiles sur 5">★</button>
+                      <button type="button" class="pulse-star-btn is-lit" data-pulse-star="4" role="radio" aria-checked="false" aria-label="Tester 4 étoiles sur 5">★</button>
+                      <button type="button" class="pulse-star-btn is-lit is-picked" data-pulse-star="5" role="radio" aria-checked="true" aria-label="Tester 5 étoiles sur 5">★</button>
+                    </div>
+                    <span class="pulse-stars-hint">Touchez une étoile pour tester le parcours</span>
+                  </div>
+
+                  <!-- Connecteur vectoriel SVG en Y dynamique -->
+                  <div id="pulse-y-wrap" class="pulse-y-wrap is-left" aria-hidden="true">
+                    <svg class="pulse-y-svg" viewBox="0 0 400 48" preserveAspectRatio="none">
+                      <!-- Tracé de base gris fin -->
+                      <path class="pulse-y-base" d="M 200 0 L 200 16 C 200 32, 100 20, 100 47"/>
+                      <path class="pulse-y-base" d="M 200 0 L 200 16 C 200 32, 300 20, 300 47"/>
+                      <!-- Branche active gauche (4-5 ★ -> Google) -->
+                      <path class="pulse-y-active is-branch-left" d="M 200 0 L 200 16 C 200 32, 100 20, 100 47"/>
+                      <!-- Branche active droite (1-3 ★ -> Retour privé) -->
+                      <path class="pulse-y-active is-branch-right" d="M 200 0 L 200 16 C 200 32, 300 20, 300 47"/>
+                    </svg>
                   </div>
 
                   <div class="pulse-branches">
-                    <div class="pulse-branch is-positive">
+                    <div id="pulse-branch-google" class="pulse-branch is-positive is-active">
                       <div class="pulse-branch-head">
                         <span class="pulse-branch-stars tnum">4 – 5 <span class="google-star-gold" aria-hidden="true">★</span></span>
                         <span class="pulse-branch-tag is-emerald">Client ravi</span>
@@ -618,7 +723,7 @@
                       <p>Accès direct à votre fiche Google pendant que l'expérience est fraîche.</p>
                     </div>
 
-                    <div class="pulse-branch is-care">
+                    <div id="pulse-branch-private" class="pulse-branch is-care is-dim">
                       <div class="pulse-branch-head">
                         <span class="pulse-branch-stars tnum">1 – 3 <span class="google-star-gold" aria-hidden="true">★</span></span>
                         <span class="pulse-branch-tag">Client mitigé</span>
@@ -626,6 +731,12 @@
                       <h4>Retour privé vers le gérant</h4>
                       <p>Écoute interne immédiate pour comprendre et rattraper la relation.</p>
                     </div>
+                  </div>
+
+                  <!-- Pied de synthèse dynamique aligné sur le bandeau d'impact -->
+                  <div id="pulse-consequence" class="pulse-consequence is-positive">
+                    <span class="pulse-consequence-dot" aria-hidden="true"></span>
+                    <span id="pulse-consequence-text">Fiche Google ouverte en 1 tap · Avis publié en moins de 20&nbsp;s</span>
                   </div>
                 </div>
               </div>

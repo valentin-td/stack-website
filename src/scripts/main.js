@@ -33,10 +33,14 @@ const GOOGLE_STEPS = [
     title: 'Des clients ravis qui oublient de laisser un avis',
     desc: 'Vos clients sortent ravis mais oublient Google une fois rentrés. Votre fiche reste sous-exposée.',
     rank: 5,
-    rankLabel: '5e position',
+    posShort: '5e',
+    statusText: 'Hors Top 3',
+    statusClass: 'is-outside',
+    zoomStep: 0,
     rating: 4.3,
     reviews: 34,
-    gainLabel: '',
+    rowGain: '',
+    kpiGain: 'Base',
     targetSlot: 4,
     anonSlots: [0, 1, 2, 3],
     anonRanks: [1, 2, 3, 4],
@@ -47,10 +51,14 @@ const GOOGLE_STEPS = [
     title: 'Les avis récents font grimper votre note chaque semaine',
     desc: 'En sollicitant le client après le passage en caisse, vos avis décollent et dépassent vos voisins.',
     rank: 2,
-    rankLabel: '2e position',
+    posShort: '2e',
+    statusText: 'Top 3 local',
+    statusClass: 'is-top3',
+    zoomStep: 1,
     rating: 4.7,
     reviews: 112,
-    gainLabel: '+78 avis',
+    rowGain: '+78',
+    kpiGain: '+78\u00A0avis',
     targetSlot: 1,
     anonSlots: [0, 2, 3, 4],
     anonRanks: [1, 3, 4, 5],
@@ -61,10 +69,14 @@ const GOOGLE_STEPS = [
     title: 'Votre salon passe en haut des recherches locales',
     desc: 'Note solide et avis récents : vous captez les clients du quartier depuis Google, sans commission.',
     rank: 1,
-    rankLabel: '1re position',
+    posShort: '1re',
+    statusText: '1re position',
+    statusClass: 'is-first',
+    zoomStep: 2,
     rating: 4.9,
     reviews: 186,
-    gainLabel: '+152 avis',
+    rowGain: '+152',
+    kpiGain: '+152\u00A0avis',
     targetSlot: 0,
     anonSlots: [1, 2, 3, 4],
     anonRanks: [2, 3, 4, 5],
@@ -75,10 +87,14 @@ const GOOGLE_STEPS = [
     title: 'Un dialogue direct avec chaque client qui sort du fauteuil',
     desc: 'Client ravi : accès Google en 1 tap. Client mitigé : retour privé transmis au gérant en interne.',
     rank: 1,
-    rankLabel: '1re position',
+    posShort: '1re',
+    statusText: '1re position',
+    statusClass: 'is-first',
+    zoomStep: 2,
     rating: 4.9,
     reviews: 186,
-    gainLabel: '+152 avis',
+    rowGain: '+152',
+    kpiGain: '+152\u00A0avis',
     targetSlot: 0,
     anonSlots: [1, 2, 3, 4],
     anonRanks: [2, 3, 4, 5],
@@ -749,7 +765,7 @@ function initComptaScrolly() {
 }
 
 /* --------------------------------------------------------------------------
-   ACTE 3 — Visibilité locale Google (4 étapes strictes, 0 valeur bloquée)
+   ACTE 3 — Visibilité locale Google (Carte SVG + Top 3 + Impact 3 KPI + Écoute Y)
    -------------------------------------------------------------------------- */
 function initGoogleScrolly() {
   const runwayEl = document.getElementById('google-runway');
@@ -759,17 +775,31 @@ function initGoogleScrolly() {
   const rankView = document.getElementById('google-rank-view');
   const loopView = document.getElementById('google-loop-view');
 
-  const profileCard = document.getElementById('google-profile-card');
-  const scoreNum = document.getElementById('google-score-num');
-  const starsFill = document.getElementById('google-stars-fill');
-  const reviewsCount = document.getElementById('google-reviews-count');
-  const reviewsGain = document.getElementById('google-reviews-gain');
-  const rankPill = document.getElementById('google-rank-pill');
+  const statusBadge = document.getElementById('google-status-badge');
+  const mapCamera = document.getElementById('google-map-camera');
+  const targetPin = document.getElementById('google-target-pin');
+  const pinScore = document.getElementById('google-pin-score');
+  const mapPins = Array.from(document.querySelectorAll('#google-mini-map [data-salon-id]'));
+
   const movingRow = document.getElementById('google-moving-row');
   const rowPos = document.getElementById('google-row-pos');
   const rowSub = document.getElementById('google-row-sub');
+  const rowGain = document.getElementById('google-row-gain');
   const rowRating = document.getElementById('google-row-rating');
   const anonRows = Array.from(document.querySelectorAll('[data-anon-row]'));
+  const allRows = Array.from(document.querySelectorAll('.google-list-track [data-salon-id]'));
+
+  const kpiPos = document.getElementById('google-kpi-pos');
+  const kpiScore = document.getElementById('google-kpi-score');
+  const kpiGain = document.getElementById('google-kpi-gain');
+
+  const pulseStars = Array.from(document.querySelectorAll('[data-pulse-star]'));
+  const pulseBadge = document.getElementById('pulse-rating-badge');
+  const pulseYWrap = document.getElementById('pulse-y-wrap');
+  const pulseBranchGoogle = document.getElementById('pulse-branch-google');
+  const pulseBranchPrivate = document.getElementById('pulse-branch-private');
+  const pulseConsequence = document.getElementById('pulse-consequence');
+  const pulseConsequenceText = document.getElementById('pulse-consequence-text');
 
   const stepTimeEl = document.getElementById('google-step-time');
   const stepTitleEl = document.getElementById('google-step-title');
@@ -785,52 +815,140 @@ function initGoogleScrolly() {
   let scoreGuard = null;
   let animRunId = 0;
 
-  function getRowHeight() {
-    // Correspond au pixel près aux hauteurs CSS + 6px de gap uniforme (zéro collision #1/#2)
-    return window.innerWidth < 1024 ? 42 : 44;
+  // Sélection / survol bidirectionnel carte <-> classement
+  let selectedSalonId = null;
+  let hoveredSalonId = null;
+
+  function renderHighlight() {
+    const activeId = hoveredSalonId || selectedSalonId;
+    mapPins.forEach((pin) => {
+      const id = pin.dataset.salonId;
+      const isHi = Boolean(activeId && id === activeId);
+      pin.classList.toggle('is-highlighted', isHi);
+      pin.setAttribute('aria-pressed', selectedSalonId === id ? 'true' : 'false');
+    });
+    allRows.forEach((row) => {
+      const id = row.dataset.salonId;
+      const isHi = Boolean(activeId && id === activeId);
+      row.classList.toggle('is-highlighted', isHi);
+    });
+  }
+
+  function toggleSalonSelection(id) {
+    selectedSalonId = selectedSalonId === id ? null : id;
+    hoveredSalonId = null;
+    renderHighlight();
+  }
+
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+
+  mapPins.forEach((pin) => {
+    const id = pin.dataset.salonId;
+    pin.addEventListener('click', () => toggleSalonSelection(id));
+    if (canHover) {
+      pin.addEventListener('mouseenter', () => {
+        hoveredSalonId = id;
+        renderHighlight();
+      });
+      pin.addEventListener('mouseleave', () => {
+        if (hoveredSalonId === id) {
+          hoveredSalonId = null;
+          renderHighlight();
+        }
+      });
+    }
+  });
+
+  allRows.forEach((row) => {
+    const id = row.dataset.salonId;
+    row.addEventListener('click', () => toggleSalonSelection(id));
+    row.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        toggleSalonSelection(id);
+      }
+    });
+    if (canHover) {
+      row.addEventListener('mouseenter', () => {
+        hoveredSalonId = id;
+        renderHighlight();
+      });
+      row.addEventListener('mouseleave', () => {
+        if (hoveredSalonId === id) {
+          hoveredSalonId = null;
+          renderHighlight();
+        }
+      });
+    }
+  });
+
+  // Coordonnées exactes en pixels des 5 emplacements autour de la ligne "TOP 3 GOOGLE"
+  function getSlotYs() {
+    return window.innerWidth < 1024
+      ? [0, 39, 78, 133, 172]
+      : [0, 43, 86, 146, 189];
   }
 
   function applyRankChrome(state) {
-    if (rankPill) {
-      rankPill.textContent = state.rankLabel;
-      rankPill.classList.toggle('is-first', state.rank === 1);
+    if (statusBadge) {
+      statusBadge.textContent = state.statusText;
+      statusBadge.classList.remove('is-outside', 'is-top3', 'is-first');
+      statusBadge.classList.add(state.statusClass);
     }
-    if (profileCard) {
-      profileCard.classList.toggle('is-winner', state.rank === 1);
+    if (mapCamera) {
+      mapCamera.dataset.zoomStep = String(state.zoomStep);
     }
-    if (reviewsGain) {
-      if (state.gainLabel) {
-        reviewsGain.textContent = state.gainLabel;
-        reviewsGain.hidden = false;
-      } else {
-        reviewsGain.hidden = true;
-      }
+    if (targetPin) {
+      targetPin.classList.remove('is-stage-0', 'is-stage-1', 'is-stage-2');
+      targetPin.classList.add(`is-stage-${state.zoomStep}`);
     }
     if (rowPos) rowPos.textContent = `#${state.rank}`;
+    if (rowGain) {
+      if (state.rowGain) {
+        rowGain.textContent = state.rowGain;
+        rowGain.hidden = false;
+      } else {
+        rowGain.hidden = true;
+      }
+    }
+    if (kpiPos) {
+      kpiPos.textContent = state.posShort;
+      kpiPos.classList.toggle('is-emerald', state.rank === 1);
+    }
+    if (kpiGain) {
+      kpiGain.textContent = state.kpiGain;
+      kpiGain.classList.toggle('is-emerald', Boolean(state.rowGain));
+    }
   }
 
   function applyScoreNumbers(ratingVal, reviewsVal) {
     const ratingStr = formatMontantFr(ratingVal, 1);
     const revInt = Math.round(reviewsVal);
-    if (scoreNum) scoreNum.textContent = ratingStr;
-    if (starsFill) starsFill.style.width = `${(ratingVal / 5) * 100}%`;
-    if (reviewsCount) reviewsCount.textContent = `(${revInt} avis)`;
     if (rowSub) rowSub.textContent = `À 120 m · ${revInt} avis`;
     if (rowRating) {
       rowRating.innerHTML = `<span class="google-row-val">${ratingStr}</span> <span class="google-star-gold" aria-hidden="true">★</span>`;
     }
+    if (pinScore) {
+      pinScore.innerHTML = `${ratingStr} <span class="google-star-gold" aria-hidden="true">★</span>`;
+    }
+    if (kpiScore) {
+      kpiScore.innerHTML = `${ratingStr} <span class="google-star-gold" aria-hidden="true">★</span> · ${revInt}`;
+    }
   }
 
   function applyRowPositions(state) {
-    const rh = getRowHeight();
+    const slotYs = getSlotYs();
     if (movingRow) {
-      movingRow.style.transform = `translate3d(0, ${state.targetSlot * rh}px, 0)`;
+      const y = slotYs[state.targetSlot] ?? 0;
+      movingRow.style.transform = `translate3d(0, ${y}px, 0)`;
+      movingRow.classList.toggle('is-top3', state.rank <= 3 && state.rank > 1);
       movingRow.classList.toggle('is-winner', state.rank === 1);
     }
     anonRows.forEach((row, idx) => {
       const slot = state.anonSlots[idx] ?? idx;
       const rankNum = state.anonRanks[idx] ?? idx + 1;
-      row.style.transform = `translate3d(0, ${slot * rh}px, 0)`;
+      const y = slotYs[slot] ?? 0;
+      row.style.transform = `translate3d(0, ${y}px, 0)`;
       const posEl = row.querySelector('.google-row-pos');
       if (posEl) posEl.textContent = `#${rankNum}`;
     });
@@ -846,7 +964,6 @@ function initGoogleScrolly() {
       window.clearTimeout(scoreGuard);
       scoreGuard = null;
     }
-    // Toujours synchroniser instantanément les badges de rang et positions (source de vérité unique)
     applyRankChrome(state);
 
     // Sur mobile (< 1024px) ou reduced-motion : mise à jour atomique instantanée sans désynchro rAF
@@ -861,7 +978,7 @@ function initGoogleScrolly() {
     const fromReviews = curReviews;
     const toRating = state.rating;
     const toReviews = state.reviews;
-    const duration = 170;
+    const duration = 180;
     const t0 = performance.now();
 
     const tick = (now) => {
@@ -891,6 +1008,60 @@ function initGoogleScrolly() {
       }
     }, duration + 20);
   }
+
+  // Étape 4 / 4 : Prise de pouls interactive (1 à 5 ★ + connecteur en Y)
+  function applyPulseRating(ratingVal) {
+    const rating = clamp(Number(ratingVal) || 5, 1, 5);
+    const isPositive = rating >= 4;
+
+    pulseStars.forEach((btn) => {
+      const val = Number(btn.dataset.pulseStar);
+      btn.classList.toggle('is-lit', val <= rating);
+      btn.classList.toggle('is-picked', val === rating);
+      btn.setAttribute('aria-checked', val === rating ? 'true' : 'false');
+    });
+
+    if (pulseBadge) {
+      pulseBadge.innerHTML = `${rating} / 5 <span class="google-star-gold" aria-hidden="true">★</span>`;
+      pulseBadge.classList.toggle('is-positive', isPositive);
+      pulseBadge.classList.toggle('is-care', !isPositive);
+    }
+
+    if (pulseYWrap) {
+      pulseYWrap.classList.toggle('is-left', isPositive);
+      pulseYWrap.classList.toggle('is-right', !isPositive);
+    }
+
+    if (pulseBranchGoogle) {
+      pulseBranchGoogle.classList.toggle('is-active', isPositive);
+      pulseBranchGoogle.classList.toggle('is-dim', !isPositive);
+    }
+    if (pulseBranchPrivate) {
+      pulseBranchPrivate.classList.toggle('is-active', !isPositive);
+      pulseBranchPrivate.classList.toggle('is-dim', isPositive);
+    }
+
+    if (pulseConsequence) {
+      pulseConsequence.classList.toggle('is-positive', isPositive);
+      pulseConsequence.classList.toggle('is-care', !isPositive);
+    }
+    if (pulseConsequenceText) {
+      pulseConsequenceText.textContent = isPositive
+        ? 'Fiche Google ouverte en 1 tap · Avis publié en moins de 20\u00A0s'
+        : 'Alerte instantanée dans votre espace · Rappel client possible le jour même';
+    }
+  }
+
+  pulseStars.forEach((btn) => {
+    btn.addEventListener('click', () => applyPulseRating(btn.dataset.pulseStar));
+  });
+  if (pulseBranchGoogle) {
+    pulseBranchGoogle.addEventListener('click', () => applyPulseRating(5));
+  }
+  if (pulseBranchPrivate) {
+    pulseBranchPrivate.addEventListener('click', () => applyPulseRating(2));
+  }
+  applyPulseRating(5);
 
   function setStep(idx) {
     const target = clamp(Number(idx) || 0, 0, GOOGLE_STEPS.length - 1);
@@ -928,12 +1099,16 @@ function initGoogleScrolly() {
     if (stepTitleEl) stepTitleEl.textContent = state.title;
     if (stepDescEl) stepDescEl.textContent = state.desc;
     if (stepCountEl) stepCountEl.textContent = `${target + 1} / ${GOOGLE_STEPS.length}`;
+    if (progressFill) {
+      const pct = (target + 1) / GOOGLE_STEPS.length;
+      progressFill.style.transform = `scaleX(${pct})`;
+    }
   }
 
   const controller = bindHybridScrolly({
     runwayEl,
     chapters,
-    progressEl: progressFill,
+    progressEl: null,
     stepCount: 4,
     thresholds: [0.24, 0.50, 0.76],
     onStep: setStep
