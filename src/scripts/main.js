@@ -161,9 +161,9 @@ const PRICING_DATA = {
   },
   mensuel: {
     essentiel: {
-      price: formatMontantFr(49.17, 2),
-      unit: '\u00A0€/mois',
-      subline: `Facturation annuelle uniquement · ${formatEuroFr(590)}/an`
+      price: formatMontantFr(590, 0),
+      unit: '\u00A0€/an',
+      subline: `Soit ${formatEuroFr(49.17, 2)}/mois · Règlement en 1 fois`
     },
     pro: {
       price: formatMontantFr(69, 0),
@@ -2871,6 +2871,17 @@ function initPricingAndBillingToggle() {
       if (unitEl) unitEl.textContent = values.unit;
       if (subEl) subEl.textContent = values.subline;
     });
+
+    const essentielBadge = document.getElementById('essentiel-annual-badge');
+    if (essentielBadge) {
+      essentielBadge.hidden = safeMode !== 'mensuel';
+    }
+    const essentielCta = document.querySelector('[data-select-plan="essentiel"]');
+    if (essentielCta) {
+      essentielCta.textContent = safeMode === 'mensuel'
+        ? 'Choisir Essentiel (annuel)'
+        : 'Choisir Essentiel';
+    }
 
     if (typeof appState.updateRoiUi === 'function') appState.updateRoiUi();
     if (typeof appState.renderModalPlanBar === 'function') appState.renderModalPlanBar();
