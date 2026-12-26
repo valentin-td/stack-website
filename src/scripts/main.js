@@ -1236,43 +1236,234 @@ function initTourGallery() {
   });
 }
 
-/* Micro-interactions des 4 vues studio STACK (Agenda, Caisse + qty, Compta Bézier, Équipe switcher) */
+/* Micro-interactions 100% fonctionnelles des 4 vues vrai STACK + modales applicatives */
 function initProductUiInteractions() {
-  // 1. Agenda : filtre par collaborateur
+  const escapeHtml = (str) => String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  // 0. Contrôleur de modales applicatives internes STACK (zéro saut de scroll iOS)
+  const appModal = document.getElementById('stack-app-modal');
+  const appModalSheet = document.getElementById('stack-app-modal-sheet');
+  let lastTriggerEl = null;
+
+  function closeStackModal() {
+    if (!appModal || appModal.hidden) return;
+    appModal.hidden = true;
+    document.body.style.overflow = '';
+    if (appModalSheet) appModalSheet.innerHTML = '';
+    if (lastTriggerEl) {
+      safeFocus(lastTriggerEl);
+      lastTriggerEl = null;
+    }
+  }
+
+  function openStackModal({ templateId, html, compact = false, trigger = null }) {
+    if (!appModal || !appModalSheet) return;
+    lastTriggerEl = trigger || document.activeElement;
+    appModalSheet.classList.toggle('is-compact', compact);
+    appModalSheet.innerHTML = '';
+    if (templateId) {
+      const tpl = document.getElementById(templateId);
+      if (tpl && 'content' in tpl) {
+        appModalSheet.appendChild(tpl.content.cloneNode(true));
+      }
+    } else if (html) {
+      appModalSheet.innerHTML = html;
+    }
+    appModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    safeFocus(appModalSheet);
+    appModalSheet.querySelectorAll('[data-smodal-close]').forEach((btn) => {
+      btn.addEventListener('click', closeStackModal);
+    });
+  }
+
+  if (appModal) {
+    appModal.addEventListener('click', (e) => {
+      if (e.target === appModal) closeStackModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !appModal.hidden) closeStackModal();
+    });
+  }
+
+  // 1. AGENDA : Semaine/Jour, filtre collaborateur, fiche RDV -> Caisse, popup Nouveau RDV
   const filterBtns = Array.from(document.querySelectorAll('[data-agenda-filter]'));
-  const rdvCards = Array.from(document.querySelectorAll('[data-agenda-rdv]'));
+  const viewBtns = Array.from(document.querySelectorAll('[data-agenda-view]'));
+  const calShell = document.getElementById('ui-cal-shell');
+  const marCol = document.getElementById('ui-cal-col-mar');
   const countEl = document.getElementById('ui-agenda-count');
+  const openNewRdvBtn = document.getElementById('ui-open-new-rdv');
+
   const staffDisplayNames = {
     camille: 'Camille',
     chloe: 'Chloé',
     lucas: 'Lucas',
     sarah: 'Sarah'
   };
+  const staffColorClass = {
+    camille: 'is-blue',
+    chloe: 'is-sage',
+    lucas: 'is-amber',
+    sarah: 'is-rose'
+  };
+
+  let activeAgendaFilter = 'all';
+  let todayRdvTotal = 11;
+
+  function applyAgendaFilter(staff) {
+    activeAgendaFilter = staff || 'all';
+    filterBtns.forEach((b) => {
+      const active = b.dataset.agendaFilter === activeAgendaFilter;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const cards = Array.from(document.querySelectorAll('[data-agenda-rdv]'));
+    let matchCount = 0;
+    cards.forEach((card) => {
+      const match = activeAgendaFilter === 'all' || card.dataset.staff === activeAgendaFilter;
+      card.classList.toggle('is-dimmed', !match);
+      card.classList.toggle('is-highlighted', activeAgendaFilter !== 'all' && match);
+      if (match) matchCount += 1;
+    });
+    if (countEl) {
+      countEl.textContent = activeAgendaFilter === 'all'
+        ? `${todayRdvTotal} RDV aujourd\u2019hui`
+        : `${matchCount} créneaux · ${staffDisplayNames[activeAgendaFilter] || ''}`;
+    }
+  }
 
   filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyAgendaFilter(btn.dataset.agendaFilter || 'all'));
+  });
+
+  viewBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const staff = btn.dataset.agendaFilter || 'all';
-      filterBtns.forEach((b) => {
+      const mode = btn.dataset.agendaView === 'day' ? 'day' : 'week';
+      viewBtns.forEach((b) => {
         const active = b === btn;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      let matchCount = 0;
-      rdvCards.forEach((card) => {
-        const match = staff === 'all' || card.dataset.staff === staff;
-        card.classList.toggle('is-dimmed', !match);
-        card.classList.toggle('is-highlighted', staff !== 'all' && match);
-        if (match) matchCount += 1;
-      });
-      if (countEl) {
-        countEl.textContent = staff === 'all'
-          ? '11 RDV aujourd\u2019hui'
-          : `${matchCount} créneaux · ${staffDisplayNames[staff] || ''}`;
-      }
+      if (calShell) calShell.classList.toggle('is-day-mode', mode === 'day');
     });
   });
 
-  // 2. Caisse : 6 tuiles cliquables, catégories, contrôles quantité (− 1 +), modes paiement, T600
+  const NEW_RDV_SERVICES = {
+    coupe: { label: 'Shampoing, coupe & brushing', duration: 60, price: 55, itemKey: 'coupe' },
+    balayage: { label: 'Balayage signature & soin', duration: 150, price: 145, itemKey: 'balayage' },
+    coloration: { label: 'Coloration racines & brushing', duration: 90, price: 78, itemKey: 'coloration' },
+    degrade: { label: 'Dégradé américain & barbe', duration: 45, price: 42, itemKey: 'coupe' }
+  };
+
+  function addMinutesToTime(hhmm, mins) {
+    const [h, m] = hhmm.split(':').map(Number);
+    const total = h * 60 + m + mins;
+    const eh = String(Math.floor(total / 60)).padStart(2, '0');
+    const em = String(total % 60).padStart(2, '0');
+    return `${eh}:${em}`;
+  }
+
+  if (openNewRdvBtn) {
+    openNewRdvBtn.addEventListener('click', () => {
+      openStackModal({ templateId: 'tpl-modal-new-rdv', trigger: openNewRdvBtn });
+      const form = document.getElementById('smodal-rdv-form');
+      const clientInput = document.getElementById('smodal-rdv-client');
+      const staffSel = document.getElementById('smodal-rdv-staff');
+      const serviceSel = document.getElementById('smodal-rdv-service');
+      const timeSel = document.getElementById('smodal-rdv-time');
+      const durationInput = document.getElementById('smodal-rdv-duration');
+
+      const recapService = document.getElementById('smodal-rdv-recap-service');
+      const recapPrice = document.getElementById('smodal-rdv-recap-price');
+      const recapClient = document.getElementById('smodal-rdv-recap-client');
+      const recapStaff = document.getElementById('smodal-rdv-recap-staff');
+      const recapSlot = document.getElementById('smodal-rdv-recap-slot');
+      const recapTotal = document.getElementById('smodal-rdv-recap-total');
+
+      function syncRdvRecap() {
+        const svc = NEW_RDV_SERVICES[serviceSel?.value] || NEW_RDV_SERVICES.coupe;
+        const t = timeSel?.value || '13:00';
+        const endT = addMinutesToTime(t, svc.duration);
+        const clientName = (clientInput?.value || '').trim() || 'Client de passage';
+        const staffKey = staffSel?.value || 'camille';
+
+        if (durationInput) durationInput.value = `${svc.duration} min`;
+        if (recapService) recapService.textContent = svc.label;
+        if (recapPrice) recapPrice.textContent = formatEuroFr(svc.price, 2);
+        if (recapClient) recapClient.textContent = clientName;
+        if (recapStaff) recapStaff.textContent = staffDisplayNames[staffKey] || 'Camille';
+        if (recapSlot) recapSlot.textContent = `${t} \u2192 ${endT} (${svc.duration} min)`;
+        if (recapTotal) recapTotal.textContent = formatEuroFr(svc.price, 2);
+      }
+
+      appModalSheet?.querySelectorAll('[data-rdv-preset-client]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (clientInput) clientInput.value = chip.dataset.rdvPresetClient || 'Sophie M.';
+          syncRdvRecap();
+        });
+      });
+
+      [clientInput, staffSel, serviceSel, timeSel].forEach((el) => {
+        if (el) {
+          el.addEventListener('input', syncRdvRecap);
+          el.addEventListener('change', syncRdvRecap);
+        }
+      });
+      syncRdvRecap();
+
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const svc = NEW_RDV_SERVICES[serviceSel?.value] || NEW_RDV_SERVICES.coupe;
+          const t = timeSel?.value || '13:00';
+          const clientName = (clientInput?.value || '').trim() || 'Sophie M.';
+          const staffKey = staffSel?.value || 'camille';
+          const topMap = { '10:30': 68, '13:00': 192, '16:30': 304 };
+          const topPx = topMap[t] ?? 192;
+
+          if (marCol) {
+            const existingAdded = marCol.querySelector(`[data-rdv-added="${t}"]`);
+            if (existingAdded) existingAdded.remove();
+            else todayRdvTotal += 1;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `ui-cal-ev ${staffColorClass[staffKey] || 'is-blue'}`;
+            btn.setAttribute('data-agenda-rdv', '');
+            btn.setAttribute('data-rdv-added', t);
+            btn.dataset.staff = staffKey;
+            btn.dataset.rdvClient = clientName;
+            btn.dataset.rdvService = svc.label;
+            btn.dataset.rdvItem = svc.itemKey;
+            btn.dataset.rdvTime = t;
+            btn.dataset.rdvDuration = `${svc.duration} min`;
+            btn.dataset.rdvPrice = String(svc.price);
+            btn.dataset.rdvStatus = 'Acompte réglé';
+            btn.style.top = `${topPx}px`;
+            btn.style.minHeight = '54px';
+            btn.innerHTML = `
+              <span class="ui-cal-ev-line1">
+                <span class="ui-cal-ev-time tnum">${escapeHtml(t)}</span>
+                <strong>${escapeHtml(svc.label)}</strong>
+                <span class="ui-cal-badge is-new">Nouveau</span>
+              </span>
+              <span class="ui-cal-ev-line2">${escapeHtml(clientName)} · ${escapeHtml(staffDisplayNames[staffKey] || 'Camille')}</span>
+            `;
+            marCol.appendChild(btn);
+          }
+
+          applyAgendaFilter('all');
+          closeStackModal();
+        });
+      }
+    });
+  }
+
+  // 2. CAISSE : collaborateur actif, catalogue + recherche live, ticket #418, Historique & Confirmation
   const POS_CATALOG = {
     coupe: { name: 'Shampoing, coupe & brushing', meta: 'Prestation · 60\u00A0min', price: 55 },
     balayage: { name: 'Balayage signature & soin', meta: 'Prestation · 150\u00A0min', price: 145 },
@@ -1282,27 +1473,77 @@ function initProductUiInteractions() {
     huile: { name: 'Huile brillante 100\u00A0ml', meta: 'Stock \u22121 auto', price: 28 }
   };
 
-  const ticketQty = { coupe: 1, soin: 1 };
+  let ticketQty = { coupe: 1, soin: 1 };
+  let activeTicketClient = 'Julie M.';
+  let activeTicketStaff = 'Camille';
+  let activeTicketNum = 418;
+  let payMode = 't600';
+  let activePosCat = 'all';
+  let activePosKind = 'all';
+
+  const ticketHistory = [
+    { num: '#417', client: 'Claire D.', staff: 'Sarah', mode: 'Carte T600', total: 145, time: '10:50' },
+    { num: '#416', client: 'Thomas B.', staff: 'Lucas', mode: 'Espèces', total: 42, time: '10:15' },
+    { num: '#415', client: 'Élodie R.', staff: 'Camille', mode: 'Carte T600', total: 78, time: '09:40' }
+  ];
+
   const ticketLinesEl = document.getElementById('ui-ticket-lines');
   const subtotalValEl = document.getElementById('ui-ticket-subtotal-val');
   const totalValEl = document.getElementById('ui-ticket-total-val');
   const payBtn = document.getElementById('ui-caisse-pay-btn');
+  const ticketClientNameEl = document.getElementById('ui-ticket-client-name');
+  const ticketInitialsEl = document.getElementById('ui-ticket-initials');
+  const ticketStaffEl = document.getElementById('ui-ticket-staff-name');
+  const ticketNumEl = document.getElementById('ui-ticket-num');
+  const posSearchInput = document.getElementById('ui-pos-search-input');
+  const openHistoryBtn = document.getElementById('ui-open-tickets-history');
+
+  const caisseStaffBtns = Array.from(document.querySelectorAll('[data-caisse-staff]'));
   const itemBtns = Array.from(document.querySelectorAll('[data-caisse-item]'));
   const modeBtns = Array.from(document.querySelectorAll('[data-caisse-mode]'));
   const catBtns = Array.from(document.querySelectorAll('[data-pos-cat]'));
   const kindBtns = Array.from(document.querySelectorAll('[data-pos-kind]'));
   const tileCards = Array.from(document.querySelectorAll('[data-pos-cat-item]'));
 
-  let payMode = 't600';
-  let sendTimer = null;
+  function getInitials(name) {
+    const parts = String(name || 'JM').trim().split(/\s+/);
+    return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
+  }
 
-  function renderCaisseTicket() {
-    let subtotal = 0;
+  function setCaisseStaff(staffName) {
+    activeTicketStaff = staffName || 'Camille';
+    if (ticketStaffEl) ticketStaffEl.textContent = activeTicketStaff;
+    caisseStaffBtns.forEach((b) => {
+      const active = b.dataset.caisseStaff === activeTicketStaff;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  caisseStaffBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setCaisseStaff(btn.dataset.caisseStaff || 'Camille'));
+  });
+
+  function computeTicketTotals() {
     const keys = Object.keys(POS_CATALOG).filter((k) => (ticketQty[k] || 0) > 0);
     if (keys.length === 0) {
       ticketQty.coupe = 1;
       keys.push('coupe');
     }
+    let subtotal = 0;
+    keys.forEach((k) => { subtotal += POS_CATALOG[k].price * ticketQty[k]; });
+    const rest = Math.max(0, subtotal - 16.5);
+    return { keys, subtotal, rest };
+  }
+
+  function renderCaisseTicket() {
+    const { keys, subtotal, rest } = computeTicketTotals();
+    const formattedRest = formatEuroFr(rest, 2);
+
+    if (ticketClientNameEl) ticketClientNameEl.textContent = activeTicketClient;
+    if (ticketInitialsEl) ticketInitialsEl.textContent = getInitials(activeTicketClient);
+    if (ticketStaffEl) ticketStaffEl.textContent = activeTicketStaff;
+    if (ticketNumEl) ticketNumEl.textContent = `#${activeTicketNum}`;
 
     if (ticketLinesEl) {
       ticketLinesEl.innerHTML = keys
@@ -1310,7 +1551,6 @@ function initProductUiInteractions() {
           const item = POS_CATALOG[key];
           const qty = ticketQty[key];
           const lineTotal = item.price * qty;
-          subtotal += lineTotal;
           return `
             <div class="ui-ticket-row" data-ticket-line="${key}">
               <strong class="ui-ticket-row-title">${item.name}</strong>
@@ -1329,12 +1569,7 @@ function initProductUiInteractions() {
           `;
         })
         .join('');
-    } else {
-      keys.forEach((k) => { subtotal += POS_CATALOG[k].price * ticketQty[k]; });
     }
-
-    const rest = Math.max(0, subtotal - 16.5);
-    const formattedRest = formatEuroFr(rest, 2);
 
     if (subtotalValEl) subtotalValEl.textContent = formatEuroFr(subtotal, 2);
     if (totalValEl) totalValEl.textContent = formattedRest;
@@ -1349,7 +1584,7 @@ function initProductUiInteractions() {
       });
     });
 
-    if (payBtn && !payBtn.classList.contains('is-sent')) {
+    if (payBtn) {
       const prefix = payMode === 't600'
         ? 'Encaisser sur T600'
         : payMode === 'especes'
@@ -1359,6 +1594,69 @@ function initProductUiInteractions() {
             : 'Encaisser par carte cadeau';
       payBtn.innerHTML = `${prefix} · <span id="ui-caisse-btn-amount" class="tnum nowrap">${formattedRest}</span>`;
     }
+  }
+
+  // Clic sur une carte RDV de l'agenda -> Fiche RDV + Ouvrir en caisse
+  if (calShell) {
+    calShell.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-agenda-rdv]');
+      if (!card) return;
+      const client = card.dataset.rdvClient || 'Julie M.';
+      const service = card.dataset.rdvService || 'Shampoing, coupe & brushing';
+      const staffKey = card.dataset.staff || 'camille';
+      const staffLabel = staffDisplayNames[staffKey] || 'Camille';
+      const time = card.dataset.rdvTime || '09:30';
+      const duration = card.dataset.rdvDuration || '60 min';
+      const price = Number(card.dataset.rdvPrice || 55);
+      const status = card.dataset.rdvStatus || 'Acompte réglé';
+      const itemKey = card.dataset.rdvItem || 'coupe';
+
+      openStackModal({
+        compact: true,
+        trigger: card,
+        html: `
+          <div class="smodal-head">
+            <div class="smodal-head-left">
+              <span class="ui-icon-badge is-mint" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <div>
+                <h3 id="stack-app-modal-title" class="smodal-title">${escapeHtml(client)}</h3>
+                <p class="smodal-sub">${escapeHtml(time)} · ${escapeHtml(duration)} · ${escapeHtml(staffLabel)}</p>
+              </div>
+            </div>
+            <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="smodal-card">
+            <div class="smodal-meta-list">
+              <div class="smodal-meta-row"><span>Prestation</span><strong>${escapeHtml(service)}</strong></div>
+              <div class="smodal-meta-row"><span>Coiffeur</span><strong>${escapeHtml(staffLabel)}</strong></div>
+              <div class="smodal-meta-row"><span>Statut</span><span class="smodal-tag is-mint">${escapeHtml(status)}</span></div>
+            </div>
+            <div class="smodal-total-line">
+              <span>Montant prestation</span>
+              <strong class="tnum nowrap">${formatEuroFr(price, 2)}</strong>
+            </div>
+          </div>
+          <div class="smodal-actions" style="margin-top:12px;">
+            <button type="button" class="smodal-btn-secondary" data-smodal-close>Fermer</button>
+            <button id="smodal-open-in-caisse" type="button" class="smodal-btn-primary">Ouvrir en caisse &rarr;</button>
+          </div>
+        `
+      });
+
+      document.getElementById('smodal-open-in-caisse')?.addEventListener('click', () => {
+        activeTicketClient = client;
+        ticketQty = { [POS_CATALOG[itemKey] ? itemKey : 'coupe']: 1 };
+        const matchedStaff = ['Camille', 'Lucas', 'Sarah'].includes(staffLabel) ? staffLabel : 'Camille';
+        setCaisseStaff(matchedStaff);
+        renderCaisseTicket();
+        closeStackModal();
+        document.getElementById('tab-caisse')?.click();
+      });
+    });
   }
 
   if (ticketLinesEl) {
@@ -1383,41 +1681,51 @@ function initProductUiInteractions() {
     btn.addEventListener('click', () => {
       const key = btn.dataset.caisseItem;
       if (!key || !POS_CATALOG[key]) return;
-      if ((ticketQty[key] || 0) > 0) {
-        delete ticketQty[key];
-      } else {
-        ticketQty[key] = 1;
-      }
+      if ((ticketQty[key] || 0) > 0) delete ticketQty[key];
+      else ticketQty[key] = 1;
       renderCaisseTicket();
     });
   });
 
-  function applyPosFilter(cat) {
-    catBtns.forEach((b) => {
-      const active = b.dataset.posCat === cat;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
+  function applyPosFilters() {
+    const q = (posSearchInput?.value || '').trim().toLowerCase();
     tileCards.forEach((card) => {
-      card.hidden = cat !== 'all' && card.dataset.posCatItem !== cat;
+      const cat = card.dataset.posCatItem || '';
+      const haystack = (card.dataset.posSearch || card.textContent || '').toLowerCase();
+      const kindMatch = activePosKind === 'revente' ? cat === 'revente' : true;
+      const catMatch = activePosCat === 'all' || cat === activePosCat;
+      const searchMatch = !q || haystack.includes(q);
+      card.hidden = !(kindMatch && catMatch && searchMatch);
     });
   }
 
   catBtns.forEach((btn) => {
-    btn.addEventListener('click', () => applyPosFilter(btn.dataset.posCat || 'all'));
+    btn.addEventListener('click', () => {
+      activePosCat = btn.dataset.posCat || 'all';
+      catBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      applyPosFilters();
+    });
   });
 
   kindBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const kind = btn.dataset.posKind || 'all';
+      activePosKind = btn.dataset.posKind || 'all';
       kindBtns.forEach((b) => {
         const active = b === btn;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      applyPosFilter(kind === 'revente' ? 'revente' : 'all');
+      applyPosFilters();
     });
   });
+
+  if (posSearchInput) {
+    posSearchInput.addEventListener('input', applyPosFilters);
+  }
 
   modeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1431,89 +1739,517 @@ function initProductUiInteractions() {
     });
   });
 
+  if (openHistoryBtn) {
+    openHistoryBtn.addEventListener('click', () => {
+      openStackModal({
+        compact: true,
+        trigger: openHistoryBtn,
+        html: `
+          <div class="smodal-head">
+            <div class="smodal-head-left">
+              <span class="ui-icon-badge is-sky" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
+              <div>
+                <h3 id="stack-app-modal-title" class="smodal-title">Historique tickets</h3>
+                <p class="smodal-sub">Derniers encaissements de Mardi 14</p>
+              </div>
+            </div>
+            <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="smodal-card">
+            <div class="smodal-list">
+              ${ticketHistory.slice(0, 5).map((t) => `
+                <div class="smodal-list-row">
+                  <div>
+                    <strong>${escapeHtml(t.num)} · ${escapeHtml(t.client)}</strong>
+                    <span>${escapeHtml(t.time)} · ${escapeHtml(t.staff)} · ${escapeHtml(t.mode)}</span>
+                  </div>
+                  <strong class="is-emerald tnum nowrap">${formatEuroFr(t.total, 2)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="smodal-actions" style="margin-top:12px;">
+            <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
+          </div>
+        `
+      });
+    });
+  }
+
   if (payBtn) {
     payBtn.addEventListener('click', () => {
-      if (sendTimer) window.clearTimeout(sendTimer);
-      payBtn.classList.add('is-sent');
-      payBtn.textContent = payMode === 't600'
-        ? 'Envoyé au T600 ✓'
-        : 'Encaissement validé ✓';
-      sendTimer = window.setTimeout(() => {
-        payBtn.classList.remove('is-sent');
+      const { rest } = computeTicketTotals();
+      const modeLabel = payMode === 't600'
+        ? 'Carte T600'
+        : payMode === 'especes'
+          ? 'Espèces'
+          : payMode === 'cheque'
+            ? 'Chèque'
+            : 'Carte cadeau';
+      const paidNum = `#${activeTicketNum}`;
+      ticketHistory.unshift({
+        num: paidNum,
+        client: activeTicketClient,
+        staff: activeTicketStaff,
+        mode: modeLabel,
+        total: rest,
+        time: 'À l\u2019instant'
+      });
+
+      openStackModal({
+        compact: true,
+        trigger: payBtn,
+        html: `
+          <div class="smodal-done-state">
+            <span class="ui-icon-badge is-mint is-lg" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <h3 id="stack-app-modal-title" class="smodal-done-title">Encaissement validé · ${formatEuroFr(rest, 2)}</h3>
+            <p class="smodal-done-desc">Ticket ${escapeHtml(paidNum)} (${escapeHtml(activeTicketClient)} · ${escapeHtml(modeLabel)}) réglé. Stock mis à jour automatiquement et écoute client programmée.</p>
+            <div class="smodal-actions" style="width:100%; justify-content:center; margin-top:4px;">
+              <button type="button" class="smodal-btn-secondary" data-smodal-close>Fermer</button>
+              <button id="smodal-new-ticket-btn" type="button" class="smodal-btn-primary">Nouveau ticket</button>
+            </div>
+          </div>
+        `
+      });
+
+      document.getElementById('smodal-new-ticket-btn')?.addEventListener('click', () => {
+        activeTicketNum += 1;
+        activeTicketClient = 'Julie M.';
+        ticketQty = { coupe: 1, soin: 1 };
+        setCaisseStaff('Camille');
         renderCaisseTicket();
-        sendTimer = null;
-      }, 1800);
+        closeStackModal();
+      });
     });
   }
 
   renderCaisseTicket();
 
-  // 3. Compta : toggle courbe Bézier cubique lisse (12 mois | 30 jours)
+  // 3. COMPTA : KPI dynamiques, courbe interactive 12m/30j/7j à points cliquables, Actions rapides & Clôture Z
+  const comptaState = {
+    ca: 61377,
+    depenses: 26604,
+    zHistory: [
+      { day: 'Mar 14', gap: '0,00\u00A0€ écart', total: 1250 },
+      { day: 'Sam 11', gap: '0,00\u00A0€ écart', total: 1640 },
+      { day: 'Ven 10', gap: '0,00\u00A0€ écart', total: 1180 }
+    ]
+  };
+
+  function syncComptaKpis() {
+    const net = comptaState.ca - comptaState.depenses;
+    const marge = Math.max(0, Math.round((net / comptaState.ca) * 100));
+    const caEl = document.getElementById('ui-kpi-ca');
+    const depEl = document.getElementById('ui-kpi-depenses');
+    const netEl = document.getElementById('ui-kpi-net');
+    const margeEl = document.getElementById('ui-kpi-marge');
+    if (caEl) caEl.textContent = formatEuroFr(comptaState.ca, 0);
+    if (depEl) depEl.textContent = formatEuroFr(comptaState.depenses, 0);
+    if (netEl) netEl.textContent = `+${formatEuroFr(net, 0)}`;
+    if (margeEl) margeEl.textContent = `${marge}\u00A0%`;
+  }
+
+  const COMPTA_CHARTS = {
+    '12m': {
+      line: 'M 16 92 C 72 95, 118 76, 150 68 C 198 56, 238 42, 286 52 C 334 62, 372 78, 416 54 C 462 32, 502 28, 544 16',
+      area: 'M 16 92 C 72 95, 118 76, 150 68 C 198 56, 238 42, 286 52 C 334 62, 372 78, 416 54 C 462 32, 502 28, 544 16 L 544 124 L 16 124 Z',
+      yAxis: ['8\u00A0k€', '4\u00A0k€', '0\u00A0€'],
+      points: [
+        { short: 'Jan', full: 'Janv. 2026', val: 3120, x: 16, y: 92 },
+        { short: 'Avr', full: 'Avril 2026', val: 4630, x: 150, y: 68 },
+        { short: 'Juil', full: 'Juil. 2026', val: 5840, x: 286, y: 52 },
+        { short: 'Oct', full: 'Oct. 2026', val: 5720, x: 416, y: 54 },
+        { short: 'Déc', full: 'Déc. 2026', val: 8108, x: 544, y: 16 }
+      ],
+      defaultIndex: 4
+    },
+    '30d': {
+      line: 'M 16 86 C 95 76, 148 56, 192 60 C 260 66, 315 44, 368 42 C 440 40, 495 28, 544 20',
+      area: 'M 16 86 C 95 76, 148 56, 192 60 C 260 66, 315 44, 368 42 C 440 40, 495 28, 544 20 L 544 124 L 16 124 Z',
+      yAxis: ['2,5\u00A0k€', '1,2\u00A0k€', '0\u00A0€'],
+      points: [
+        { short: 'Sem. 1', full: 'Semaine 1', val: 1420, x: 16, y: 86 },
+        { short: 'Sem. 2', full: 'Semaine 2', val: 1890, x: 192, y: 60 },
+        { short: 'Sem. 3', full: 'Semaine 3', val: 1980, x: 368, y: 42 },
+        { short: 'Sem. 4', full: 'Semaine 4', val: 2140, x: 544, y: 20 }
+      ],
+      defaultIndex: 3
+    },
+    '7d': {
+      line: 'M 16 94 C 82 84, 128 72, 192 64 C 262 56, 312 68, 368 48 C 442 26, 496 24, 544 18',
+      area: 'M 16 94 C 82 84, 128 72, 192 64 C 262 56, 312 68, 368 48 C 442 26, 496 24, 544 18 L 544 124 L 16 124 Z',
+      yAxis: ['1,8\u00A0k€', '900\u00A0€', '0\u00A0€'],
+      points: [
+        { short: 'Mar', full: 'Mardi 14', val: 940, x: 16, y: 94 },
+        { short: 'Mer', full: 'Mercredi 15', val: 1210, x: 192, y: 64 },
+        { short: 'Ven', full: 'Vendredi 17', val: 1420, x: 368, y: 48 },
+        { short: 'Sam', full: 'Samedi 18', val: 1640, x: 544, y: 18 }
+      ],
+      defaultIndex: 3
+    }
+  };
+
   const chartBtns = Array.from(document.querySelectorAll('[data-compta-range]'));
   const linePath = document.getElementById('ui-compta-line');
   const areaPath = document.getElementById('ui-compta-area');
-  const dotEl = document.getElementById('ui-compta-dot');
-  const haloEl = document.getElementById('ui-compta-dot-halo');
+  const guideEl = document.getElementById('ui-compta-guide');
+  const pointsWrap = document.getElementById('ui-compta-points');
   const axisEl = document.getElementById('ui-compta-axis');
   const yAxisEl = document.getElementById('ui-chart-yaxis');
   const peakEl = document.getElementById('ui-chart-peak');
 
-  const COMPTA_CHARTS = {
-    '12m': {
-      line: 'M 10 98 C 75 94, 120 74, 185 64 C 245 54, 290 78, 355 62 C 425 46, 480 34, 548 16',
-      area: 'M 10 98 C 75 94, 120 74, 185 64 C 245 54, 290 78, 355 62 C 425 46, 480 34, 548 16 L 548 124 L 10 124 Z',
-      dotX: '548',
-      dotY: '16',
-      axis: ['Jan', 'Avr', 'Juil', 'Oct', 'Déc'],
-      yAxis: ['8\u00A0k€', '4\u00A0k€', '0\u00A0€'],
-      peakHtml: `Déc. · <strong>${formatEuroFr(8108, 0)}</strong>`
-    },
-    '30d': {
-      line: 'M 10 88 C 90 80, 155 58, 230 66 C 305 74, 385 44, 465 36 C 505 32, 528 26, 548 20',
-      area: 'M 10 88 C 90 80, 155 58, 230 66 C 305 74, 385 44, 465 36 C 505 32, 528 26, 548 20 L 548 124 L 10 124 Z',
-      dotX: '548',
-      dotY: '20',
-      axis: ['Sem. 1', 'Sem. 2', 'Sem. 3', 'Sem. 4'],
-      yAxis: ['2,5\u00A0k€', '1,2\u00A0k€', '0\u00A0€'],
-      peakHtml: `Sem. 4 · <strong>${formatEuroFr(2140, 0)}</strong>`
+  let activeComptaRange = '12m';
+
+  function selectComptaPoint(rangeKey, ptIdx) {
+    const data = COMPTA_CHARTS[rangeKey] || COMPTA_CHARTS['12m'];
+    const pt = data.points[ptIdx] || data.points[data.points.length - 1];
+    if (guideEl) {
+      guideEl.style.left = `${((pt.x / 560) * 100).toFixed(2)}%`;
+      guideEl.style.top = `${((pt.y / 144) * 100).toFixed(2)}%`;
     }
-  };
+    if (peakEl) {
+      peakEl.innerHTML = `${pt.full}&nbsp;: <strong>${formatEuroFr(pt.val, 0)}</strong>`;
+    }
+    pointsWrap?.querySelectorAll('.ui-chart-pt-btn').forEach((b, i) => {
+      b.classList.toggle('is-active', i === ptIdx);
+      b.setAttribute('aria-pressed', i === ptIdx ? 'true' : 'false');
+    });
+    axisEl?.querySelectorAll('.ui-chart-axis-btn').forEach((b, i) => {
+      b.classList.toggle('is-active', i === ptIdx);
+    });
+  }
+
+  function renderComptaChart(rangeKey) {
+    activeComptaRange = COMPTA_CHARTS[rangeKey] ? rangeKey : '12m';
+    const data = COMPTA_CHARTS[activeComptaRange];
+    if (linePath) linePath.setAttribute('d', data.line);
+    if (areaPath) areaPath.setAttribute('d', data.area);
+    if (yAxisEl) yAxisEl.innerHTML = data.yAxis.map((v) => `<span>${v}</span>`).join('');
+
+    if (pointsWrap) {
+      pointsWrap.innerHTML = data.points
+        .map((pt, idx) => `
+          <button type="button" class="ui-chart-pt-btn${idx === data.defaultIndex ? ' is-active' : ''}" data-chart-pt="${idx}" style="left:${((pt.x / 560) * 100).toFixed(2)}%; top:${((pt.y / 144) * 100).toFixed(2)}%;" aria-label="${pt.full} : ${formatEuroFr(pt.val, 0)}" aria-pressed="${idx === data.defaultIndex ? 'true' : 'false'}">
+            <span class="ui-chart-pt-dot" aria-hidden="true"></span>
+          </button>
+        `)
+        .join('');
+      pointsWrap.querySelectorAll('[data-chart-pt]').forEach((ptBtn) => {
+        const idx = Number(ptBtn.dataset.chartPt);
+        ptBtn.addEventListener('click', () => selectComptaPoint(activeComptaRange, idx));
+        ptBtn.addEventListener('mouseenter', () => selectComptaPoint(activeComptaRange, idx));
+      });
+    }
+
+    if (axisEl) {
+      axisEl.innerHTML = data.points
+        .map((pt, idx) => `<button type="button" class="ui-chart-axis-btn${idx === data.defaultIndex ? ' is-active' : ''}" data-chart-axis="${idx}">${pt.short}</button>`)
+        .join('');
+      axisEl.querySelectorAll('[data-chart-axis]').forEach((axBtn) => {
+        axBtn.addEventListener('click', () => selectComptaPoint(activeComptaRange, Number(axBtn.dataset.chartAxis)));
+      });
+    }
+
+    selectComptaPoint(activeComptaRange, data.defaultIndex);
+  }
 
   chartBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const key = btn.dataset.comptaRange === '30d' ? '30d' : '12m';
-      const data = COMPTA_CHARTS[key];
+      const key = btn.dataset.comptaRange || '12m';
       chartBtns.forEach((b) => {
         const active = b === btn;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      if (linePath) linePath.setAttribute('d', data.line);
-      if (areaPath) areaPath.setAttribute('d', data.area);
-      const htmlDot = document.getElementById('ui-compta-dot-html');
-      if (htmlDot) {
-        htmlDot.style.left = `${((Number(data.dotX) / 560) * 100).toFixed(2)}%`;
-        htmlDot.style.top = `${((Number(data.dotY) / 144) * 100).toFixed(2)}%`;
-      }
-      if (dotEl) {
-        dotEl.setAttribute('cx', data.dotX);
-        dotEl.setAttribute('cy', data.dotY);
-      }
-      if (haloEl) {
-        haloEl.setAttribute('cx', data.dotX);
-        haloEl.setAttribute('cy', data.dotY);
-      }
-      if (peakEl) peakEl.innerHTML = data.peakHtml;
-      if (yAxisEl) yAxisEl.innerHTML = data.yAxis.map((v) => `<span>${v}</span>`).join('');
-      if (axisEl) {
-        axisEl.innerHTML = data.axis
-          .map((lbl, i) => `<span${i === data.axis.length - 1 ? ' class="is-active"' : ''}>${lbl}</span>`)
-          .join('');
+      renderComptaChart(key);
+    });
+  });
+  renderComptaChart('12m');
+
+  // Popups Actions rapides Compta + bouton Exporter
+  function openExportModal(trigger) {
+    openStackModal({
+      compact: true,
+      trigger,
+      html: `
+        <div class="smodal-head">
+          <div class="smodal-head-left">
+            <span class="ui-icon-badge is-sky" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </span>
+            <div>
+              <h3 id="stack-app-modal-title" class="smodal-title">Exports FEC &amp; Bilan PDF</h3>
+              <p class="smodal-sub">Envoi automatique le 1er de chaque mois à 08:00</p>
+            </div>
+          </div>
+          <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="smodal-card">
+          <div class="smodal-list">
+            <div class="smodal-list-row">
+              <div><strong>Bilan mensuel PDF</strong><span>Recettes CB, espèces, acomptes et TVA</span></div>
+              <span class="smodal-tag is-mint">Prêt</span>
+            </div>
+            <div class="smodal-list-row">
+              <div><strong>Fichier FEC comptable</strong><span>Import direct cabinet d'expertise</span></div>
+              <span class="smodal-tag is-mint">Prêt</span>
+            </div>
+          </div>
+          <div class="smodal-mint-banner">
+            <span>Bilan PDF + Fichier FEC prêts pour votre comptable.</span>
+          </div>
+        </div>
+        <div class="smodal-actions" style="margin-top:12px;">
+          <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
+        </div>
+      `
+    });
+  }
+
+  document.getElementById('ui-compta-export-btn')?.addEventListener('click', (e) => openExportModal(e.currentTarget));
+
+  document.querySelectorAll('[data-compta-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.comptaAction;
+      if (action === 'export') {
+        openExportModal(btn);
+      } else if (action === 'expense') {
+        openStackModal({
+          compact: true,
+          trigger: btn,
+          html: `
+            <div class="smodal-head">
+              <div class="smodal-head-left">
+                <span class="ui-icon-badge is-amber" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </span>
+                <div>
+                  <h3 id="stack-app-modal-title" class="smodal-title">Nouvelle dépense</h3>
+                  <p class="smodal-sub">Mise à jour instantanée du résultat net</p>
+                </div>
+              </div>
+              <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <form id="smodal-expense-form" class="smodal-card" novalidate>
+              <div class="smodal-field">
+                <label for="smodal-exp-vendor">Fournisseur</label>
+                <input id="smodal-exp-vendor" type="text" class="smodal-input" value="Grossiste Soins Pro" required>
+              </div>
+              <div class="smodal-field">
+                <label for="smodal-exp-amount">Montant TTC (€)</label>
+                <input id="smodal-exp-amount" type="number" class="smodal-input tnum" value="180" min="1" max="50000" required>
+              </div>
+              <div class="smodal-actions">
+                <button type="button" class="smodal-btn-secondary" data-smodal-close>Annuler</button>
+                <button type="submit" class="smodal-btn-primary">Enregistrer la dépense</button>
+              </div>
+            </form>
+          `
+        });
+        document.getElementById('smodal-expense-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = Math.max(0, Number(document.getElementById('smodal-exp-amount')?.value || 0));
+          if (val > 0) {
+            comptaState.depenses += Math.round(val);
+            syncComptaKpis();
+          }
+          closeStackModal();
+        });
+      } else if (action === 'ocr') {
+        openStackModal({
+          compact: true,
+          trigger: btn,
+          html: `
+            <div class="smodal-head">
+              <div class="smodal-head-left">
+                <span class="ui-icon-badge is-lavender" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+                <div>
+                  <h3 id="stack-app-modal-title" class="smodal-title">Scan IA de facture (OCR)</h3>
+                  <p class="smodal-sub">Lecture automatique du justificatif fournisseur</p>
+                </div>
+              </div>
+              <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="smodal-card">
+              <div class="smodal-meta-list">
+                <div class="smodal-meta-row"><span>Fournisseur</span><strong>Atelier Soins Pro</strong></div>
+                <div class="smodal-meta-row"><span>Montant TTC</span><strong class="tnum nowrap">432,00&nbsp;€</strong></div>
+                <div class="smodal-meta-row"><span>Catégorie</span><strong>Fournitures</strong></div>
+                <div class="smodal-meta-row"><span>Extraction IA</span><span class="smodal-tag is-mint">Validée</span></div>
+              </div>
+              <div class="smodal-actions">
+                <button type="button" class="smodal-btn-secondary" data-smodal-close>Fermer</button>
+                <button id="smodal-ocr-apply" type="button" class="smodal-btn-primary">Importer (+432&nbsp;€)</button>
+              </div>
+            </div>
+          `
+        });
+        document.getElementById('smodal-ocr-apply')?.addEventListener('click', () => {
+          comptaState.depenses += 432;
+          syncComptaKpis();
+          closeStackModal();
+        });
+      } else if (action === 'zlist') {
+        openStackModal({
+          compact: true,
+          trigger: btn,
+          html: `
+            <div class="smodal-head">
+              <div class="smodal-head-left">
+                <span class="ui-icon-badge is-mint" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </span>
+                <div>
+                  <h3 id="stack-app-modal-title" class="smodal-title">Clôtures Z &amp; Liasse mensuelle</h3>
+                  <p class="smodal-sub">Archives journalières rapprochées automatiquement</p>
+                </div>
+              </div>
+              <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="smodal-card">
+              <div class="smodal-list">
+                ${comptaState.zHistory.slice(0, 5).map((z) => `
+                  <div class="smodal-list-row">
+                    <div>
+                      <strong>${escapeHtml(z.day)}</strong>
+                      <span style="color:#059669; font-weight:600;">${escapeHtml(z.gap)}</span>
+                    </div>
+                    <strong class="tnum nowrap">+${formatEuroFr(z.total, 2)}</strong>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="smodal-actions" style="margin-top:12px;">
+              <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
+            </div>
+          `
+        });
       }
     });
   });
 
-  // 4. Équipe : sélecteur collaborateur dynamique (Camille / Lucas / Sarah)
+  // Popup Clôture de Caisse (Clôture Z — fond de caisse réaliste 150,00 € & comptage 287,50 €)
+  const openClotureBtn = document.getElementById('ui-open-cloture-z');
+  if (openClotureBtn) {
+    openClotureBtn.addEventListener('click', () => {
+      openStackModal({ templateId: 'tpl-modal-cloture-z', trigger: openClotureBtn });
+
+      const OPENING = 150;
+      const EXPECTED_CASH = 287.5;
+      const denoms = [
+        { val: 50, label: '50\u00A0€', qty: 3 },
+        { val: 20, label: '20\u00A0€', qty: 4 },
+        { val: 10, label: '10\u00A0€', qty: 3 },
+        { val: 5, label: '5\u00A0€', qty: 4 },
+        { val: 2, label: '2\u00A0€', qty: 3 },
+        { val: 1, label: '1\u00A0€', qty: 1 },
+        { val: 0.5, label: '0,50\u00A0€', qty: 1 }
+      ];
+
+      const denomsWrap = document.getElementById('smodal-z-denoms');
+      const countedEl = document.getElementById('smodal-z-counted');
+      const endEl = document.getElementById('smodal-z-end');
+      const netEl = document.getElementById('smodal-z-net');
+      const gapRow = document.getElementById('smodal-z-gap-row');
+      const gapVal = document.getElementById('smodal-z-gap-val');
+
+      function renderClotureZ() {
+        const total = denoms.reduce((acc, d) => acc + d.val * d.qty, 0);
+        const net = total - OPENING;
+        const gap = Math.round((total - EXPECTED_CASH) * 100) / 100;
+
+        if (denomsWrap) {
+          denomsWrap.innerHTML = denoms.map((d, idx) => `
+            <div class="smodal-denom-pill">
+              <strong class="tnum">${d.label}</strong>
+              <span class="smodal-denom-ctrl">
+                <button type="button" class="smodal-denom-btn" data-z-dec="${idx}" aria-label="Retirer ${d.label}">&minus;</button>
+                <span class="smodal-denom-qty tnum">${d.qty}</span>
+                <button type="button" class="smodal-denom-btn" data-z-inc="${idx}" aria-label="Ajouter ${d.label}">+</button>
+              </span>
+            </div>
+          `).join('');
+        }
+
+        if (countedEl) countedEl.textContent = formatEuroFr(total, 2);
+        if (endEl) endEl.textContent = formatEuroFr(total, 2);
+        if (netEl) netEl.textContent = `${net >= 0 ? '+' : '\u2212'}${formatEuroFr(Math.abs(net), 2)}`;
+        if (gapRow && gapVal) {
+          const isZero = Math.abs(gap) < 0.005;
+          gapRow.classList.toggle('is-ok', isZero);
+          gapRow.classList.toggle('is-diff', !isZero);
+          gapVal.textContent = isZero
+            ? '0,00\u00A0€ ✓'
+            : `${gap > 0 ? '+' : '\u2212'}${formatEuroFr(Math.abs(gap), 2)}`;
+        }
+        return { total, gap };
+      }
+
+      if (denomsWrap) {
+        denomsWrap.addEventListener('click', (e) => {
+          const dec = e.target.closest('[data-z-dec]');
+          const inc = e.target.closest('[data-z-inc]');
+          if (dec) {
+            const idx = Number(dec.dataset.zDec);
+            denoms[idx].qty = Math.max(0, denoms[idx].qty - 1);
+            renderClotureZ();
+          } else if (inc) {
+            const idx = Number(inc.dataset.zInc);
+            denoms[idx].qty = Math.min(25, denoms[idx].qty + 1);
+            renderClotureZ();
+          }
+        });
+      }
+
+      appModalSheet?.querySelectorAll('[data-z-send]').forEach((p) => {
+        p.addEventListener('click', () => {
+          appModalSheet.querySelectorAll('[data-z-send]').forEach((b) => {
+            const active = b === p;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        });
+      });
+
+      document.getElementById('smodal-z-confirm')?.addEventListener('click', () => {
+        const { gap } = renderClotureZ();
+        const isZero = Math.abs(gap) < 0.005;
+        const gapStr = isZero ? '0,00\u00A0€' : `${gap > 0 ? '+' : '\u2212'}${formatEuroFr(Math.abs(gap), 2)}`;
+        const bodyEl = document.getElementById('smodal-z-body');
+        const doneEl = document.getElementById('smodal-z-done');
+        const doneTitle = document.getElementById('smodal-z-done-title');
+        if (doneTitle) doneTitle.textContent = `Caisse clôturée · Z archivé à ${gapStr} d\u2019écart`;
+        if (bodyEl) bodyEl.hidden = true;
+        if (doneEl) doneEl.hidden = false;
+        comptaState.zHistory.unshift({
+          day: 'Mar 14 (clôturé)',
+          gap: `${gapStr} écart`,
+          total: 1250
+        });
+      });
+
+      renderClotureZ();
+    });
+  }
+
+  // 4. ÉQUIPE : sélecteur collaborateur + sous-onglets Vue d'ensemble / Planning / Primes + popups
+  const WEEK_DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
   const TEAM_PROFILES = {
     camille: {
       name: 'Camille Laurent',
@@ -1526,11 +2262,16 @@ function initProductUiInteractions() {
       caSub: '36\u00A0% du CA',
       rating: '4,9\u00A0/\u00A05',
       ratingSub: '18 avis',
-      hours: 'Mar – Sam · 09:30 – 19:00',
+      shift: '09:30–19:00',
+      days: [false, true, true, true, true, true, false],
       prestaTxt: '60\u00A0%',
       prestaW: '60%',
       prodTxt: '40\u00A0%',
       prodW: '40%',
+      prestaRate: '12\u00A0%',
+      prodRate: '15\u00A0%',
+      prestaPrime: formatEuroFr(176.1, 2),
+      prodPrime: formatEuroFr(117.4, 2),
       rates: '12\u00A0% presta · 15\u00A0% prod',
       primeTotal: formatEuroFr(293.5, 2)
     },
@@ -1545,11 +2286,16 @@ function initProductUiInteractions() {
       caSub: '28\u00A0% du CA',
       rating: '4,8\u00A0/\u00A05',
       ratingSub: '24 avis',
-      hours: 'Mar – Sam · 10:00 – 19:30',
+      shift: '10:00–19:30',
+      days: [false, true, true, true, true, true, false],
       prestaTxt: '72\u00A0%',
       prestaW: '72%',
       prodTxt: '28\u00A0%',
       prodW: '28%',
+      prestaRate: '10\u00A0%',
+      prodRate: '15\u00A0%',
+      prestaPrime: formatEuroFr(136.1, 2),
+      prodPrime: formatEuroFr(79.4, 2),
       rates: '10\u00A0% presta · 15\u00A0% prod',
       primeTotal: formatEuroFr(215.5, 2)
     },
@@ -1564,49 +2310,201 @@ function initProductUiInteractions() {
       caSub: '36\u00A0% du CA',
       rating: '4,9\u00A0/\u00A05',
       ratingSub: '21 avis',
-      hours: 'Mar – Sam · 09:30 – 18:30',
+      shift: '09:30–18:30',
+      days: [false, true, true, true, true, true, false],
       prestaTxt: '68\u00A0%',
       prestaW: '68%',
       prodTxt: '32\u00A0%',
       prodW: '32%',
+      prestaRate: '12\u00A0%',
+      prodRate: '15\u00A0%',
+      prestaPrime: formatEuroFr(218.7, 2),
+      prodPrime: formatEuroFr(128.6, 2),
       rates: '12\u00A0% presta · 15\u00A0% prod',
       primeTotal: formatEuroFr(347.3, 2)
     }
   };
 
+  let activeTeamKey = 'camille';
+  const weekGridEl = document.getElementById('ui-team-week-grid');
+
+  function renderTeamWeek() {
+    const m = TEAM_PROFILES[activeTeamKey];
+    if (!weekGridEl || !m) return;
+    weekGridEl.innerHTML = WEEK_DAYS.map((day, i) => {
+      const on = m.days[i];
+      return `
+        <button type="button" class="ui-day-btn${on ? '' : ' is-off'}" data-team-day="${i}" aria-pressed="${on ? 'true' : 'false'}">
+          <strong>${day}</strong>
+          <span class="ui-day-slot tnum">${on ? m.shift : 'Repos'}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  if (weekGridEl) {
+    weekGridEl.addEventListener('click', (e) => {
+      const dayBtn = e.target.closest('[data-team-day]');
+      if (!dayBtn) return;
+      const idx = Number(dayBtn.dataset.teamDay);
+      const m = TEAM_PROFILES[activeTeamKey];
+      if (!m || Number.isNaN(idx)) return;
+      m.days[idx] = !m.days[idx];
+      renderTeamWeek();
+    });
+  }
+
+  function renderTeamProfile(key) {
+    const m = TEAM_PROFILES[key];
+    if (!m) return;
+    activeTeamKey = key;
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const av = document.getElementById('ui-team-avatar');
+    if (av) { av.src = m.avatar; av.alt = `Portrait de ${m.name}`; }
+    setTxt('ui-team-name', m.name);
+    setTxt('ui-team-role', m.role);
+    setTxt('ui-team-contract', m.contract);
+    setTxt('ui-team-rdv', m.rdv);
+    setTxt('ui-team-rdv-sub', m.rdvSub);
+    setTxt('ui-team-ca', m.ca);
+    setTxt('ui-team-ca-sub', m.caSub);
+    setTxt('ui-team-rating', m.rating);
+    setTxt('ui-team-rating-sub', m.ratingSub);
+    setTxt('ui-team-act-presta', m.prestaTxt);
+    setTxt('ui-team-act-prod', m.prodTxt);
+    setTxt('ui-team-rates', m.rates);
+    setTxt('ui-team-prime-total', m.primeTotal);
+    setTxt('ui-primes-rates-line', `${m.prestaRate} prestations · ${m.prodRate} revente produits`);
+    setTxt('ui-prime-presta-rate', m.prestaRate);
+    setTxt('ui-prime-prod-rate', m.prodRate);
+    setTxt('ui-prime-presta-val', m.prestaPrime);
+    setTxt('ui-prime-prod-val', m.prodPrime);
+    setTxt('ui-prime-detail-total', m.primeTotal);
+
+    const bp = document.getElementById('ui-team-bar-presta');
+    const bpr = document.getElementById('ui-team-bar-prod');
+    if (bp) bp.style.width = m.prestaW;
+    if (bpr) bpr.style.width = m.prodW;
+    renderTeamWeek();
+  }
+
   const teamBtns = Array.from(document.querySelectorAll('[data-team-member]'));
   teamBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const m = TEAM_PROFILES[btn.dataset.teamMember];
-      if (!m) return;
+      const key = btn.dataset.teamMember || 'camille';
       teamBtns.forEach((b) => {
         const active = b === btn;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      const av = document.getElementById('ui-team-avatar');
-      if (av) { av.src = m.avatar; av.alt = `Portrait de ${m.name}`; }
-      setTxt('ui-team-name', m.name);
-      setTxt('ui-team-role', m.role);
-      setTxt('ui-team-contract', m.contract);
-      setTxt('ui-team-rdv', m.rdv);
-      setTxt('ui-team-rdv-sub', m.rdvSub);
-      setTxt('ui-team-ca', m.ca);
-      setTxt('ui-team-ca-sub', m.caSub);
-      setTxt('ui-team-rating', m.rating);
-      setTxt('ui-team-rating-sub', m.ratingSub);
-      setTxt('ui-team-hours', m.hours);
-      setTxt('ui-team-act-presta', m.prestaTxt);
-      setTxt('ui-team-act-prod', m.prodTxt);
-      setTxt('ui-team-rates', m.rates);
-      setTxt('ui-team-prime-total', m.primeTotal);
-      const bp = document.getElementById('ui-team-bar-presta');
-      const bpr = document.getElementById('ui-team-bar-prod');
-      if (bp) bp.style.width = m.prestaW;
-      if (bpr) bpr.style.width = m.prodW;
+      renderTeamProfile(key);
     });
   });
+
+  const subtabBtns = Array.from(document.querySelectorAll('[data-team-subtab]'));
+  const subpanels = Array.from(document.querySelectorAll('[data-team-panel]'));
+  subtabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.teamSubtab || 'overview';
+      subtabBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      subpanels.forEach((p) => {
+        p.hidden = p.dataset.teamPanel !== target;
+      });
+    });
+  });
+
+  document.getElementById('ui-open-schedule-modal')?.addEventListener('click', (e) => {
+    const m = TEAM_PROFILES[activeTeamKey];
+    openStackModal({
+      compact: true,
+      trigger: e.currentTarget,
+      html: `
+        <div class="smodal-head">
+          <div class="smodal-head-left">
+            <span class="ui-icon-badge is-mint" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <div>
+              <h3 id="stack-app-modal-title" class="smodal-title">Modifier l'emploi du temps</h3>
+              <p class="smodal-sub">${escapeHtml(m.name)}</p>
+            </div>
+          </div>
+          <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form id="smodal-schedule-form" class="smodal-card" novalidate>
+          <div class="smodal-field">
+            <label for="smodal-shift-select">Amplitude horaire journalière</label>
+            <select id="smodal-shift-select" class="smodal-select tnum">
+              <option value="09:00–18:30"${m.shift === '09:00–18:30' ? ' selected' : ''}>09:00 – 18:30</option>
+              <option value="09:30–19:00"${m.shift === '09:30–19:00' ? ' selected' : ''}>09:30 – 19:00</option>
+              <option value="10:00–19:30"${m.shift === '10:00–19:30' ? ' selected' : ''}>10:00 – 19:30</option>
+              <option value="09:30–18:30"${m.shift === '09:30–18:30' ? ' selected' : ''}>09:30 – 18:30</option>
+            </select>
+          </div>
+          <div class="smodal-actions">
+            <button type="button" class="smodal-btn-secondary" data-smodal-close>Annuler</button>
+            <button type="submit" class="smodal-btn-primary">Appliquer au planning</button>
+          </div>
+        </form>
+      `
+    });
+    document.getElementById('smodal-schedule-form')?.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const nextShift = document.getElementById('smodal-shift-select')?.value;
+      if (nextShift) {
+        TEAM_PROFILES[activeTeamKey].shift = nextShift;
+        renderTeamWeek();
+      }
+      closeStackModal();
+    });
+  });
+
+  document.getElementById('ui-open-payroll-modal')?.addEventListener('click', (e) => {
+    openStackModal({
+      compact: true,
+      trigger: e.currentTarget,
+      html: `
+        <div class="smodal-head">
+          <div class="smodal-head-left">
+            <span class="ui-icon-badge is-mint" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <div>
+              <h3 id="stack-app-modal-title" class="smodal-title">Aperçu export paie</h3>
+              <p class="smodal-sub">Primes calculées automatiquement · Prêt pour le comptable</p>
+            </div>
+          </div>
+          <button type="button" class="smodal-close" data-smodal-close aria-label="Fermer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="smodal-card">
+          <div class="smodal-list">
+            ${Object.values(TEAM_PROFILES).map((p) => `
+              <div class="smodal-list-row">
+                <div>
+                  <strong>${escapeHtml(p.name)}</strong>
+                  <span>${escapeHtml(p.rates)} · ${escapeHtml(p.contract)}</span>
+                </div>
+                <strong class="is-emerald tnum nowrap">${escapeHtml(p.primeTotal)}</strong>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="smodal-actions" style="margin-top:12px;">
+          <button type="button" class="smodal-btn-primary" data-smodal-close>Fermer</button>
+        </div>
+      `
+    });
+  });
+
+  renderTeamProfile('camille');
 }
 
 /* --------------------------------------------------------------------------
