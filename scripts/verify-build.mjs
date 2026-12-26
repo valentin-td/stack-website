@@ -41,28 +41,6 @@ const appleTouchPath = path.join(rootDir, 'public/apple-touch-icon.png');
 assert.ok(fs.existsSync(appleTouchPath), 'Icone Apple Touch manquante : public/apple-touch-icon.png');
 assert.deepEqual(readPngSize(appleTouchPath), { width: 180, height: 180 }, 'apple-touch-icon.png doit mesurer 180x180');
 
-const expectedTourSizes = {
-  'tour-agenda.png': { width: 1380, height: 907 },
-  'tour-caisse.png': { width: 1380, height: 909 },
-  'tour-compta.png': { width: 1380, height: 901 },
-  'tour-equipe.png': { width: 1110, height: 740 },
-  'tour-agenda-mobile.png': { width: 868, height: 750 },
-  'tour-caisse-mobile.png': { width: 560, height: 877 },
-  'tour-compta-mobile.png': { width: 840, height: 532 },
-  'tour-equipe-mobile.png': { width: 840, height: 552 }
-};
-
-for (const [fileName, exp] of Object.entries(expectedTourSizes)) {
-  const fullPath = path.join(rootDir, 'public/assets/tour', fileName);
-  assert.ok(fs.existsSync(fullPath), `Capture manquante : ${fileName}`);
-  const actual = readPngSize(fullPath);
-  assert.deepEqual(
-    actual,
-    exp,
-    `Dimensions inattendues pour ${fileName} : attendu ${exp.width}x${exp.height}, obtenu ${actual.width}x${actual.height}`
-  );
-}
-
 // 3. Build Vite MPA
 execSync('npm run build', { cwd: rootDir, stdio: 'inherit' });
 
@@ -87,15 +65,7 @@ const requiredFiles = [
   'assets/stack-client-mark.png',
   'assets/atelier24-banner.webp',
   'assets/og-stack.png',
-  'assets/t600-frame.png',
-  'assets/tour/tour-agenda.png',
-  'assets/tour/tour-caisse.png',
-  'assets/tour/tour-compta.png',
-  'assets/tour/tour-equipe.png',
-  'assets/tour/tour-agenda-mobile.png',
-  'assets/tour/tour-caisse-mobile.png',
-  'assets/tour/tour-compta-mobile.png',
-  'assets/tour/tour-equipe-mobile.png'
+  'assets/t600-frame.png'
 ];
 
 for (const relPath of requiredFiles) {
@@ -173,6 +143,11 @@ const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const indexForbiddenPatterns = [
   { label: 'Valentin', regex: /valentin/i },
   { label: 'Strasbourg', regex: /strasbourg/i },
+  { label: 'Controle Fiscal', regex: /contr[ôo]le\s+fiscal/i },
+  { label: 'Note 4,0 / 5', regex: /4,0\s*\/\s*5/ },
+  { label: 'Date 25 Dec', regex: /25\s*d[ée]c/i },
+  { label: 'Bouton Desactiver le compte', regex: /d[ée]sactiver\s+le\s+compte/i },
+  { label: 'Ancienne capture PNG tour', regex: /tour-(agenda|caisse|compta|equipe)\.png/i },
   { label: 'Maison Eclat', regex: /maison\s+[ée]clat/i },
   { label: '6 rue de la fouchere', regex: /fouchere/i },
   { label: 'Note 3,6', regex: /\b3,6\b/ },
@@ -240,7 +215,14 @@ for (const expected of [
   'Confirmer votre réservation',
   'Chiffrement SSL 256 bits',
   'Avec qui',
-  'tour-frame',
+  'id="panel-agenda"',
+  'id="panel-caisse"',
+  'id="panel-compta"',
+  'id="panel-equipe"',
+  'ui-agenda-view',
+  'ui-caisse-view',
+  'ui-compta-view',
+  'ui-equipe-view',
   'data-spotlight',
   '/assets/stack-client-mark.png',
   '/favicon.svg',

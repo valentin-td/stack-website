@@ -86,9 +86,6 @@ const TOUR_SCREENS = [
   {
     key: 'agenda',
     windowTitle: 'STACK — Agenda',
-    src: '/assets/tour/tour-agenda.png',
-    alt: 'Capture réelle de l’agenda STACK',
-    caption: '1 / 4 · Agenda — Planning collaborateurs et acomptes anti-lapin',
     highlights: [
       '<strong>Vue par collaborateur\u00A0:</strong> filtrez votre équipe en un tap ou bloquez une absence.',
       '<strong>Acomptes anti-lapin\u00A0:</strong> chaque réservation en ligne sécurisée verrouille le créneau.',
@@ -98,21 +95,15 @@ const TOUR_SCREENS = [
   {
     key: 'caisse',
     windowTitle: 'STACK — Caisse',
-    src: '/assets/tour/tour-caisse.png',
-    alt: 'Capture réelle de la caisse STACK',
-    caption: '2 / 4 · Caisse — Encaissement relié en direct au TPE T600',
     highlights: [
       '<strong>Acompte déjà déduit\u00A0:</strong> le reste à payer exact part sur le T600 en un tap.',
-      '<strong>Revente produits &amp; stocks\u00A0:</strong> scannez un produit, le stock se met à jour seul.',
+      '<strong>Revente produits &amp; stocks\u00A0:</strong> ajoutez un soin, le stock se met à jour seul.',
       '<strong>Tickets &amp; fidélité\u00A0:</strong> historique client et cartes cadeaux synchronisés.'
     ]
   },
   {
     key: 'compta',
     windowTitle: 'STACK — Comptabilité',
-    src: '/assets/tour/tour-compta.png',
-    alt: 'Capture réelle de la comptabilité STACK',
-    caption: '3 / 4 · Comptabilité — Clôture Z, bilan PDF et export FEC mensuel',
     highlights: [
       '<strong>Clôture Z à 0,00\u00A0€ d’écart\u00A0:</strong> CB, acomptes et espèces rapprochés sans tableur.',
       '<strong>Pilotage en direct\u00A0:</strong> chiffre d’affaires, dépenses et marge visibles à l’instant.',
@@ -122,9 +113,6 @@ const TOUR_SCREENS = [
   {
     key: 'equipe',
     windowTitle: 'STACK — Équipe',
-    src: '/assets/tour/tour-equipe.png',
-    alt: 'Capture réelle de l’écran Équipe et Primes STACK',
-    caption: '4 / 4 · Équipe — Suivi collaborateurs, codes PIN et primes',
     highlights: [
       '<strong>Performances individuelles\u00A0:</strong> suivez CA prestations et revente par collaborateur.',
       '<strong>Primes &amp; export paie\u00A0:</strong> calcul automatique sans feuille Excel en fin de mois.',
@@ -219,21 +207,6 @@ function bindImageFallbacks() {
     img.addEventListener('error', markFallback);
     if (img.complete && img.naturalWidth === 0) markFallback();
   });
-}
-
-function preloadTourImagesOnIdle() {
-  const run = () => {
-    TOUR_SCREENS.slice(1).forEach((item) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = item.src;
-    });
-  };
-  if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 1500 });
-  } else {
-    window.setTimeout(run, 600);
-  }
 }
 
 /* Scroll fluide uniquement au clic sur ancre (zéro scroll-behavior: smooth sur html) */
@@ -1144,11 +1117,10 @@ function initInteractiveT600() {
   showState('panier');
 }
 
-function initTourGallery(openLightboxByIndex) {
+function initTourGallery() {
   const tabList = document.getElementById('tour-tabs');
   const indicator = document.getElementById('tour-tab-indicator');
   const windowTitleEl = document.getElementById('app-window-title');
-  const zoomBtn = document.getElementById('tour-zoom-btn');
   const highlightsList = document.getElementById('tour-highlights-list');
   if (!tabList) return;
 
@@ -1202,10 +1174,6 @@ function initTourGallery(openLightboxByIndex) {
     });
   });
 
-  if (zoomBtn && typeof openLightboxByIndex === 'function') {
-    zoomBtn.addEventListener('click', () => openLightboxByIndex(appState.activeTourIndex, zoomBtn));
-  }
-
   activateTab('agenda');
   requestAnimationFrame(() => {
     const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
@@ -1223,65 +1191,175 @@ function initTourGallery(openLightboxByIndex) {
   });
 }
 
-function initLightbox() {
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImg = document.getElementById('lightbox-img');
-  const lightboxCaption = document.getElementById('lightbox-caption');
-  const prevBtn = document.getElementById('lightbox-prev');
-  const nextBtn = document.getElementById('lightbox-next');
-  const closeBtn = document.getElementById('lightbox-close');
-  if (!lightbox || !lightboxImg || !closeBtn) return () => {};
+/* Micro-interactions des 4 vues UI STACK (Agenda, Caisse T600, Compta SVG) */
+function initProductUiInteractions() {
+  // 1. Agenda : filtre par collaborateur
+  const filterBtns = Array.from(document.querySelectorAll('[data-agenda-filter]'));
+  const rdvCards = Array.from(document.querySelectorAll('[data-agenda-rdv]'));
+  const countEl = document.getElementById('ui-agenda-count');
+  const staffDisplayNames = {
+    camille: 'Camille',
+    chloe: 'Chloé',
+    lucas: 'Lucas',
+    sarah: 'Sarah'
+  };
 
-  let currentIndex = 0;
-  let lastTrigger = null;
-
-  function renderSlide(idx) {
-    currentIndex = (idx + TOUR_SCREENS.length) % TOUR_SCREENS.length;
-    const item = TOUR_SCREENS[currentIndex];
-    lightboxImg.src = item.src;
-    lightboxImg.alt = item.alt;
-    if (lightboxCaption) lightboxCaption.textContent = item.caption;
-  }
-
-  function openLightboxByIndex(index, triggerEl) {
-    lastTrigger = triggerEl || null;
-    renderSlide(Number(index) || 0);
-    lightbox.hidden = false;
-    const sw = window.innerWidth - document.documentElement.clientWidth;
-    if (sw > 0) document.body.style.paddingRight = `${sw}px`;
-    document.body.style.overflow = 'hidden';
-    closeBtn.focus();
-  }
-
-  function closeLightbox() {
-    if (lightbox.hidden) return;
-    lightbox.hidden = true;
-    lightboxImg.removeAttribute('src');
-    document.body.style.overflow = '';
-    document.body.style.paddingRight = '';
-    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
-  }
-
-  document.querySelectorAll('[data-lightbox-index]').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      openLightboxByIndex(Number(trigger.dataset.lightboxIndex) || 0, trigger);
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const staff = btn.dataset.agendaFilter || 'all';
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      let visibleCount = 0;
+      rdvCards.forEach((card) => {
+        const match = staff === 'all' || card.dataset.staff === staff;
+        card.classList.toggle('is-dimmed', !match);
+        card.classList.toggle('is-highlighted', staff !== 'all' && match);
+        if (match) visibleCount += 1;
+      });
+      if (countEl) {
+        countEl.textContent = staff === 'all'
+          ? `${visibleCount} rendez-vous`
+          : `${visibleCount} rendez-vous · ${staffDisplayNames[staff] || ''}`;
+      }
     });
   });
 
-  if (prevBtn) prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
-  closeBtn.addEventListener('click', closeLightbox);
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (lightbox.hidden) return;
-    if (e.key === 'Escape') closeLightbox();
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); renderSlide(currentIndex - 1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); renderSlide(currentIndex + 1); }
+  // 2. Caisse : ajout/retrait produit + mode encaissement + envoi T600
+  const itemBtns = Array.from(document.querySelectorAll('[data-caisse-item]'));
+  const modeBtns = Array.from(document.querySelectorAll('[data-caisse-mode]'));
+  const totalValEl = document.getElementById('ui-ticket-total-val');
+  const payBtn = document.getElementById('ui-caisse-pay-btn');
+
+  const activeExtras = new Set(['soin']);
+  const extraPrices = { soin: 32, huile: 28, masque: 36 };
+  let payMode = 't600';
+  let sendTimer = null;
+
+  function computeTicketTotal() {
+    let sum = 55;
+    activeExtras.forEach((key) => {
+      sum += extraPrices[key] || 0;
+    });
+    return Math.max(0, sum - 16.5);
+  }
+
+  function renderCaisseTicket() {
+    const total = computeTicketTotal();
+    const formatted = formatEuroFr(total, 2);
+    if (totalValEl) totalValEl.textContent = formatted;
+    document.querySelectorAll('[data-ticket-extra]').forEach((row) => {
+      row.hidden = !activeExtras.has(row.dataset.ticketExtra);
+    });
+    if (payBtn && !payBtn.classList.contains('is-sent')) {
+      const prefix = payMode === 't600'
+        ? 'Encaisser sur T600'
+        : payMode === 'especes'
+          ? 'Encaisser en espèces'
+          : 'Encaisser par chèque';
+      payBtn.innerHTML = `${prefix} · <span id="ui-caisse-btn-amount" class="tnum nowrap">${formatted}</span>`;
+    }
+  }
+
+  itemBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.caisseItem;
+      if (!key) return;
+      if (activeExtras.has(key)) activeExtras.delete(key);
+      else activeExtras.add(key);
+      const added = activeExtras.has(key);
+      btn.classList.toggle('is-added', added);
+      btn.setAttribute('aria-pressed', added ? 'true' : 'false');
+      const badge = btn.querySelector('[data-tile-badge]');
+      if (badge) badge.textContent = added ? '1×' : '+ Ajouter';
+      renderCaisseTicket();
+    });
   });
 
-  return openLightboxByIndex;
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      payMode = btn.dataset.caisseMode || 't600';
+      modeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      renderCaisseTicket();
+    });
+  });
+
+  if (payBtn) {
+    payBtn.addEventListener('click', () => {
+      if (sendTimer) window.clearTimeout(sendTimer);
+      payBtn.classList.add('is-sent');
+      payBtn.textContent = payMode === 't600'
+        ? 'Montant envoyé au T600 ✓'
+        : 'Encaissement validé ✓';
+      sendTimer = window.setTimeout(() => {
+        payBtn.classList.remove('is-sent');
+        renderCaisseTicket();
+        sendTimer = null;
+      }, 1800);
+    });
+  }
+
+  // 3. Compta : toggle courbe SVG 12 mois | 30 jours
+  const chartBtns = Array.from(document.querySelectorAll('[data-compta-range]'));
+  const linePath = document.getElementById('ui-compta-line');
+  const areaPath = document.getElementById('ui-compta-area');
+  const dotEl = document.getElementById('ui-compta-dot');
+  const haloEl = document.getElementById('ui-compta-dot-halo');
+  const axisEl = document.getElementById('ui-compta-axis');
+  const peakEl = document.getElementById('ui-chart-peak');
+
+  const COMPTA_CHARTS = {
+    '12m': {
+      line: 'M 16 118 C 80 112, 130 92, 185 78 C 245 64, 305 84, 365 68 C 430 50, 495 46, 560 32 L 620 22',
+      area: 'M 16 118 C 80 112, 130 92, 185 78 C 245 64, 305 84, 365 68 C 430 50, 495 46, 560 32 L 620 22 L 620 148 L 16 148 Z',
+      dotX: '620',
+      dotY: '22',
+      axis: ['Jan', 'Avr', 'Juil', 'Oct', 'Déc'],
+      peakHtml: `Déc · <strong>${formatEuroFr(8108, 0)}</strong>`
+    },
+    '30d': {
+      line: 'M 16 106 C 95 94, 165 72, 235 76 C 315 80, 390 52, 470 48 C 535 44, 580 34, 620 28',
+      area: 'M 16 106 C 95 94, 165 72, 235 76 C 315 80, 390 52, 470 48 C 535 44, 580 34, 620 28 L 620 148 L 16 148 Z',
+      dotX: '620',
+      dotY: '28',
+      axis: ['Sem. 1', 'Sem. 2', 'Sem. 3', 'Sem. 4'],
+      peakHtml: `Sem. 4 · <strong>${formatEuroFr(2140, 0)}</strong>`
+    }
+  };
+
+  chartBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.comptaRange === '30d' ? '30d' : '12m';
+      const data = COMPTA_CHARTS[key];
+      chartBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (linePath) linePath.setAttribute('d', data.line);
+      if (areaPath) areaPath.setAttribute('d', data.area);
+      if (dotEl) {
+        dotEl.setAttribute('cx', data.dotX);
+        dotEl.setAttribute('cy', data.dotY);
+      }
+      if (haloEl) {
+        haloEl.setAttribute('cx', data.dotX);
+        haloEl.setAttribute('cy', data.dotY);
+      }
+      if (peakEl) peakEl.innerHTML = data.peakHtml;
+      if (axisEl) {
+        axisEl.innerHTML = data.axis
+          .map((lbl, i) => `<span${i === data.axis.length - 1 ? ' class="is-active"' : ''}>${lbl}</span>`)
+          .join('');
+      }
+    });
+  });
 }
 
 /* --------------------------------------------------------------------------
@@ -1755,7 +1833,6 @@ function initAllDemoForms() {
 document.addEventListener('DOMContentLoaded', () => {
   bindAppLinks(document);
   bindImageFallbacks();
-  preloadTourImagesOnIdle();
   initSmoothAnchors();
   initOptionalDemoLink();
   initDesktopSpotlights();
@@ -1767,8 +1844,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollEngine();
   initIphoneClientPreview();
   initInteractiveT600();
-  const openLightboxByIndex = initLightbox();
-  initTourGallery(openLightboxByIndex);
+  initTourGallery();
+  initProductUiInteractions();
   initRoiSimulator();
   initDemoModal();
   initPricingAndBillingToggle();

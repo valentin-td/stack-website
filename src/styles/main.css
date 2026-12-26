@@ -3227,7 +3227,7 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 /* ==========================================================================
-   SUITE ACTE 4 — 4 VRAIES CAPTURES (HD PC + PANORAMIQUE TACTILE MOBILE)
+   SUITE ACTE 4 — 4 VUES UI FOCALISÉES PURE HTML/CSS/SVG (Retina PC & Mobile)
    ========================================================================== */
 
 .tour-tabs {
@@ -3249,12 +3249,19 @@ body.mobile-nav-open .site-nav .btn-nav {
   color: var(--text-dark-muted);
   cursor: pointer;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
   transition: color 180ms ease;
 }
 
 .tour-tab[aria-selected="true"] {
   color: var(--text-dark);
   font-weight: 600;
+}
+
+@media (hover: hover) {
+  .tour-tab:hover:not([aria-selected="true"]) {
+    color: var(--text-dark);
+  }
 }
 
 .tour-tab-indicator {
@@ -3269,16 +3276,16 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 .app-window {
-  border-radius: 16px;
+  border-radius: 18px;
   border: 1px solid var(--line-light);
   background: #FFFFFF;
-  box-shadow: 0 28px 68px -28px rgba(11, 11, 12, 0.16);
+  box-shadow: 0 28px 68px -28px rgba(11, 11, 12, 0.14);
   overflow: hidden;
 }
 
 .app-window-bar {
-  height: 42px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3314,69 +3321,903 @@ body.mobile-nav-open .site-nav .btn-nav {
   white-space: nowrap;
 }
 
-.app-window-zoom {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line-light);
-  background: #FFFFFF;
-  color: var(--text-dark);
-  font-size: 0.78rem;
+.app-window-pill {
+  font-size: 0.72rem;
   font-weight: 500;
-  cursor: pointer;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid var(--line-light);
+  color: var(--text-dark-subtle);
   white-space: nowrap;
-  flex-shrink: 0;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
-}
-
-@media (hover: hover) {
-  .app-window-zoom:hover {
-    background: #0B0B0C;
-    border-color: #0B0B0C;
-    color: #FFFFFF;
-  }
 }
 
 .app-window-body {
-  background: #FFFFFF;
+  background: #F8F9FA;
 }
 
 .tour-panel {
   animation: sceneFadeIn 220ms var(--ease-atelier);
 }
 
-/* Cadre 16:10 strictement uniforme sur les 4 onglets (PC & Mobile, fond blanc net sans bandes grises) */
-.tour-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
+/* Canvas UI STACK uniforme (hauteur harmonisée entre les 4 onglets sur desktop) */
+.ui-canvas {
+  padding: 24px 26px;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  color: #111214;
+}
+
+.ui-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ui-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ui-view-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #111214;
+}
+
+.ui-date-chip {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
   background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  color: #3F3F46;
+  white-space: nowrap;
+}
+
+.ui-count-meta {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #71717A;
+}
+
+.ui-dark-action-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #111214;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+/* ONGLET 1 — AGENDA */
+.ui-staff-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+}
+
+.ui-staff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  color: #3F3F46;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.ui-staff-pill.is-active {
+  background: #ECFDF5;
+  border-color: rgba(5, 150, 105, 0.36);
+  color: #059669;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .ui-staff-pill:hover:not(.is-active) {
+    border-color: #111214;
+    color: #111214;
+  }
+}
+
+.ui-staff-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.ui-staff-dot.is-blue { background: #3B82F6; }
+.ui-staff-dot.is-emerald { background: #10B981; }
+.ui-staff-dot.is-amber { background: #F59E0B; }
+.ui-staff-dot.is-rose { background: #EC4899; }
+
+.ui-agenda-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  flex: 1;
+}
+
+.ui-agenda-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+}
+
+.ui-agenda-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #71717A;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #F1F3F5;
+}
+
+.ui-agenda-day-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #059669;
+}
+
+.ui-rdv-card {
+  padding: 14px 15px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  border-left-width: 3.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: opacity 220ms ease, transform 220ms var(--ease-atelier), box-shadow 220ms ease;
+}
+
+.ui-rdv-card.is-blue {
+  background: #EFF6FF;
+  border-color: #DBEAFE;
+  border-left-color: #3B82F6;
+}
+
+.ui-rdv-card.is-rose {
+  background: #FDF2F8;
+  border-color: #FCE7F3;
+  border-left-color: #EC4899;
+}
+
+.ui-rdv-card.is-amber {
+  background: #FFFBEB;
+  border-color: #FEF3C7;
+  border-left-color: #F59E0B;
+}
+
+.ui-rdv-card.is-sage {
+  background: #F0FDF4;
+  border-color: #DCFCE7;
+  border-left-color: #10B981;
+}
+
+.ui-rdv-card.is-dimmed {
+  opacity: 0.30;
+}
+
+.ui-rdv-card.is-highlighted {
+  box-shadow: 0 8px 20px -10px rgba(17, 18, 20, 0.16);
+}
+
+.ui-rdv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ui-rdv-time {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #111214;
+}
+
+.ui-rdv-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(17, 18, 20, 0.06);
+  color: #52525B;
+  white-space: nowrap;
+}
+
+.ui-rdv-badge.is-ok {
+  background: rgba(5, 150, 105, 0.12);
+  color: #059669;
+}
+
+.ui-rdv-service {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #111214;
+  line-height: 1.3;
+}
+
+.ui-rdv-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #52525B;
+}
+
+.ui-rdv-sep {
+  color: #A1A1AA;
+}
+
+.ui-rdv-staff {
+  font-weight: 600;
+  color: #18181B;
+}
+
+/* ONGLET 2 — CAISSE */
+.ui-caisse-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: 20px;
+  align-items: stretch;
+  flex: 1;
+}
+
+.ui-caisse-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+}
+
+.ui-catalog-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ui-sub-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #111214;
+}
+
+.ui-sub-hint {
+  font-size: 0.76rem;
+  color: #71717A;
+}
+
+.ui-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1;
+}
+
+.ui-tile-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  color: #111214;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ui-tile-card.is-added {
+  border-color: #111214;
+  background: #FAFAFA;
+  box-shadow: 0 4px 14px -8px rgba(17, 18, 20, 0.18);
+}
+
+.ui-tile-card.is-locked {
+  cursor: default;
+  opacity: 0.92;
+}
+
+@media (hover: hover) {
+  .ui-tile-card:not(:disabled):hover {
+    border-color: #111214;
+  }
+}
+
+.ui-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ui-tile-cat {
+  font-size: 0.71rem;
+  color: #71717A;
+}
+
+.ui-tile-qty {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #F4F4F5;
+  color: #3F3F46;
+  white-space: nowrap;
+}
+
+.ui-tile-card.is-added .ui-tile-qty {
+  background: #111214;
+  color: #FFFFFF;
+}
+
+.ui-tile-card > strong {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ui-tile-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: #71717A;
+}
+
+.ui-tile-foot strong {
+  font-size: 0.88rem;
+  color: #111214;
+}
+
+.ui-ticket-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+  box-shadow: 0 12px 32px -20px rgba(17, 18, 20, 0.12);
+}
+
+.ui-ticket-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #F1F3F5;
+}
+
+.ui-ticket-title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111214;
+}
+
+.ui-ticket-meta {
+  display: block;
+  font-size: 0.8rem;
+  color: #71717A;
+  margin-top: 2px;
+}
+
+.ui-ticket-t600-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ECFDF5;
+  color: #059669;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ui-ticket-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ui-ticket-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+}
+
+.ui-ticket-row-info {
+  min-width: 0;
+}
+
+.ui-ticket-row-info strong {
+  display: block;
+  font-weight: 600;
+  color: #111214;
+  line-height: 1.28;
+}
+
+.ui-ticket-row-info span {
+  display: inline-block;
+  font-size: 0.74rem;
+  color: #71717A;
+  margin-top: 2px;
+}
+
+.ui-stock-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #F4F4F5;
+  color: #52525B !important;
+  font-weight: 600;
+}
+
+.ui-ticket-price {
+  font-weight: 600;
+  color: #111214;
+}
+
+.ui-ticket-deposit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #ECFDF5;
+  border: 1px solid rgba(5, 150, 105, 0.20);
+  font-size: 0.84rem;
+  color: #059669;
+  font-weight: 600;
+}
+
+.ui-ticket-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #EAECEF;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #52525B;
+}
+
+.ui-ticket-total strong {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #111214;
+}
+
+.ui-pay-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.ui-pay-mode {
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  color: #52525B;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.ui-pay-mode.is-active {
+  border-color: #059669;
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.ui-caisse-submit {
+  margin-top: auto;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 11px;
+  border: 0;
+  background: #111214;
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 220ms ease, transform 180ms var(--ease-atelier);
+}
+
+.ui-caisse-submit.is-sent {
+  background: #059669;
+}
+
+@media (hover: hover) {
+  .ui-caisse-submit:not(.is-sent):hover {
+    background: #27272A;
+  }
+}
+
+/* ONGLET 3 — COMPTA */
+.ui-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ui-kpi-card {
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ui-kpi-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ui-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #71717A;
+}
+
+.ui-marge-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.ui-kpi-val {
+  font-size: clamp(1.1rem, 2vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #111214;
+  line-height: 1.1;
+}
+
+.ui-kpi-val.is-emerald {
+  color: #059669;
+}
+
+.ui-chart-card {
+  padding: 18px 20px 14px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ui-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ui-chart-title {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #111214;
+}
+
+.ui-chart-peak {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: #71717A;
+  margin-top: 2px;
+}
+
+.ui-chart-peak strong {
+  color: #059669;
+  font-weight: 700;
+}
+
+.ui-chart-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #F3F4F6;
+  border: 1px solid #E5E7EB;
+}
+
+.ui-chart-btn {
+  border: 0;
+  background: transparent;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #52525B;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.ui-chart-btn.is-active {
+  background: #111214;
+  color: #FFFFFF;
+}
+
+.ui-chart-svg-wrap {
+  width: 100%;
+}
+
+.ui-compta-svg {
+  width: 100%;
+  height: 132px;
+  display: block;
+  overflow: visible;
+}
+
+.ui-chart-gridline {
+  stroke: #EEF0F3;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.ui-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 6px 0;
+  font-size: 0.74rem;
+  color: #71717A;
+}
+
+.ui-chart-axis .is-active {
+  font-weight: 700;
+  color: #111214;
+}
+
+.ui-compta-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #52525B;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+}
+
+.ui-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #059669;
+  flex-shrink: 0;
+}
+
+/* ONGLET 4 — ÉQUIPE */
+.ui-profile-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+}
+
+.ui-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.ui-monogram {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #111214;
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ui-profile-name {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #111214;
+  line-height: 1.2;
+}
+
+.ui-profile-role {
+  display: block;
+  font-size: 0.82rem;
+  color: #71717A;
+  margin-top: 2px;
+}
+
+.ui-profile-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ui-status-badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ui-status-badge.is-ok {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.ui-equipe-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ui-equipe-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  flex: 1;
+}
+
+.ui-equipe-card {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #EAECEF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ui-equipe-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ui-activity-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ui-activity-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: #52525B;
+  margin-bottom: 6px;
+}
+
+.ui-activity-head strong {
+  color: #111214;
+}
+
+.ui-activity-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #EEF0F3;
   overflow: hidden;
 }
 
-.tour-shot-btn {
+.ui-activity-fill {
   display: block;
-  width: 100%;
   height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: zoom-in;
+  border-radius: 999px;
 }
 
-.tour-shot-btn picture {
-  display: block;
-  width: 100%;
-  height: 100%;
+.ui-activity-fill.is-dark {
+  background: #111214;
 }
 
-.tour-shot-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
+.ui-activity-fill.is-emerald {
+  background: #059669;
+}
+
+.ui-payroll-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ui-payroll-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: #52525B;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #F1F3F5;
+}
+
+.ui-payroll-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ui-payroll-row strong {
+  color: #111214;
+  text-align: right;
 }
 
 .tour-highlights-wrap {
@@ -5023,7 +5864,7 @@ body.mobile-nav-open .site-nav .btn-nav {
     padding: 10px;
   }
 
-  /* 4 vraies captures 16:10 plein cadre non rognées sur mobile (hauteur strictement uniforme) */
+  /* 4 vues UI focalisées nettes sur mobile (360–390px) */
   .tour-tabs {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -5041,8 +5882,138 @@ body.mobile-nav-open .site-nav .btn-nav {
     display: none;
   }
 
-  .tour-frame {
-    aspect-ratio: 16 / 10;
+  .ui-canvas {
+    padding: 15px 14px;
+    min-height: 496px;
+    gap: 12px;
+  }
+
+  .ui-view-title {
+    font-size: 1.06rem;
+  }
+
+  .ui-dark-action-chip {
+    font-size: 0.72rem;
+    padding: 5px 11px;
+  }
+
+  .ui-staff-filters {
+    padding: 7px 8px;
+    gap: 5px;
+  }
+
+  .ui-staff-pill {
+    padding: 4px 8px;
+    font-size: 0.73rem;
+  }
+
+  .ui-agenda-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .ui-agenda-col {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    gap: 8px;
+  }
+
+  .ui-agenda-day-head {
+    padding: 2px 2px 4px;
+    border-bottom: 0;
+    font-size: 0.72rem;
+  }
+
+  .ui-rdv-card {
+    padding: 9px 11px;
+    gap: 3px;
+  }
+
+  .ui-rdv-service {
+    font-size: 0.84rem;
+  }
+
+  .ui-caisse-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ui-caisse-catalog {
+    display: none;
+  }
+
+  .ui-ticket-card {
+    padding: 15px 14px;
+    gap: 12px;
+  }
+
+  .ui-ticket-total strong {
+    font-size: 1.24rem;
+  }
+
+  .ui-kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .ui-kpi-card.is-highlight {
+    grid-column: 1 / -1;
+  }
+
+  .ui-kpi-card {
+    padding: 12px 12px;
+  }
+
+  .ui-kpi-val {
+    font-size: 1.06rem;
+  }
+
+  .ui-chart-card {
+    padding: 14px 12px 12px;
+  }
+
+  .ui-compta-svg {
+    height: 118px;
+  }
+
+  .ui-compta-foot {
+    font-size: 0.74rem;
+    padding: 9px 11px;
+  }
+
+  .ui-profile-bar {
+    padding: 13px 14px;
+    gap: 10px;
+  }
+
+  .ui-equipe-kpis {
+    gap: 8px;
+  }
+
+  .ui-equipe-kpis .ui-kpi-card {
+    padding: 11px 9px;
+  }
+
+  .ui-equipe-kpis .ui-kpi-label {
+    font-size: 0.69rem;
+  }
+
+  .ui-equipe-kpis .ui-kpi-val {
+    font-size: 0.96rem;
+  }
+
+  .ui-equipe-cols {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ui-equipe-card {
+    padding: 14px;
+    gap: 11px;
+  }
+
+  .ui-payroll-row {
+    font-size: 0.78rem;
   }
 
   .tour-highlights-wrap {

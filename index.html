@@ -1068,14 +1068,14 @@
     </section>
 
     <!-- ====================================================================
-         SUITE ACTE 4 — VRAIES CAPTURES PRODUIT (16:10 complet PC & Mobile)
+         SUITE ACTE 4 — 4 VUES UI FOCALISÉES PURE HTML/CSS/SVG (Retina PC & Mobile)
          ==================================================================== -->
     <section id="interface" class="band band-white band-interface-tight scroll-target" aria-labelledby="interface-heading">
       <div class="container">
         <div class="act-intro">
           <p class="act-kicker">Dans le logiciel au quotidien</p>
           <h2 id="interface-heading" class="act-title heading-reveal">Quatre écrans pensés pour rester <em class="serif-accent">lisibles</em> entre deux coupes.</h2>
-          <p class="act-lead">Parcourez les quatre vraies interfaces du logiciel STACK. Chaque capture s'ouvre en plein écran haute définition en un clic.</p>
+          <p class="act-lead">Parcourez les quatre écrans clés du logiciel STACK, pensés pour rester lisibles entre deux rendez-vous.</p>
         </div>
 
         <div id="tour-tabs" class="tour-tabs" role="tablist" aria-label="Modules du logiciel STACK">
@@ -1096,55 +1096,383 @@
               </span>
               <span id="app-window-title" class="app-window-title">STACK — Agenda</span>
             </div>
-            <button id="tour-zoom-btn" type="button" class="app-window-zoom" aria-label="Agrandir la capture en plein écran">
-              <span>Agrandir</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-            </button>
+            <span class="app-window-pill">Aperçu interactif</span>
           </div>
 
-          <!-- 4 vraies captures plein cadre 16:10 non rognées (hauteur strictement identique PC & Mobile) -->
           <div class="app-window-body">
-            <!-- Panel 0 : Agenda -->
+            <!-- Panel 0 : AGENDA (Vue 1 col mobile / 2 jours desktop + filtre équipe interactif) -->
             <div id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda" class="tour-panel is-active" data-tour-panel="agenda">
-              <div class="tour-frame">
-                <button type="button" class="tour-shot-btn" data-lightbox-index="0" aria-label="Agrandir la capture Agenda en plein écran">
-                  <picture>
-                    <img src="/assets/tour/tour-agenda.png" alt="Interface Agenda STACK par collaborateur" class="tour-shot-img" width="1380" height="907" loading="lazy" decoding="async">
-                  </picture>
-                </button>
+              <div class="ui-canvas ui-agenda-view">
+                <div class="ui-top-row">
+                  <div class="ui-title-group">
+                    <h3 class="ui-view-title">Agenda</h3>
+                    <span class="ui-date-chip tnum">Mardi 14 · Mercredi 15</span>
+                  </div>
+                  <span id="ui-agenda-count" class="ui-count-meta tnum">4 rendez-vous</span>
+                </div>
+
+                <div class="ui-staff-filters" role="group" aria-label="Filtrer par collaborateur">
+                  <button type="button" class="ui-staff-pill is-active" data-agenda-filter="all" aria-pressed="true">Toute l'équipe</button>
+                  <button type="button" class="ui-staff-pill" data-agenda-filter="camille" aria-pressed="false">
+                    <span class="ui-staff-dot is-blue" aria-hidden="true"></span>Camille
+                  </button>
+                  <button type="button" class="ui-staff-pill" data-agenda-filter="chloe" aria-pressed="false">
+                    <span class="ui-staff-dot is-emerald" aria-hidden="true"></span>Chloé
+                  </button>
+                  <button type="button" class="ui-staff-pill" data-agenda-filter="lucas" aria-pressed="false">
+                    <span class="ui-staff-dot is-amber" aria-hidden="true"></span>Lucas
+                  </button>
+                  <button type="button" class="ui-staff-pill" data-agenda-filter="sarah" aria-pressed="false">
+                    <span class="ui-staff-dot is-rose" aria-hidden="true"></span>Sarah
+                  </button>
+                </div>
+
+                <div class="ui-agenda-grid">
+                  <div class="ui-agenda-col">
+                    <div class="ui-agenda-day-head">
+                      <span>Mardi 14</span>
+                      <span class="ui-agenda-day-dot" aria-hidden="true"></span>
+                    </div>
+
+                    <article class="ui-rdv-card is-blue" data-agenda-rdv data-staff="camille">
+                      <div class="ui-rdv-top">
+                        <span class="ui-rdv-time tnum">09:30</span>
+                        <span class="ui-rdv-badge is-ok">Acompte réglé</span>
+                      </div>
+                      <strong class="ui-rdv-service">Shampoing, coupe &amp; brushing</strong>
+                      <div class="ui-rdv-meta">
+                        <span>Julie M.</span>
+                        <span class="ui-rdv-sep" aria-hidden="true">·</span>
+                        <span class="ui-rdv-staff">Camille</span>
+                      </div>
+                    </article>
+
+                    <article class="ui-rdv-card is-rose" data-agenda-rdv data-staff="sarah">
+                      <div class="ui-rdv-top">
+                        <span class="ui-rdv-time tnum">11:00</span>
+                        <span class="ui-rdv-badge is-ok">Acompte réglé</span>
+                      </div>
+                      <strong class="ui-rdv-service">Balayage signature &amp; soin</strong>
+                      <div class="ui-rdv-meta">
+                        <span>Claire D.</span>
+                        <span class="ui-rdv-sep" aria-hidden="true">·</span>
+                        <span class="ui-rdv-staff">Sarah</span>
+                      </div>
+                    </article>
+                  </div>
+
+                  <div class="ui-agenda-col">
+                    <div class="ui-agenda-day-head">
+                      <span>Mercredi 15</span>
+                    </div>
+
+                    <article class="ui-rdv-card is-amber" data-agenda-rdv data-staff="lucas">
+                      <div class="ui-rdv-top">
+                        <span class="ui-rdv-time tnum">14:00</span>
+                        <span class="ui-rdv-badge">SMS 24h</span>
+                      </div>
+                      <strong class="ui-rdv-service">Dégradé américain &amp; barbe</strong>
+                      <div class="ui-rdv-meta">
+                        <span>Thomas B.</span>
+                        <span class="ui-rdv-sep" aria-hidden="true">·</span>
+                        <span class="ui-rdv-staff">Lucas</span>
+                      </div>
+                    </article>
+
+                    <article class="ui-rdv-card is-sage" data-agenda-rdv data-staff="chloe">
+                      <div class="ui-rdv-top">
+                        <span class="ui-rdv-time tnum">15:30</span>
+                        <span class="ui-rdv-badge is-ok">Acompte réglé</span>
+                      </div>
+                      <strong class="ui-rdv-service">Coloration racines &amp; brushing</strong>
+                      <div class="ui-rdv-meta">
+                        <span>Élodie R.</span>
+                        <span class="ui-rdv-sep" aria-hidden="true">·</span>
+                        <span class="ui-rdv-staff">Chloé</span>
+                      </div>
+                    </article>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Panel 1 : Caisse -->
+            <!-- Panel 1 : CAISSE (Ticket en cours plein cadre mobile + 2 colonnes desktop avec tuiles rapides) -->
             <div id="panel-caisse" role="tabpanel" aria-labelledby="tab-caisse" class="tour-panel" data-tour-panel="caisse" hidden>
-              <div class="tour-frame">
-                <button type="button" class="tour-shot-btn" data-lightbox-index="1" aria-label="Agrandir la capture Caisse en plein écran">
-                  <picture>
-                    <img src="/assets/tour/tour-caisse.png" alt="Interface Caisse STACK reliée au T600" class="tour-shot-img" width="1380" height="909" loading="lazy" decoding="async">
-                  </picture>
-                </button>
+              <div class="ui-canvas ui-caisse-view">
+                <div class="ui-caisse-layout">
+                  <!-- Colonne gauche desktop : tuiles rapides cliquables -->
+                  <div class="ui-caisse-catalog" aria-label="Catalogue rapide prestations et produits">
+                    <div class="ui-catalog-head">
+                      <strong class="ui-sub-title">Prestations &amp; produits rapides</strong>
+                      <span class="ui-sub-hint">Cliquez pour ajuster le ticket</span>
+                    </div>
+                    <div class="ui-catalog-grid">
+                      <button type="button" class="ui-tile-card is-locked is-added" disabled aria-label="Shampoing, coupe et brushing inclus au ticket">
+                        <div class="ui-tile-top">
+                          <span class="ui-tile-cat">Prestation</span>
+                          <span class="ui-tile-qty">1×</span>
+                        </div>
+                        <strong>Shampoing, coupe &amp; brushing</strong>
+                        <div class="ui-tile-foot">
+                          <span class="tnum">60&nbsp;min</span>
+                          <strong class="tnum nowrap">55,00&nbsp;€</strong>
+                        </div>
+                      </button>
+
+                      <button type="button" class="ui-tile-card is-added" data-caisse-item="soin" data-caisse-name="Soin nutritif 250 ml" data-caisse-price="32" aria-pressed="true">
+                        <div class="ui-tile-top">
+                          <span class="ui-tile-cat">Revente · Stock 18</span>
+                          <span class="ui-tile-qty" data-tile-badge>1×</span>
+                        </div>
+                        <strong>Soin nutritif 250&nbsp;ml</strong>
+                        <div class="ui-tile-foot">
+                          <span>Stock &minus;1 auto</span>
+                          <strong class="tnum nowrap">32,00&nbsp;€</strong>
+                        </div>
+                      </button>
+
+                      <button type="button" class="ui-tile-card" data-caisse-item="huile" data-caisse-name="Huile brillante 100 ml" data-caisse-price="28" aria-pressed="false">
+                        <div class="ui-tile-top">
+                          <span class="ui-tile-cat">Revente · Stock 9</span>
+                          <span class="ui-tile-qty" data-tile-badge>+ Ajouter</span>
+                        </div>
+                        <strong>Huile brillante 100&nbsp;ml</strong>
+                        <div class="ui-tile-foot">
+                          <span>Stock &minus;1 auto</span>
+                          <strong class="tnum nowrap">28,00&nbsp;€</strong>
+                        </div>
+                      </button>
+
+                      <button type="button" class="ui-tile-card" data-caisse-item="masque" data-caisse-name="Masque réparateur 200 ml" data-caisse-price="36" aria-pressed="false">
+                        <div class="ui-tile-top">
+                          <span class="ui-tile-cat">Revente · Stock 12</span>
+                          <span class="ui-tile-qty" data-tile-badge>+ Ajouter</span>
+                        </div>
+                        <strong>Masque réparateur 200&nbsp;ml</strong>
+                        <div class="ui-tile-foot">
+                          <span>Stock &minus;1 auto</span>
+                          <strong class="tnum nowrap">36,00&nbsp;€</strong>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Colonne droite (plein cadre sur mobile) : Ticket en cours -->
+                  <div class="ui-ticket-card">
+                    <div class="ui-ticket-head">
+                      <div>
+                        <strong class="ui-ticket-title">Ticket en cours</strong>
+                        <span class="ui-ticket-meta">Client&nbsp;: Julie M. · Coiffeur&nbsp;: Camille</span>
+                      </div>
+                      <span class="ui-ticket-t600-pill">T600 relié</span>
+                    </div>
+
+                    <div id="ui-ticket-lines" class="ui-ticket-lines">
+                      <div class="ui-ticket-row">
+                        <div class="ui-ticket-row-info">
+                          <strong>Shampoing, coupe &amp; brushing</strong>
+                          <span>Prestation · 60&nbsp;min</span>
+                        </div>
+                        <span class="ui-ticket-price tnum nowrap">55,00&nbsp;€</span>
+                      </div>
+
+                      <div class="ui-ticket-row" data-ticket-extra="soin">
+                        <div class="ui-ticket-row-info">
+                          <strong>Soin nutritif 250&nbsp;ml</strong>
+                          <span class="ui-stock-pill">Stock &minus;1</span>
+                        </div>
+                        <span class="ui-ticket-price tnum nowrap">32,00&nbsp;€</span>
+                      </div>
+
+                      <div class="ui-ticket-row" data-ticket-extra="huile" hidden>
+                        <div class="ui-ticket-row-info">
+                          <strong>Huile brillante 100&nbsp;ml</strong>
+                          <span class="ui-stock-pill">Stock &minus;1</span>
+                        </div>
+                        <span class="ui-ticket-price tnum nowrap">28,00&nbsp;€</span>
+                      </div>
+
+                      <div class="ui-ticket-row" data-ticket-extra="masque" hidden>
+                        <div class="ui-ticket-row-info">
+                          <strong>Masque réparateur 200&nbsp;ml</strong>
+                          <span class="ui-stock-pill">Stock &minus;1</span>
+                        </div>
+                        <span class="ui-ticket-price tnum nowrap">36,00&nbsp;€</span>
+                      </div>
+                    </div>
+
+                    <div class="ui-ticket-deposit">
+                      <span>Acompte en ligne déjà payé</span>
+                      <strong class="tnum nowrap">&minus;16,50&nbsp;€</strong>
+                    </div>
+
+                    <div class="ui-ticket-total">
+                      <span>Reste à encaisser</span>
+                      <strong id="ui-ticket-total-val" class="tnum nowrap">70,50&nbsp;€</strong>
+                    </div>
+
+                    <div class="ui-pay-modes" role="group" aria-label="Moyen d'encaissement">
+                      <button type="button" class="ui-pay-mode is-active" data-caisse-mode="t600" aria-pressed="true">Carte T600</button>
+                      <button type="button" class="ui-pay-mode" data-caisse-mode="especes" aria-pressed="false">Espèces</button>
+                      <button type="button" class="ui-pay-mode" data-caisse-mode="cheque" aria-pressed="false">Chèque</button>
+                    </div>
+
+                    <button id="ui-caisse-pay-btn" type="button" class="ui-caisse-submit">
+                      Encaisser sur T600 · <span id="ui-caisse-btn-amount" class="tnum nowrap">70,50&nbsp;€</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Panel 2 : Compta -->
+            <!-- Panel 2 : COMPTA (3 KPI + courbe SVG nette + toggle 12 mois / 30 jours) -->
             <div id="panel-compta" role="tabpanel" aria-labelledby="tab-compta" class="tour-panel" data-tour-panel="compta" hidden>
-              <div class="tour-frame">
-                <button type="button" class="tour-shot-btn" data-lightbox-index="2" aria-label="Agrandir la capture Comptabilité en plein écran">
-                  <picture>
-                    <img src="/assets/tour/tour-compta.png" alt="Interface Comptabilité STACK et export FEC" class="tour-shot-img" width="1380" height="901" loading="lazy" decoding="async">
-                  </picture>
-                </button>
+              <div class="ui-canvas ui-compta-view">
+                <div class="ui-top-row">
+                  <div class="ui-title-group">
+                    <h3 class="ui-view-title">Comptabilité</h3>
+                    <span class="ui-date-chip tnum">Exercice 2026</span>
+                  </div>
+                  <span class="ui-dark-action-chip">Clôturer la caisse (Z)</span>
+                </div>
+
+                <div class="ui-kpi-grid">
+                  <div class="ui-kpi-card">
+                    <span class="ui-kpi-label">Chiffre d'affaires</span>
+                    <strong class="ui-kpi-val tnum nowrap">61&nbsp;360,00&nbsp;€</strong>
+                  </div>
+                  <div class="ui-kpi-card">
+                    <span class="ui-kpi-label">Dépenses</span>
+                    <strong class="ui-kpi-val tnum nowrap">26&nbsp;604,00&nbsp;€</strong>
+                  </div>
+                  <div class="ui-kpi-card is-highlight">
+                    <div class="ui-kpi-head-row">
+                      <span class="ui-kpi-label">Résultat net</span>
+                      <span class="ui-marge-pill tnum nowrap">Marge 57&nbsp;%</span>
+                    </div>
+                    <strong class="ui-kpi-val is-emerald tnum nowrap">+34&nbsp;756,00&nbsp;€</strong>
+                  </div>
+                </div>
+
+                <div class="ui-chart-card">
+                  <div class="ui-chart-head">
+                    <div>
+                      <strong class="ui-chart-title">Évolution du chiffre d'affaires</strong>
+                      <span id="ui-chart-peak" class="ui-chart-peak tnum">Déc · <strong>8&nbsp;108&nbsp;€</strong></span>
+                    </div>
+                    <div class="ui-chart-toggle" role="group" aria-label="Période du graphique">
+                      <button type="button" class="ui-chart-btn is-active" data-compta-range="12m" aria-pressed="true">12 mois</button>
+                      <button type="button" class="ui-chart-btn" data-compta-range="30d" aria-pressed="false">30 jours</button>
+                    </div>
+                  </div>
+
+                  <div class="ui-chart-svg-wrap">
+                    <svg id="ui-compta-svg" class="ui-compta-svg" viewBox="0 0 640 165" preserveAspectRatio="none" role="img" aria-label="Courbe d'évolution du chiffre d'affaires STACK">
+                      <defs>
+                        <linearGradient id="uiComptaFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#059669" stop-opacity="0.22"/>
+                          <stop offset="100%" stop-color="#059669" stop-opacity="0.01"/>
+                        </linearGradient>
+                      </defs>
+                      <line x1="16" y1="34" x2="624" y2="34" class="ui-chart-gridline"/>
+                      <line x1="16" y1="84" x2="624" y2="84" class="ui-chart-gridline"/>
+                      <line x1="16" y1="134" x2="624" y2="134" class="ui-chart-gridline"/>
+                      <path id="ui-compta-area" d="M 16 118 C 80 112, 130 92, 185 78 C 245 64, 305 84, 365 68 C 430 50, 495 46, 560 32 L 620 22 L 620 148 L 16 148 Z" fill="url(#uiComptaFill)"/>
+                      <path id="ui-compta-line" d="M 16 118 C 80 112, 130 92, 185 78 C 245 64, 305 84, 365 68 C 430 50, 495 46, 560 32 L 620 22" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle id="ui-compta-dot-halo" cx="620" cy="22" r="9" fill="#059669" opacity="0.18"/>
+                      <circle id="ui-compta-dot" cx="620" cy="22" r="4.5" fill="#059669" stroke="#FFFFFF" stroke-width="2"/>
+                    </svg>
+                    <div id="ui-compta-axis" class="ui-chart-axis tnum">
+                      <span>Jan</span>
+                      <span>Avr</span>
+                      <span>Juil</span>
+                      <span>Oct</span>
+                      <span class="is-active">Déc</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ui-compta-foot">
+                  <span class="ui-status-dot" aria-hidden="true"></span>
+                  <span>Bilan PDF + Export FEC · Envoi automatique le 1er du mois à <span class="tnum nowrap">08:00</span></span>
+                </div>
               </div>
             </div>
 
-            <!-- Panel 3 : Équipe -->
+            <!-- Panel 3 : ÉQUIPE (Fiche synthétique collaboratrice propre, zéro croix ni bouton rouge) -->
             <div id="panel-equipe" role="tabpanel" aria-labelledby="tab-equipe" class="tour-panel" data-tour-panel="equipe" hidden>
-              <div class="tour-frame">
-                <button type="button" class="tour-shot-btn" data-lightbox-index="3" aria-label="Agrandir la capture Équipe en plein écran">
-                  <picture>
-                    <img src="/assets/tour/tour-equipe.png" alt="Interface Équipe et primes STACK" class="tour-shot-img" width="1110" height="740" loading="lazy" decoding="async">
-                  </picture>
-                </button>
+              <div class="ui-canvas ui-equipe-view">
+                <div class="ui-profile-bar">
+                  <div class="ui-profile-left">
+                    <span class="ui-monogram" aria-hidden="true">CL</span>
+                    <div>
+                      <strong class="ui-profile-name">Camille Laurent</strong>
+                      <span class="ui-profile-role">Directrice Artistique</span>
+                    </div>
+                  </div>
+                  <div class="ui-profile-tags">
+                    <span class="ui-status-badge is-ok">En poste</span>
+                    <span class="ui-date-chip tnum">Contrat 35&nbsp;h</span>
+                  </div>
+                </div>
+
+                <div class="ui-equipe-kpis">
+                  <div class="ui-kpi-card">
+                    <span class="ui-kpi-label">Rendez-vous</span>
+                    <strong class="ui-kpi-val tnum nowrap">25</strong>
+                  </div>
+                  <div class="ui-kpi-card">
+                    <span class="ui-kpi-label">CA généré</span>
+                    <strong class="ui-kpi-val tnum nowrap">2&nbsp;446&nbsp;€</strong>
+                  </div>
+                  <div class="ui-kpi-card">
+                    <span class="ui-kpi-label">Note moyenne</span>
+                    <strong class="ui-kpi-val tnum nowrap">4,9&nbsp;/&nbsp;5</strong>
+                  </div>
+                </div>
+
+                <div class="ui-equipe-cols">
+                  <div class="ui-equipe-card">
+                    <strong class="ui-sub-title">Répartition d'activité</strong>
+                    <div class="ui-activity-rows">
+                      <div class="ui-activity-item">
+                        <div class="ui-activity-head">
+                          <span>Prestations &amp; Coiffure</span>
+                          <strong class="tnum nowrap">60&nbsp;%</strong>
+                        </div>
+                        <div class="ui-activity-track">
+                          <span class="ui-activity-fill is-dark" style="width: 60%;"></span>
+                        </div>
+                      </div>
+                      <div class="ui-activity-item">
+                        <div class="ui-activity-head">
+                          <span>Revente Produits</span>
+                          <strong class="tnum nowrap">40&nbsp;%</strong>
+                        </div>
+                        <div class="ui-activity-track">
+                          <span class="ui-activity-fill is-emerald" style="width: 40%;"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="ui-equipe-card">
+                    <div class="ui-equipe-card-head">
+                      <strong class="ui-sub-title">Primes &amp; Paie</strong>
+                      <span class="ui-status-badge is-ok">Export paie prêt</span>
+                    </div>
+                    <div class="ui-payroll-rows">
+                      <div class="ui-payroll-row">
+                        <span>Prime sur ventes (HT)</span>
+                        <strong class="tnum nowrap">293,50&nbsp;€</strong>
+                      </div>
+                      <div class="ui-payroll-row">
+                        <span>Taux commissions</span>
+                        <strong class="tnum nowrap">12&nbsp;% presta · 15&nbsp;% prod</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1701,27 +2029,6 @@
           <button type="button" class="copy-inline-btn" data-copy-value="contact@stack-app.fr" aria-label="Copier l'adresse e-mail contact@stack-app.fr">Copier</button>
         </span>
       </div>
-    </div>
-  </div>
-
-  <!-- Lightbox plein écran fluide -->
-  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu agrandi de l'interface STACK" hidden>
-    <div class="lightbox-toolbar">
-      <span id="lightbox-caption" class="lightbox-caption"></span>
-      <div class="lightbox-controls">
-        <button id="lightbox-prev" type="button" class="lightbox-nav-btn" aria-label="Capture précédente">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <button id="lightbox-next" type="button" class="lightbox-nav-btn" aria-label="Capture suivante">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-        <button id="lightbox-close" type="button" class="lightbox-close" aria-label="Fermer l'aperçu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="lightbox-stage">
-      <img id="lightbox-img" class="lightbox-img" alt="">
     </div>
   </div>
 
