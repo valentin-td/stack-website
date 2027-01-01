@@ -106,37 +106,45 @@ const TOUR_SCREENS = [
   {
     key: 'agenda',
     windowTitle: 'STACK — Agenda',
+    summary: 'Planning équipe, temps de pose et créneaux sans conflit.',
+    alt: 'Capture de l\u2019écran Agenda de STACK Pro',
     highlights: [
-      '<strong>Vue par collaborateur\u00A0:</strong> filtrez votre équipe en un tap ou bloquez une absence.',
-      '<strong>Acomptes anti-lapin\u00A0:</strong> chaque réservation en ligne sécurisée verrouille le créneau.',
-      '<strong>Rappels SMS automatiques\u00A0:</strong> envoyés 24\u00A0h avant sous le nom de votre salon.'
+      'Vue par collaborateur et bande dédiée aux absences',
+      'Acomptes en ligne qui verrouillent chaque créneau',
+      'Rappels SMS envoyés 24\u00A0h avant sous le nom du salon'
     ]
   },
   {
     key: 'caisse',
     windowTitle: 'STACK — Caisse',
+    summary: 'Encaissement comptoir en 3 taps, panier mixte et TPE intégré.',
+    alt: 'Capture de l\u2019écran Caisse de STACK Pro',
     highlights: [
-      '<strong>Acompte déjà déduit\u00A0:</strong> le reste à payer exact part sur le T600 en un tap.',
-      '<strong>Revente produits &amp; stocks\u00A0:</strong> ajoutez un soin, le stock se met à jour seul.',
-      '<strong>Tickets &amp; fidélité\u00A0:</strong> historique client et cartes cadeaux synchronisés.'
-    ]
-  },
-  {
-    key: 'compta',
-    windowTitle: 'STACK — Comptabilité',
-    highlights: [
-      '<strong>Clôture Z à 0,00\u00A0€ d’écart\u00A0:</strong> CB, acomptes et espèces rapprochés sans tableur.',
-      '<strong>Pilotage en direct\u00A0:</strong> chiffre d’affaires, dépenses et marge visibles à l’instant.',
-      '<strong>Envoi comptable auto\u00A0:</strong> bilan PDF + export FEC transmis chaque 1er à 08:00.'
+      'Acompte déjà déduit, montant envoyé directement au T600',
+      'Paiement mixte carte, espèces, chèque ou carte cadeau',
+      'Déstockage automatique et ticket SMS ou e-mail'
     ]
   },
   {
     key: 'equipe',
     windowTitle: 'STACK — Équipe',
+    summary: 'Horaires, commissions automatiques, absences et relevés de paie.',
+    alt: 'Capture de l\u2019écran Équipe de STACK Pro',
     highlights: [
-      '<strong>Performances individuelles\u00A0:</strong> suivez CA prestations et revente par collaborateur.',
-      '<strong>Primes &amp; export paie\u00A0:</strong> calcul automatique sans feuille Excel en fin de mois.',
-      '<strong>Accès PIN dédiés\u00A0:</strong> droits sur-mesure, absences et pointeuse en Premium.'
+      'CA prestations, revente et volume horaire par collaborateur',
+      'Calcul automatique des primes et export paie CSV / PDF',
+      'Pointeuse PIN, absences et accès dédiés par profil'
+    ]
+  },
+  {
+    key: 'compta',
+    windowTitle: 'STACK — Comptabilité',
+    summary: 'Suivi du chiffre d\u2019affaires, dépenses, clôture Z et exports FEC.',
+    alt: 'Capture de l\u2019écran Comptabilité de STACK Pro',
+    highlights: [
+      'Résultat net et marge suivis en direct sans tableur',
+      'Clôture Z journalière rapprochée carte, acomptes et espèces',
+      'Bilan PDF et export FEC transmis automatiquement au comptable'
     ]
   }
 ];
@@ -1435,14 +1443,61 @@ function initTourGallery() {
   const tabList = document.getElementById('tour-tabs');
   const indicator = document.getElementById('tour-tab-indicator');
   const windowTitleEl = document.getElementById('app-window-title');
+  const summaryEl = document.getElementById('tour-module-summary');
   const highlightsList = document.getElementById('tour-highlights-list');
   if (!tabList) return;
 
   const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('[data-tour-panel]'));
+  const capturesManifest = typeof __STACK_APP_CAPTURES__ !== 'undefined' ? __STACK_APP_CAPTURES__ : {};
+
+  // Branchement automatique <picture> dès qu'une vraie capture est présente dans public/images/app/
+  panels.forEach((panel) => {
+    const key = panel.dataset.tourPanel;
+    const capture = key ? capturesManifest[key] : null;
+    const slot = panel.querySelector('[data-capture-slot]');
+    const replica = panel.querySelector('.ui-canvas');
+    const screen = TOUR_SCREENS.find((s) => s.key === key);
+    if (!slot || !capture || !capture.desktop) return;
+
+    const picture = document.createElement('picture');
+    picture.className = 'tour-capture-picture';
+
+    const sourceDesktop = document.createElement('source');
+    sourceDesktop.media = '(min-width: 768px)';
+    sourceDesktop.srcset = capture.desktop;
+    picture.appendChild(sourceDesktop);
+
+    const img = document.createElement('img');
+    img.src = capture.mobile || capture.desktop;
+    img.alt = screen?.alt || `Aperçu ${key} STACK`;
+    img.className = 'tour-capture-img';
+    img.loading = key === 'agenda' ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      slot.hidden = true;
+      slot.innerHTML = '';
+      if (replica) replica.hidden = false;
+      panel.classList.remove('has-capture');
+    });
+    picture.appendChild(img);
+
+    slot.innerHTML = '';
+    slot.appendChild(picture);
+    slot.hidden = false;
+    slot.tabIndex = 0;
+    slot.setAttribute('role', 'button');
+    slot.setAttribute('aria-label', `Agrandir ${screen?.windowTitle || 'l\u2019aperçu'}`);
+    if (replica) replica.hidden = true;
+    panel.classList.add('has-capture');
+  });
 
   function positionIndicator(activeTab) {
     if (!indicator || !activeTab) return;
+    if (window.innerWidth < 768) {
+      indicator.style.width = '0px';
+      return;
+    }
     const listRect = tabList.getBoundingClientRect();
     const tabRect = activeTab.getBoundingClientRect();
     indicator.style.width = `${tabRect.width}px`;
@@ -1470,10 +1525,88 @@ function initTourGallery() {
     });
 
     if (windowTitleEl) windowTitleEl.textContent = screen.windowTitle;
+    if (summaryEl) summaryEl.textContent = screen.summary;
     if (highlightsList) {
       highlightsList.innerHTML = screen.highlights.map((item) => `<li>${item}</li>`).join('');
     }
     positionIndicator(activeBtn);
+  }
+
+  // Lightbox plein écran (bouton Agrandir + clic sur capture)
+  const lightbox = document.getElementById('tour-lightbox');
+  const lightboxTitle = document.getElementById('tour-lightbox-title');
+  const lightboxSub = document.getElementById('tour-lightbox-sub');
+  const lightboxBody = document.getElementById('tour-lightbox-body');
+  const zoomBtn = document.getElementById('tour-zoom-btn');
+  let lastZoomTrigger = null;
+
+  function closeLightbox(restoreFocus = true) {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    document.body.classList.remove('is-lightbox-open');
+    if (lightboxBody) lightboxBody.innerHTML = '';
+    if (restoreFocus && lastZoomTrigger) {
+      safeFocus(lastZoomTrigger);
+    }
+    lastZoomTrigger = null;
+  }
+
+  function openLightbox(triggerEl = null) {
+    if (!lightbox || !lightboxBody) return;
+    const screen = TOUR_SCREENS[appState.activeTourIndex] || TOUR_SCREENS[0];
+    const activePanel = panels.find((p) => p.dataset.tourPanel === screen.key);
+    if (!activePanel) return;
+
+    lastZoomTrigger = triggerEl || document.activeElement;
+    if (lightboxTitle) lightboxTitle.textContent = screen.windowTitle;
+    if (lightboxSub) lightboxSub.textContent = screen.summary;
+    lightboxBody.innerHTML = '';
+
+    const capture = capturesManifest[screen.key];
+    if (capture && capture.desktop && activePanel.classList.contains('has-capture')) {
+      const img = document.createElement('img');
+      img.src = capture.desktop;
+      img.alt = screen.alt || screen.windowTitle;
+      img.className = 'tour-lightbox-img';
+      lightboxBody.appendChild(img);
+    } else {
+      const replica = activePanel.querySelector('.ui-canvas');
+      if (replica) {
+        const clone = replica.cloneNode(true);
+        clone.hidden = false;
+        clone.classList.add('is-lightbox-preview');
+        clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+        lightboxBody.appendChild(clone);
+      }
+    }
+
+    lightbox.hidden = false;
+    document.body.classList.add('is-lightbox-open');
+    const closeBtn = document.getElementById('tour-lightbox-close');
+    if (closeBtn) safeFocus(closeBtn);
+  }
+
+  if (zoomBtn) {
+    zoomBtn.addEventListener('click', () => openLightbox(zoomBtn));
+  }
+  panels.forEach((panel) => {
+    const slot = panel.querySelector('[data-capture-slot]');
+    if (!slot) return;
+    slot.addEventListener('click', () => openLightbox(slot));
+    slot.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightbox(slot);
+      }
+    });
+  });
+  if (lightbox) {
+    lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => {
+      el.addEventListener('click', () => closeLightbox(true));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightbox.hidden) closeLightbox(true);
+    });
   }
 
   tabs.forEach((btn, idx) => {
@@ -2338,7 +2471,7 @@ function initProductUiInteractions() {
           compact: true,
           trigger: btn,
           shell: {
-            title: 'Scan IA de facture (OCR)',
+            title: 'Scanner une facture (OCR)',
             sub: 'Lecture automatique du justificatif',
             iconClass: 'is-lavender',
             iconSvg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
@@ -2348,7 +2481,7 @@ function initProductUiInteractions() {
                   <div class="smodal-meta-row"><span>Fournisseur</span><strong>Atelier Soins Pro</strong></div>
                   <div class="smodal-meta-row"><span>Montant TTC</span><strong class="tnum nowrap">432,00&nbsp;€</strong></div>
                   <div class="smodal-meta-row"><span>Catégorie</span><strong>Fournitures</strong></div>
-                  <div class="smodal-meta-row"><span>Extraction IA</span><span class="smodal-tag is-mint">Validée</span></div>
+                  <div class="smodal-meta-row"><span>Lecture OCR</span><span class="smodal-tag is-mint">Validée</span></div>
                 </div>
               </div>
             `,

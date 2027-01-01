@@ -1272,30 +1272,39 @@
     </section>
 
     <!-- ====================================================================
-         SUITE ACTE 4 — 4 VUES COCKPIT SAAS HAUTE PRÉCISION (HTML/CSS/SVG)
+         SUITE ACTE 4 — VITRINE INTERACTIVE 4 ONGLETS (CHARTE SUISSE STACK PRO)
          ==================================================================== -->
-    <section id="interface" class="band band-white band-interface-tight scroll-target" aria-labelledby="interface-heading">
+    <section id="interface" class="band band-swiss-app band-interface-tight scroll-target" aria-labelledby="interface-heading">
       <div class="container">
-        <div class="act-intro">
-          <p class="act-kicker">Dans le logiciel au quotidien</p>
-          <h2 id="interface-heading" class="act-title heading-reveal">Quatre écrans pensés pour rester <em class="serif-accent">lisibles</em> entre deux coupes.</h2>
-          <p class="act-lead">Agenda, caisse, comptabilité et équipe réunis dans une seule interface.</p>
+        <div class="act-intro interface-swiss-intro">
+          <h2 id="interface-heading" class="act-title heading-reveal interface-swiss-title">Dans le logiciel au quotidien</h2>
+          <p class="act-lead interface-swiss-lead">Quatre écrans sobres et rapides, pensés pour rester lisibles entre deux coupes.</p>
         </div>
 
         <div class="tour-tabs-sticky">
           <div id="tour-tabs" class="tour-tabs" role="tablist" aria-label="Modules du logiciel STACK">
             <button type="button" role="tab" class="tour-tab" data-tour-tab="agenda" aria-selected="true" aria-controls="panel-agenda" id="tab-agenda">Agenda</button>
             <button type="button" role="tab" class="tour-tab" data-tour-tab="caisse" aria-selected="false" aria-controls="panel-caisse" id="tab-caisse">Caisse</button>
-            <button type="button" role="tab" class="tour-tab" data-tour-tab="compta" aria-selected="false" aria-controls="panel-compta" id="tab-compta">Compta</button>
             <button type="button" role="tab" class="tour-tab" data-tour-tab="equipe" aria-selected="false" aria-controls="panel-equipe" id="tab-equipe">Équipe</button>
+            <button type="button" role="tab" class="tour-tab" data-tour-tab="compta" aria-selected="false" aria-controls="panel-compta" id="tab-compta">Comptabilité</button>
             <span id="tour-tab-indicator" class="tour-tab-indicator" aria-hidden="true"></span>
           </div>
         </div>
 
+        <div class="tour-module-strip" aria-live="polite">
+          <p id="tour-module-summary" class="tour-module-summary">Planning équipe, temps de pose et créneaux sans conflit.</p>
+          <ul id="tour-highlights-list" class="tour-highlights-list">
+            <li>Vue par collaborateur et bande dédiée aux absences</li>
+            <li>Acomptes en ligne qui verrouillent chaque créneau</li>
+            <li>Rappels SMS envoyés 24&nbsp;h avant sous le nom du salon</li>
+          </ul>
+        </div>
+
         <div class="app-window">
           <div id="app-window-body" class="app-window-body">
-            <!-- VUE 1 : AGENDA — Grille 09:00 -> 18:00 alignée à la minute + tiroir confiné Nouveau RDV -->
+            <!-- VUE 1 : AGENDA — Grille 09:00 -> 18:00 + bande Absences dédiée + tiroir confiné -->
             <div id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda" class="tour-panel is-active" data-tour-panel="agenda">
+              <div class="tour-capture-frame" data-capture-slot="agenda" hidden></div>
               <div class="ui-canvas ui-agenda-view">
                 <div class="ui-agenda-toolbar">
                   <div class="ui-title-group">
@@ -1342,6 +1351,16 @@
                     </div>
                     <div class="ui-cal-day-head ui-cal-desktop-col">
                       <span>Jeu</span><strong class="tnum">16</strong>
+                    </div>
+                  </div>
+
+                  <!-- Bande dédiée Absences au-dessus de 09:00 (zéro chevauchement avec les RDV) -->
+                  <div class="ui-cal-allday-row" aria-label="Absences de la journée">
+                    <div class="ui-cal-allday-gutter">Abs.</div>
+                    <div class="ui-cal-allday-cell"></div>
+                    <div class="ui-cal-allday-cell ui-cal-desktop-col"></div>
+                    <div class="ui-cal-allday-cell ui-cal-desktop-col">
+                      <span class="ui-cal-allday-badge tnum">1 abs. · Chloé (Congé)</span>
                     </div>
                   </div>
 
@@ -1467,8 +1486,9 @@
               </div>
             </div>
 
-            <!-- VUE 2 : CAISSE — Vraie caisse tactile STACK (2 colonnes PC, zéro bordure pointillée, confirmation en place) -->
+            <!-- VUE 2 : CAISSE — Smart POS 2 colonnes suisse sobre, ticket actif #418 -->
             <div id="panel-caisse" role="tabpanel" aria-labelledby="tab-caisse" class="tour-panel" data-tour-panel="caisse" hidden>
+              <div class="tour-capture-frame" data-capture-slot="caisse" hidden></div>
               <div class="ui-canvas ui-caisse-view">
                 <div class="ui-caisse-topbar">
                   <div class="ui-title-group">
@@ -1540,25 +1560,21 @@
                     </div>
 
                     <div class="ui-catalog-grid">
-                      <button type="button" class="ui-tile-card is-added" data-caisse-item="coupe" data-pos-cat-item="coupe" data-pos-search="shampoing coupe brushing femme" aria-pressed="true">
+                      <button type="button" class="ui-tile-card is-added" data-caisse-item="coupe" data-pos-cat-item="coupe" data-cat-accent="coupe" data-pos-search="shampoing coupe brushing femme" aria-pressed="true">
                         <div class="ui-tile-top">
-                          <span class="ui-icon-badge is-sky is-xs" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>
-                          </span>
+                          <span class="ui-tile-cat">Coupe Femme</span>
                           <span class="ui-tile-meta-right">
                             <span class="ui-tile-dur tnum">60 min</span>
-                            <span class="ui-tile-qty" data-tile-badge="coupe">1×</span>
+                            <span class="ui-tile-qty" data-tile-badge="coupe">×1</span>
                           </span>
                         </div>
                         <strong class="ui-tile-name">Shampoing, coupe &amp; brushing</strong>
                         <strong class="ui-tile-price tnum nowrap">55,00&nbsp;€</strong>
                       </button>
 
-                      <button type="button" class="ui-tile-card" data-caisse-item="balayage" data-pos-cat-item="couleur" data-pos-search="balayage signature soin couleur" aria-pressed="false">
+                      <button type="button" class="ui-tile-card" data-caisse-item="balayage" data-pos-cat-item="couleur" data-cat-accent="couleur" data-pos-search="balayage signature soin couleur" aria-pressed="false">
                         <div class="ui-tile-top">
-                          <span class="ui-icon-badge is-lavender is-xs" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.6h7.6z"/></svg>
-                          </span>
+                          <span class="ui-tile-cat">Couleur</span>
                           <span class="ui-tile-meta-right">
                             <span class="ui-tile-dur tnum">150 min</span>
                             <span class="ui-tile-qty" data-tile-badge="balayage">+</span>
@@ -1568,11 +1584,9 @@
                         <strong class="ui-tile-price tnum nowrap">145,00&nbsp;€</strong>
                       </button>
 
-                      <button type="button" class="ui-tile-card" data-caisse-item="coloration" data-pos-cat-item="couleur" data-pos-search="coloration racines brushing couleur" aria-pressed="false">
+                      <button type="button" class="ui-tile-card" data-caisse-item="coloration" data-pos-cat-item="couleur" data-cat-accent="couleur" data-pos-search="coloration racines brushing couleur" aria-pressed="false">
                         <div class="ui-tile-top">
-                          <span class="ui-icon-badge is-mint is-xs" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-                          </span>
+                          <span class="ui-tile-cat">Couleur</span>
                           <span class="ui-tile-meta-right">
                             <span class="ui-tile-dur tnum">90 min</span>
                             <span class="ui-tile-qty" data-tile-badge="coloration">+</span>
@@ -1582,11 +1596,9 @@
                         <strong class="ui-tile-price tnum nowrap">78,00&nbsp;€</strong>
                       </button>
 
-                      <button type="button" class="ui-tile-card" data-caisse-item="masque" data-pos-cat-item="soin" data-pos-search="masque 200 ml soin produit revente" aria-pressed="false">
+                      <button type="button" class="ui-tile-card" data-caisse-item="masque" data-pos-cat-item="soin" data-cat-accent="soin" data-pos-search="masque 200 ml soin produit revente" aria-pressed="false">
                         <div class="ui-tile-top">
-                          <span class="ui-icon-badge is-lavender is-xs" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="14" rx="2"/><path d="M8 7V4h8v3"/></svg>
-                          </span>
+                          <span class="ui-tile-cat">Soin</span>
                           <span class="ui-tile-meta-right">
                             <span class="ui-tile-dur tnum">Stock 12</span>
                             <span class="ui-tile-qty" data-tile-badge="masque">+</span>
@@ -1596,25 +1608,21 @@
                         <strong class="ui-tile-price tnum nowrap">36,00&nbsp;€</strong>
                       </button>
 
-                      <button type="button" class="ui-tile-card is-added" data-caisse-item="soin" data-pos-cat-item="revente" data-pos-search="soin nutritif 250 ml produit revente" aria-pressed="true">
+                      <button type="button" class="ui-tile-card is-added" data-caisse-item="soin" data-pos-cat-item="revente" data-cat-accent="revente" data-pos-search="soin nutritif 250 ml produit revente" aria-pressed="true">
                         <div class="ui-tile-top">
-                          <span class="ui-icon-badge is-amber is-xs" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v4l-3 4v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8l-3-4V3"/></svg>
-                          </span>
+                          <span class="ui-tile-cat">Produit</span>
                           <span class="ui-tile-meta-right">
                             <span class="ui-tile-dur tnum">Stock 18</span>
-                            <span class="ui-tile-qty" data-tile-badge="soin">1×</span>
+                            <span class="ui-tile-qty" data-tile-badge="soin">×1</span>
                           </span>
                         </div>
                         <strong class="ui-tile-name">Soin nutritif 250&nbsp;ml</strong>
                         <strong class="ui-tile-price tnum nowrap">32,00&nbsp;€</strong>
                       </button>
 
-                      <button type="button" class="ui-tile-card" data-caisse-item="huile" data-pos-cat-item="revente" data-pos-search="huile brillante 100 ml produit revente" aria-pressed="false">
+                      <button type="button" class="ui-tile-card" data-caisse-item="huile" data-pos-cat-item="revente" data-cat-accent="revente" data-pos-search="huile brillante 100 ml produit revente" aria-pressed="false">
                         <div class="ui-tile-top">
-                          <span class="ui-icon-badge is-amber is-xs" aria-hidden="true">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v4l-3 4v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8l-3-4V3"/></svg>
-                          </span>
+                          <span class="ui-tile-cat">Produit</span>
                           <span class="ui-tile-meta-right">
                             <span class="ui-tile-dur tnum">Stock 9</span>
                             <span class="ui-tile-qty" data-tile-badge="huile">+</span>
@@ -1719,8 +1727,9 @@
               </div>
             </div>
 
-            <!-- VUE 3 : COMPTA — KPI pastel, courbe interactive, Actions rapides 2x2 alignées, Clôture Z confinée -->
+            <!-- VUE 3 : COMPTA — Ruban KPI plat, courbe interactive, Clôture Z & FEC -->
             <div id="panel-compta" role="tabpanel" aria-labelledby="tab-compta" class="tour-panel" data-tour-panel="compta" hidden>
+              <div class="tour-capture-frame" data-capture-slot="compta" hidden></div>
               <div class="ui-canvas ui-compta-view">
                 <div class="ui-top-row ui-top-row-nowrap">
                   <div class="ui-title-group">
@@ -1739,57 +1748,33 @@
                   </div>
                 </div>
 
-                <!-- 4 cartes KPI STACK -->
+                <!-- Ruban 4 KPI plats STACK Pro -->
                 <div class="ui-kpi-grid-4">
                   <div class="ui-card ui-kpi-card">
-                    <div class="ui-kpi-stack-row">
-                      <span class="ui-icon-badge is-mint" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                      </span>
-                      <div class="ui-kpi-stack-text">
-                        <strong id="ui-kpi-ca" class="ui-kpi-val tnum nowrap">61&nbsp;377&nbsp;€</strong>
-                        <span class="ui-kpi-label">CA annuel</span>
-                      </div>
-                      <svg class="ui-spark" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 16 C 14 14, 22 10, 32 10 C 42 10, 46 5, 50 3" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                    <div class="ui-kpi-stack-text">
+                      <span class="ui-kpi-label">CA annuel</span>
+                      <strong id="ui-kpi-ca" class="ui-kpi-val tnum nowrap">61&nbsp;377&nbsp;€</strong>
                     </div>
                   </div>
 
                   <div class="ui-card ui-kpi-card">
-                    <div class="ui-kpi-stack-row">
-                      <span class="ui-icon-badge is-amber" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                      </span>
-                      <div class="ui-kpi-stack-text">
-                        <strong id="ui-kpi-depenses" class="ui-kpi-val tnum nowrap">26&nbsp;604&nbsp;€</strong>
-                        <span class="ui-kpi-label">Dépenses</span>
-                      </div>
-                      <svg class="ui-spark" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 14 C 14 10, 24 5, 34 8 C 42 10, 46 13, 50 15" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/></svg>
+                    <div class="ui-kpi-stack-text">
+                      <span class="ui-kpi-label">Dépenses</span>
+                      <strong id="ui-kpi-depenses" class="ui-kpi-val tnum nowrap">26&nbsp;604&nbsp;€</strong>
                     </div>
                   </div>
 
                   <div class="ui-card ui-kpi-card">
-                    <div class="ui-kpi-stack-row">
-                      <span class="ui-icon-badge is-mint" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M5 8l-2 6h4l-2-6z"/><path d="M19 8l-2 6h4l-2-6z"/></svg>
-                      </span>
-                      <div class="ui-kpi-stack-text">
-                        <strong id="ui-kpi-net" class="ui-kpi-val is-emerald tnum nowrap">+34&nbsp;773&nbsp;€</strong>
-                        <span class="ui-kpi-label">Résultat net</span>
-                      </div>
-                      <svg class="ui-spark" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 17 C 14 14, 26 11, 36 8 C 44 6, 47 4, 50 3" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                    <div class="ui-kpi-stack-text">
+                      <span class="ui-kpi-label">Résultat net</span>
+                      <strong id="ui-kpi-net" class="ui-kpi-val is-emerald tnum nowrap">+34&nbsp;773&nbsp;€</strong>
                     </div>
                   </div>
 
                   <div class="ui-card ui-kpi-card">
-                    <div class="ui-kpi-stack-row">
-                      <span class="ui-icon-badge is-sky" aria-hidden="true">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
-                      </span>
-                      <div class="ui-kpi-stack-text">
-                        <strong id="ui-kpi-marge" class="ui-kpi-val is-emerald tnum nowrap">57&nbsp;%</strong>
-                        <span class="ui-kpi-label">Marge nette</span>
-                      </div>
-                      <svg class="ui-spark" viewBox="0 0 52 20" aria-hidden="true"><path d="M 2 10 C 16 10, 30 9, 50 9" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                    <div class="ui-kpi-stack-text">
+                      <span class="ui-kpi-label">Marge nette</span>
+                      <strong id="ui-kpi-marge" class="ui-kpi-val is-emerald tnum nowrap">57&nbsp;%</strong>
                     </div>
                   </div>
                 </div>
@@ -1862,7 +1847,7 @@
                           <span class="ui-icon-badge is-lavender is-xs" aria-hidden="true">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
                           </span>
-                          <span><span class="ui-desktop-only">Ajouter une facture (</span>Scan IA<span class="ui-desktop-only">)</span></span>
+                          <span>Scanner une facture</span>
                         </span>
                         <span class="ui-chevron" aria-hidden="true">›</span>
                       </button>
@@ -1892,8 +1877,9 @@
               </div>
             </div>
 
-            <!-- VUE 4 : ÉQUIPE — Vraie fiche collaboratrice STACK 2 colonnes PC / condensée uniforme mobile -->
+            <!-- VUE 4 : ÉQUIPE — Fiche collaborateur suisse sobre 2 colonnes PC / condensée mobile -->
             <div id="panel-equipe" role="tabpanel" aria-labelledby="tab-equipe" class="tour-panel" data-tour-panel="equipe" hidden>
+              <div class="tour-capture-frame" data-capture-slot="equipe" hidden></div>
               <div class="ui-canvas ui-equipe-view">
                 <div class="ui-equipe-shell">
                   <!-- Colonne gauche (~30% PC) : sélecteur + grande photo 76px + infos + actions -->
@@ -1959,22 +1945,14 @@
 
                     <!-- Sous-panneau 1 : Vue d'ensemble -->
                     <div class="ui-team-subpanel" data-team-panel="overview">
-                      <!-- 3 KPI fidèles STACK (proportions exactes PC & strictement uniformes mobile) -->
+                      <!-- 3 KPI plats fidèles STACK Pro -->
                       <div class="ui-equipe-kpis">
                         <div class="ui-card ui-kpi-card ui-equipe-kpi">
                           <span class="ui-kpi-mobile-lbl ui-mobile-only">Rendez-vous</span>
                           <div class="ui-equipe-kpi-head">
                             <span class="ui-equipe-kpi-left">
-                              <span class="ui-icon-badge is-mint is-xs ui-desktop-only" aria-hidden="true">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                              </span>
                               <strong id="ui-team-rdv" class="ui-kpi-val tnum nowrap">25</strong>
                             </span>
-                            <svg class="ui-spark ui-desktop-only" viewBox="0 0 56 22" aria-hidden="true">
-                              <defs><linearGradient id="spMint" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10B981" stop-opacity="0.24"/><stop offset="100%" stop-color="#10B981" stop-opacity="0"/></linearGradient></defs>
-                              <path d="M 2 15 C 14 14, 24 17, 36 10 C 44 6, 49 5, 54 4 L 54 22 L 2 22 Z" fill="url(#spMint)"/>
-                              <path d="M 2 15 C 14 14, 24 17, 36 10 C 44 6, 49 5, 54 4" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
                           </div>
                           <span class="ui-kpi-label ui-desktop-only">Rendez-vous &amp; ventes · <em id="ui-team-rdv-sub" class="ui-kpi-em is-ok tnum">+4</em></span>
                           <span id="ui-team-rdv-sub-m" class="ui-kpi-sub is-ok ui-mobile-only tnum nowrap">+4 ce mois</span>
@@ -1984,16 +1962,8 @@
                           <span class="ui-kpi-mobile-lbl ui-mobile-only">CA généré</span>
                           <div class="ui-equipe-kpi-head">
                             <span class="ui-equipe-kpi-left">
-                              <span class="ui-icon-badge is-sky is-xs ui-desktop-only" aria-hidden="true">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7c-.8-1.5-2.5-2.5-4.5-2.5-3.2 0-5.5 2.7-5.5 7.5s2.3 7.5 5.5 7.5c2 0 3.7-1 4.5-2.5"/><line x1="5" y1="10" x2="14" y2="10"/><line x1="5" y1="14" x2="14" y2="14"/></svg>
-                              </span>
                               <strong id="ui-team-ca" class="ui-kpi-val tnum nowrap">2&nbsp;446&nbsp;€</strong>
                             </span>
-                            <svg class="ui-spark ui-desktop-only" viewBox="0 0 56 22" aria-hidden="true">
-                              <defs><linearGradient id="spIndigo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366F1" stop-opacity="0.22"/><stop offset="100%" stop-color="#6366F1" stop-opacity="0"/></linearGradient></defs>
-                              <path d="M 2 15 C 16 14, 28 11, 40 9 C 46 7, 50 6, 54 5 L 54 22 L 2 22 Z" fill="url(#spIndigo)"/>
-                              <path d="M 2 15 C 16 14, 28 11, 40 9 C 46 7, 50 6, 54 5" fill="none" stroke="#6366F1" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
                           </div>
                           <span id="ui-team-ca-sub" class="ui-kpi-label ui-desktop-only tnum nowrap">Chiffre d'affaires (36&nbsp;%)</span>
                           <span id="ui-team-ca-sub-m" class="ui-kpi-sub ui-mobile-only tnum nowrap">36&nbsp;% du salon</span>
@@ -2003,16 +1973,8 @@
                           <span class="ui-kpi-mobile-lbl ui-mobile-only">Note</span>
                           <div class="ui-equipe-kpi-head">
                             <span class="ui-equipe-kpi-left">
-                              <span class="ui-icon-badge is-amber is-xs ui-desktop-only" aria-hidden="true">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                              </span>
                               <strong id="ui-team-rating" class="ui-kpi-val tnum nowrap">4,9&nbsp;/&nbsp;5</strong>
                             </span>
-                            <svg class="ui-spark ui-desktop-only" viewBox="0 0 56 22" aria-hidden="true">
-                              <defs><linearGradient id="spAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.22"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></linearGradient></defs>
-                              <path d="M 2 17 C 14 15, 26 9, 38 6 C 46 4, 50 4, 54 4 L 54 22 L 2 22 Z" fill="url(#spAmber)"/>
-                              <path d="M 2 17 C 14 15, 26 9, 38 6 C 46 4, 50 4, 54 4" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
                           </div>
                           <span id="ui-team-rating-sub" class="ui-kpi-label ui-desktop-only tnum nowrap">Note moyenne (18 avis)</span>
                           <span id="ui-team-rating-sub-m" class="ui-kpi-sub ui-mobile-only tnum nowrap">18 avis</span>
@@ -2069,10 +2031,7 @@
                             <div class="ui-activity-item ui-desktop-only">
                               <div class="ui-activity-head">
                                 <span class="ui-activity-label">
-                                  <span class="ui-icon-badge is-lavender is-xxs" aria-hidden="true">
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                  </span>
-                                  <span>Volume horaire · <em id="ui-team-vol-sub" class="ui-activity-meta tnum">138 h / 151,67 h</em></span>
+                                  <span>Volume horaire · <em id="ui-team-vol-sub" class="ui-activity-meta tnum">138,5 h / 151,67 h</em></span>
                                 </span>
                                 <strong id="ui-team-vol-pct" class="tnum nowrap">91&nbsp;%</strong>
                               </div>
@@ -2169,14 +2128,28 @@
               <div class="ui-app-drawer-backdrop" data-drawer-close aria-hidden="true"></div>
               <div id="ui-app-drawer-sheet" class="ui-app-drawer-sheet" tabindex="-1"></div>
             </div>
-          </div>
 
-          <div class="tour-highlights-wrap" aria-live="polite">
-            <ul id="tour-highlights-list" class="tour-highlights-list">
-              <li><strong>Vue par collaborateur&nbsp;:</strong> filtrez votre équipe en un tap ou bloquez une absence.</li>
-              <li><strong>Acomptes anti-lapin&nbsp;:</strong> chaque réservation en ligne sécurisée verrouille le créneau.</li>
-              <li><strong>Rappels SMS automatiques&nbsp;:</strong> envoyés 24&nbsp;h avant sous le nom de votre salon.</li>
-            </ul>
+            <button id="tour-zoom-btn" type="button" class="app-window-zoom-btn" aria-label="Agrandir l'aperçu logiciel en plein écran">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>Agrandir</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- LIGHTBOX PLEIN ÉCRAN (Zoom desktop & mobile avec scroll/pinch autorisé) -->
+        <div id="tour-lightbox" class="tour-lightbox" role="dialog" aria-modal="true" aria-labelledby="tour-lightbox-title" hidden>
+          <div class="tour-lightbox-backdrop" data-lightbox-close aria-hidden="true"></div>
+          <div class="tour-lightbox-dialog">
+            <div class="tour-lightbox-head">
+              <div class="tour-lightbox-head-meta">
+                <strong id="tour-lightbox-title" class="tour-lightbox-title">STACK — Agenda</strong>
+                <span id="tour-lightbox-sub" class="tour-lightbox-sub">Planning équipe, temps de pose et créneaux sans conflit.</span>
+              </div>
+              <button id="tour-lightbox-close" type="button" class="tour-lightbox-close" data-lightbox-close aria-label="Fermer l'aperçu plein écran">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div id="tour-lightbox-body" class="tour-lightbox-body"></div>
           </div>
         </div>
 
@@ -2190,8 +2163,8 @@
             <p>Scanner de code-barres, déstockage automatique au passage en caisse et bons de commande fournisseurs PDF.</p>
           </div>
           <div class="features-strip-item">
-            <h3>Équipe, paie &amp; IA administrative</h3>
-            <p>Primes calculées et export paie en Pro ; scan IA de factures fournisseurs (OCR), assistant e-mails sur 5 boîtes et multi-salons en Premium.</p>
+            <h3>Équipe, paie &amp; factures</h3>
+            <p>Primes calculées et export paie en Pro ; numérisation OCR des factures fournisseurs, tri des e-mails sur 5 boîtes et multi-salons en Premium.</p>
           </div>
         </div>
       </div>

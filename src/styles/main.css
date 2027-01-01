@@ -9559,3 +9559,880 @@ body.mobile-nav-open .site-nav .btn-nav {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   CHANTIER B — SECTION "DANS LE LOGICIEL AU QUOTIDIEN" (CHARTE SUISSE STACK PRO)
+   Alignement strict : #F7F7F5 / #FFFFFF / 1px #E5E7EB / #111111 / #6B7280
+   Rayons : 8px onglets & boutons, 12px cadre aperçu, zéro effet IA / carte imbriquée
+   ========================================================================== */
+
+body.is-lightbox-open {
+  overflow: hidden;
+}
+
+#interface.band-swiss-app {
+  background: #F7F7F5;
+  color: #111111;
+  border-top: 1px solid #E5E7EB;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+#interface .interface-swiss-intro {
+  margin-bottom: 24px;
+  max-width: 680px;
+}
+
+#interface .interface-swiss-title {
+  color: #111111;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+#interface .interface-swiss-lead {
+  color: #6B7280;
+  margin-top: 0;
+}
+
+/* Barre d'onglets desktop : filet inférieur actif #111111 */
+#interface .tour-tabs-sticky {
+  position: relative;
+  top: auto;
+  margin: 0 0 16px;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+#interface .tour-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 0;
+  width: auto;
+}
+
+#interface .tour-tab {
+  padding: 11px 16px;
+  border-radius: 8px 8px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #6B7280;
+}
+
+#interface .tour-tab[aria-selected="true"] {
+  color: #111111;
+  font-weight: 600;
+}
+
+#interface .tour-tab-indicator {
+  height: 2px;
+  background: #111111;
+  bottom: -1px;
+}
+
+/* Bandeau résumé + 3 micro-points factuels courts (1 ligne max chacun) */
+#interface .tour-module-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+#interface .tour-module-summary {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #111111;
+  letter-spacing: -0.01em;
+}
+
+#interface .tour-highlights-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+#interface .tour-highlights-list li {
+  position: relative;
+  padding-left: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: #6B7280;
+}
+
+#interface .tour-highlights-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.46em;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #111111;
+}
+
+/* Cadre principal logiciel : 12px, filet 1px #E5E7EB, fond blanc pur, zéro ombre lourde */
+#interface .app-window {
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+#interface .app-window-body {
+  position: relative;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+/* Capture HD <picture> drop-in depuis public/images/app/ */
+#interface .tour-capture-frame {
+  width: 100%;
+  background: #FFFFFF;
+  cursor: zoom-in;
+}
+
+#interface .tour-capture-picture,
+#interface .tour-capture-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Bouton discret "Agrandir" (bas-droite, rayon 8px) */
+#interface .app-window-zoom-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 18;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background: rgba(255, 255, 255, 0.96);
+  color: #111111;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+#interface .app-window-zoom-btn:hover {
+  background: #F7F7F5;
+  border-color: #111111;
+}
+
+#interface .app-window-zoom-btn:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   RÉPLIQUES SUISSES FIDÈLES AU NOUVEAU STACK PRO (ZÉRO CARTE IMBRIQUÉE)
+   ========================================================================== */
+
+#interface .ui-canvas,
+.tour-lightbox .ui-canvas {
+  padding: 0;
+  min-height: 0;
+  gap: 0;
+  background: #FFFFFF;
+  color: #111111;
+}
+
+#interface .ui-card,
+.tour-lightbox .ui-card {
+  background: #FFFFFF;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+#interface .ui-top-row,
+#interface .ui-agenda-toolbar,
+#interface .ui-caisse-topbar,
+.tour-lightbox .ui-top-row,
+.tour-lightbox .ui-agenda-toolbar,
+.tour-lightbox .ui-caisse-topbar {
+  padding: 12px 18px;
+  border-bottom: 1px solid #E5E7EB;
+  background: #FFFFFF;
+}
+
+#interface .ui-view-title,
+.tour-lightbox .ui-view-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: -0.02em;
+}
+
+#interface .ui-toolbar-sub,
+.tour-lightbox .ui-toolbar-sub {
+  font-size: 0.78rem;
+  color: #6B7280;
+}
+
+#interface .ui-seg-toggle,
+#interface .ui-chart-toggle,
+.tour-lightbox .ui-seg-toggle,
+.tour-lightbox .ui-chart-toggle {
+  border-radius: 8px;
+  background: #EFEFED;
+  border: 1px solid #E5E7EB;
+  padding: 2px;
+  gap: 2px;
+}
+
+#interface .ui-pos-tab,
+#interface .ui-chart-btn,
+.tour-lightbox .ui-pos-tab,
+.tour-lightbox .ui-chart-btn {
+  border-radius: 6px;
+  padding: 5px 10px;
+  color: #6B7280;
+  font-weight: 600;
+}
+
+#interface .ui-pos-tab.is-active,
+#interface .ui-chart-btn.is-active,
+.tour-lightbox .ui-pos-tab.is-active,
+.tour-lightbox .ui-chart-btn.is-active {
+  background: #FFFFFF;
+  color: #111111;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08);
+}
+
+#interface .ui-dark-action-btn,
+#interface .ui-caisse-submit,
+.tour-lightbox .ui-dark-action-btn,
+.tour-lightbox .ui-caisse-submit {
+  border-radius: 8px;
+  background: #111111;
+  color: #FFFFFF;
+  border: 1px solid #111111;
+  box-shadow: none;
+}
+
+#interface .ui-dark-action-btn:hover,
+#interface .ui-caisse-submit:hover,
+.tour-lightbox .ui-dark-action-btn:hover,
+.tour-lightbox .ui-caisse-submit:hover {
+  background: #262626;
+}
+
+#interface .ui-white-action-btn,
+#interface .ui-date-chip,
+#interface .ui-secure-pill,
+#interface .ui-staff-pill,
+#interface .ui-pos-cat,
+#interface .ui-team-tab,
+#interface .ui-pay-mode,
+.tour-lightbox .ui-white-action-btn,
+.tour-lightbox .ui-date-chip,
+.tour-lightbox .ui-secure-pill,
+.tour-lightbox .ui-staff-pill,
+.tour-lightbox .ui-pos-cat,
+.tour-lightbox .ui-team-tab,
+.tour-lightbox .ui-pay-mode {
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  color: #111111;
+  box-shadow: none;
+}
+
+#interface .ui-staff-pill.is-active,
+#interface .ui-pos-cat.is-active,
+#interface .ui-team-tab.is-active,
+#interface .ui-pay-mode.is-active,
+.tour-lightbox .ui-staff-pill.is-active,
+.tour-lightbox .ui-pos-cat.is-active,
+.tour-lightbox .ui-team-tab.is-active,
+.tour-lightbox .ui-pay-mode.is-active {
+  background: #111111;
+  border-color: #111111;
+  color: #FFFFFF;
+}
+
+#interface .ui-staff-filters-wrap,
+.tour-lightbox .ui-staff-filters-wrap {
+  padding: 10px 18px;
+  border-bottom: 1px solid #E5E7EB;
+  background: #FFFFFF;
+}
+
+/* Agenda : bande dédiée Absences au-dessus de 09:00 + cartes opaques */
+#interface .ui-cal-shell,
+.tour-lightbox .ui-cal-shell {
+  border: 0;
+  border-radius: 0;
+}
+
+#interface .ui-cal-allday-row,
+.tour-lightbox .ui-cal-allday-row {
+  display: grid;
+  grid-template-columns: 56px repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid #E5E7EB;
+  background: #FAFAF9;
+  min-height: 32px;
+}
+
+#interface .ui-cal-allday-gutter,
+.tour-lightbox .ui-cal-allday-gutter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6B7280;
+  border-right: 1px solid #E5E7EB;
+}
+
+#interface .ui-cal-allday-cell,
+.tour-lightbox .ui-cal-allday-cell {
+  padding: 4px 6px;
+  border-right: 1px solid #E5E7EB;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+#interface .ui-cal-allday-cell:last-child,
+.tour-lightbox .ui-cal-allday-cell:last-child {
+  border-right: 0;
+}
+
+#interface .ui-cal-allday-badge,
+.tour-lightbox .ui-cal-allday-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid #FDE68A;
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#interface .ui-cal-nowline,
+.tour-lightbox .ui-cal-nowline {
+  height: 1.5px;
+  background: #DC2626;
+}
+
+#interface .ui-cal-nowdot,
+.tour-lightbox .ui-cal-nowdot {
+  width: 6px;
+  height: 6px;
+  background: #DC2626;
+}
+
+#interface .ui-cal-ev,
+.tour-lightbox .ui-cal-ev {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+/* Caisse : 2 colonnes bord-à-bord + liseré gauche 3px par catégorie */
+#interface .ui-caisse-layout,
+.tour-lightbox .ui-caisse-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 0;
+}
+
+#interface .ui-caisse-catalog,
+.tour-lightbox .ui-caisse-catalog {
+  padding: 16px 18px;
+  border-right: 1px solid #E5E7EB;
+  background: #F7F7F5;
+}
+
+#interface .ui-ticket-card,
+.tour-lightbox .ui-ticket-card {
+  padding: 16px 18px 52px;
+  background: #FFFFFF;
+}
+
+#interface .ui-pos-search-field,
+.tour-lightbox .ui-pos-search-field {
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+}
+
+#interface .ui-tile-card,
+.tour-lightbox .ui-tile-card {
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  border-left-width: 3px;
+  background: #FFFFFF;
+  box-shadow: none;
+  padding: 11px 12px;
+}
+
+#interface .ui-tile-card[data-cat-accent="coupe"],
+.tour-lightbox .ui-tile-card[data-cat-accent="coupe"] {
+  border-left-color: #475569;
+}
+
+#interface .ui-tile-card[data-cat-accent="couleur"],
+.tour-lightbox .ui-tile-card[data-cat-accent="couleur"] {
+  border-left-color: #9A3412;
+}
+
+#interface .ui-tile-card[data-cat-accent="soin"],
+.tour-lightbox .ui-tile-card[data-cat-accent="soin"] {
+  border-left-color: #3F6212;
+}
+
+#interface .ui-tile-card[data-cat-accent="revente"],
+.tour-lightbox .ui-tile-card[data-cat-accent="revente"] {
+  border-left-color: #92400E;
+}
+
+#interface .ui-tile-card.is-added,
+.tour-lightbox .ui-tile-card.is-added {
+  border-color: #111111;
+  border-left-width: 3px;
+  background: #FFFFFF;
+}
+
+#interface .ui-tile-cat,
+.tour-lightbox .ui-tile-cat {
+  font-size: 0.67rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6B7280;
+}
+
+#interface .ui-tile-card.is-added .ui-tile-qty,
+.tour-lightbox .ui-tile-card.is-added .ui-tile-qty {
+  background: #111111;
+  color: #FFFFFF;
+  border-radius: 6px;
+}
+
+/* Comptabilité : ruban 4 KPI plats bord-à-bord + résultat net vert #15803D */
+#interface .ui-kpi-grid-4,
+.tour-lightbox .ui-kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-bottom: 1px solid #E5E7EB;
+  background: #FFFFFF;
+}
+
+#interface .ui-kpi-grid-4 .ui-kpi-card,
+.tour-lightbox .ui-kpi-grid-4 .ui-kpi-card {
+  padding: 14px 18px;
+  border-right: 1px solid #E5E7EB;
+}
+
+#interface .ui-kpi-grid-4 .ui-kpi-card:last-child,
+.tour-lightbox .ui-kpi-grid-4 .ui-kpi-card:last-child {
+  border-right: 0;
+}
+
+#interface .ui-kpi-val.is-emerald,
+.tour-lightbox .ui-kpi-val.is-emerald {
+  color: #15803D;
+}
+
+#interface .ui-compta-body,
+.tour-lightbox .ui-compta-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 0;
+}
+
+#interface .ui-chart-card,
+.tour-lightbox .ui-chart-card {
+  padding: 18px;
+  border-right: 1px solid #E5E7EB;
+}
+
+#interface .ui-actions-card,
+.tour-lightbox .ui-actions-card {
+  padding: 18px 18px 52px;
+  background: #FAFAF9;
+}
+
+#interface .ui-quick-action-row,
+.tour-lightbox .ui-quick-action-row {
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+}
+
+/* Équipe : 2 colonnes bord-à-bord + KPI plats sans sparkline */
+#interface .ui-equipe-shell,
+.tour-lightbox .ui-equipe-shell {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 0;
+}
+
+#interface .ui-equipe-sidebar,
+.tour-lightbox .ui-equipe-sidebar {
+  padding: 18px;
+  border-right: 1px solid #E5E7EB;
+  background: #FAFAF9;
+}
+
+#interface .ui-equipe-main,
+.tour-lightbox .ui-equipe-main {
+  padding: 16px 18px 52px;
+  background: #FFFFFF;
+}
+
+#interface .ui-equipe-kpis,
+.tour-lightbox .ui-equipe-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#interface .ui-equipe-kpis .ui-kpi-card,
+.tour-lightbox .ui-equipe-kpis .ui-kpi-card {
+  padding: 12px 14px;
+  border-right: 1px solid #E5E7EB;
+}
+
+#interface .ui-equipe-kpis .ui-kpi-card:last-child,
+.tour-lightbox .ui-equipe-kpis .ui-kpi-card:last-child {
+  border-right: 0;
+}
+
+#interface .ui-inline-week-card,
+#interface .ui-equipe-pane,
+#interface .ui-planning-card,
+#interface .ui-primes-card,
+.tour-lightbox .ui-inline-week-card,
+.tour-lightbox .ui-equipe-pane,
+.tour-lightbox .ui-planning-card,
+.tour-lightbox .ui-primes-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+#interface .ui-status-badge.is-ok,
+.tour-lightbox .ui-status-badge.is-ok {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #111111;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#interface .ui-status-badge.is-ok::before,
+.tour-lightbox .ui-status-badge.is-ok::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #16A34A;
+  flex-shrink: 0;
+}
+
+#interface .ui-activity-fill,
+.tour-lightbox .ui-activity-fill {
+  background: #111111;
+}
+
+#interface .ui-activity-fill.is-emerald,
+.tour-lightbox .ui-activity-fill.is-emerald {
+  background: #15803D;
+}
+
+/* ==========================================================================
+   LIGHTBOX PLEIN ÉCRAN (DESKTOP + MOBILE)
+   ========================================================================== */
+
+.tour-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tour-lightbox[hidden] {
+  display: none;
+}
+
+.tour-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 11, 12, 0.78);
+}
+
+.tour-lightbox-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, 100%);
+  max-height: calc(100dvh - 40px);
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tour-lightbox-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid #E5E7EB;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.tour-lightbox-head-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tour-lightbox-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.tour-lightbox-sub {
+  font-size: 0.78rem;
+  color: #6B7280;
+}
+
+.tour-lightbox-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tour-lightbox-close:hover {
+  background: #F7F7F5;
+  border-color: #111111;
+}
+
+.tour-lightbox-body {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
+  background: #F7F7F5;
+  padding: 12px;
+}
+
+.tour-lightbox-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+}
+
+.tour-lightbox-body .ui-canvas.is-lightbox-preview {
+  min-width: 860px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tour-lightbox-body .ui-canvas.is-lightbox-preview .ui-desktop-only,
+.tour-lightbox-body .ui-canvas.is-lightbox-preview .ui-cal-desktop-col {
+  display: revert !important;
+}
+
+.tour-lightbox-body .ui-canvas.is-lightbox-preview .ui-mobile-only {
+  display: none !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE TABLETTE & MOBILE (< 768px) — GRILLE 2x2 COMPACTE & ZÉRO OVERFLOW
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  #interface .ui-caisse-layout,
+  #interface .ui-compta-body,
+  #interface .ui-equipe-shell {
+    grid-template-columns: 1fr;
+  }
+
+  #interface .ui-caisse-catalog,
+  #interface .ui-chart-card,
+  #interface .ui-equipe-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #E5E7EB;
+  }
+
+  #interface .ui-kpi-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #interface .ui-kpi-grid-4 .ui-kpi-card {
+    border-bottom: 1px solid #E5E7EB;
+  }
+
+  #interface .ui-kpi-grid-4 .ui-kpi-card:nth-child(2n) {
+    border-right: 0;
+  }
+
+  #interface .ui-kpi-grid-4 .ui-kpi-card:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  #interface .tour-tabs-sticky {
+    position: relative;
+    top: auto;
+    margin: 0 0 12px;
+    padding: 0;
+    border-bottom: 0;
+    background: transparent;
+  }
+
+  #interface .tour-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  #interface .tour-tab {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #E5E7EB;
+    background: #FFFFFF;
+    color: #111111;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  #interface .tour-tab[aria-selected="true"] {
+    background: #111111;
+    border-color: #111111;
+    color: #FFFFFF;
+  }
+
+  #interface .tour-tab-indicator {
+    display: none;
+  }
+
+  #interface .tour-module-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  #interface .tour-highlights-list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  #interface .ui-top-row,
+  #interface .ui-agenda-toolbar,
+  #interface .ui-caisse-topbar {
+    padding: 11px 12px;
+  }
+
+  #interface .ui-staff-filters-wrap {
+    padding: 8px 12px;
+  }
+
+  #interface .ui-cal-allday-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  #interface .ui-caisse-catalog {
+    display: none;
+  }
+
+  #interface .ui-ticket-card {
+    padding: 12px 12px 54px;
+  }
+
+  #interface .ui-chart-card,
+  #interface .ui-actions-card,
+  #interface .ui-equipe-sidebar,
+  #interface .ui-equipe-main {
+    padding: 12px;
+  }
+
+  #interface .ui-actions-card,
+  #interface .ui-equipe-main {
+    padding-bottom: 54px;
+  }
+
+  #interface .ui-kpi-grid-4 .ui-kpi-card {
+    padding: 11px 12px;
+  }
+
+  #interface .app-window-zoom-btn {
+    right: 10px;
+    bottom: 10px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
+  .tour-lightbox {
+    padding: 10px;
+  }
+
+  .tour-lightbox-dialog {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .tour-lightbox-sub {
+    display: none;
+  }
+}
