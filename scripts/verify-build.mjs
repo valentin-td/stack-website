@@ -72,7 +72,11 @@ const requiredFiles = [
   'assets/team/lucas.webp',
   'assets/team/sarah.webp',
   'assets/og-stack.png',
-  'assets/t600-frame.png'
+  'assets/t600-frame.png',
+  'images/app/agenda-desktop.webp',
+  'images/app/caisse-desktop.webp',
+  'images/app/equipe-desktop.webp',
+  'images/app/compta-desktop.webp'
 ];
 
 for (const relPath of requiredFiles) {
@@ -237,7 +241,7 @@ for (const expected of [
   'ui-agenda-view',
   'ui-caisse-view',
   'ui-compta-view',
-  'ui-equipe-view',
+  'data-capture-slot="equipe"',
   'Nouveau Rendez-vous',
   'Clôture de Caisse',
   'data-spotlight',
