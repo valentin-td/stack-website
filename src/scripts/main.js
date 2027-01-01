@@ -1445,88 +1445,41 @@ function initTourGallery() {
   const windowTitleEl = document.getElementById('app-window-title');
   const summaryEl = document.getElementById('tour-module-summary');
   const highlightsList = document.getElementById('tour-highlights-list');
-  const mobilePanHint = document.getElementById('tour-mobile-pan-hint');
-  const mobileFullscreenBtn = document.getElementById('tour-mobile-fullscreen-btn');
   if (!tabList) return;
 
   const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('[data-tour-panel]'));
   const capturesManifest = typeof __STACK_APP_CAPTURES__ !== 'undefined' ? __STACK_APP_CAPTURES__ : {};
 
-  // Position de focus initiale par onglet sur mobile (< 768 px)
-  const TOUR_MOBILE_FOCUS = {
+  // Zone utile en mode Zoom dans la lightbox selon l'écran
+  const LIGHTBOX_ZOOM_FOCUS = {
     agenda: { mode: 'left', ratio: 0 },
     caisse: { mode: 'right', ratio: 1 },
     equipe: { mode: 'center', ratio: 0.44 },
     compta: { mode: 'left', ratio: 0 }
   };
 
-  function computeTargetScrollLeft(key, scroller) {
+  function computeLightboxScrollLeft(key, scroller) {
     const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-    const cfg = TOUR_MOBILE_FOCUS[key] || { mode: 'left', ratio: 0 };
+    const cfg = LIGHTBOX_ZOOM_FOCUS[key] || { mode: 'left', ratio: 0 };
     if (cfg.mode === 'right') return maxScroll;
     if (cfg.mode === 'center') return Math.round(maxScroll * cfg.ratio);
     return 0;
   }
 
-  function updatePanFades(panel) {
-    if (!panel) return;
-    const scroller = panel.querySelector('.tour-pan-scroller');
-    const fadeLeft = panel.querySelector('.tour-pan-fade.is-left');
-    const fadeRight = panel.querySelector('.tour-pan-fade.is-right');
-    if (!scroller || !fadeLeft || !fadeRight) return;
-    const isMobile = window.innerWidth < 768;
-    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-    if (!isMobile || maxScroll <= 2) {
-      fadeLeft.classList.remove('is-visible');
-      fadeRight.classList.remove('is-visible');
-      return;
-    }
-    fadeLeft.classList.toggle('is-visible', scroller.scrollLeft > 4);
-    fadeRight.classList.toggle('is-visible', scroller.scrollLeft < maxScroll - 4);
-  }
-
-  function applyMobileFocus(panel) {
-    if (!panel || panel.hidden) return;
-    const scroller = panel.querySelector('.tour-pan-scroller');
-    if (!scroller) return;
-    if (window.innerWidth >= 768) {
-      scroller.scrollLeft = 0;
-      updatePanFades(panel);
-      return;
-    }
-    scroller.scrollLeft = computeTargetScrollLeft(panel.dataset.tourPanel, scroller);
-    updatePanFades(panel);
-  }
-
-  function updateMobileBar(activePanel) {
-    if (!mobilePanHint) return;
-    const hasCapture = Boolean(activePanel && activePanel.classList.contains('has-capture'));
-    mobilePanHint.hidden = !hasCapture;
-  }
-
-  // Montage des captures PC HD (public/images/app/*-desktop.webp) dans une visionneuse focus glissable
+  // Montage des captures PC HD (public/images/app/*-desktop.webp) pour Desktop & Lightbox
   panels.forEach((panel) => {
     const key = panel.dataset.tourPanel;
     const capture = key ? capturesManifest[key] : null;
     const slot = panel.querySelector('[data-capture-slot]');
     const replica = panel.querySelector('.ui-canvas');
+    const mobileCaptureBtn = panel.querySelector(`[data-open-lightbox="${key}"]`);
     const screen = TOUR_SCREENS.find((s) => s.key === key);
-    if (!slot || !capture || !capture.desktop) return;
 
-    const stage = document.createElement('div');
-    stage.className = 'tour-pan-stage';
-
-    const fadeLeft = document.createElement('div');
-    fadeLeft.className = 'tour-pan-fade is-left';
-    fadeLeft.setAttribute('aria-hidden', 'true');
-
-    const fadeRight = document.createElement('div');
-    fadeRight.className = 'tour-pan-fade is-right';
-    fadeRight.setAttribute('aria-hidden', 'true');
-
-    const scroller = document.createElement('div');
-    scroller.className = 'tour-pan-scroller';
+    if (!slot || !capture || !capture.desktop) {
+      if (mobileCaptureBtn) mobileCaptureBtn.hidden = true;
+      return;
+    }
 
     const img = document.createElement('img');
     img.src = capture.desktop;
@@ -1538,31 +1491,21 @@ function initTourGallery() {
     img.decoding = 'async';
     img.draggable = false;
 
-    img.addEventListener('load', () => {
-      if (!panel.hidden) {
-        applyMobileFocus(panel);
-      }
-    });
     img.addEventListener('error', () => {
       slot.hidden = true;
       slot.innerHTML = '';
       if (replica) replica.hidden = false;
       panel.classList.remove('has-capture');
-      if (!panel.hidden) updateMobileBar(panel);
+      if (mobileCaptureBtn) mobileCaptureBtn.hidden = true;
     });
 
-    scroller.addEventListener('scroll', () => updatePanFades(panel), { passive: true });
-    scroller.appendChild(img);
-    stage.appendChild(fadeLeft);
-    stage.appendChild(fadeRight);
-    stage.appendChild(scroller);
-
     slot.innerHTML = '';
-    slot.appendChild(stage);
+    slot.appendChild(img);
     slot.hidden = false;
     slot.tabIndex = 0;
     slot.setAttribute('aria-label', `Agrandir ${screen?.windowTitle || 'l\u2019aperçu'}`);
     if (replica) replica.hidden = true;
+    if (mobileCaptureBtn) mobileCaptureBtn.hidden = false;
     panel.classList.add('has-capture');
   });
 
@@ -1592,12 +1535,10 @@ function initTourGallery() {
       if (selected) activeBtn = btn;
     });
 
-    let activePanel = null;
     panels.forEach((panel) => {
       const match = panel.dataset.tourPanel === screen.key;
       panel.hidden = !match;
       panel.classList.toggle('is-active', match);
-      if (match) activePanel = panel;
     });
 
     if (windowTitleEl) windowTitleEl.textContent = screen.windowTitle;
@@ -1605,20 +1546,15 @@ function initTourGallery() {
     if (highlightsList) {
       highlightsList.innerHTML = screen.highlights.map((item) => `<li>${item}</li>`).join('');
     }
-    updateMobileBar(activePanel);
     positionIndicator(activeBtn);
-
-    if (activePanel) {
-      applyMobileFocus(activePanel);
-      requestAnimationFrame(() => applyMobileFocus(activePanel));
-    }
   }
 
-  // Lightbox plein écran (Desktop + Mobile : navigation < / >, Ajuster / Zoom 100 %, scroll 2 axes)
+  // Lightbox plein écran 100 % opaque (enfant direct de <body>, z-index 9999)
   const lightbox = document.getElementById('tour-lightbox');
   const lightboxTitle = document.getElementById('tour-lightbox-title');
   const lightboxSub = document.getElementById('tour-lightbox-sub');
   const lightboxBody = document.getElementById('tour-lightbox-body');
+  const lightboxHint = document.getElementById('tour-lightbox-hint');
   const zoomBtn = document.getElementById('tour-zoom-btn');
   const lightboxZoomBtns = lightbox ? Array.from(lightbox.querySelectorAll('[data-lightbox-zoom]')) : [];
   const lightboxNavBtns = lightbox ? Array.from(lightbox.querySelectorAll('[data-lightbox-nav]')) : [];
@@ -1630,6 +1566,9 @@ function initTourGallery() {
     if (lightboxBody) {
       lightboxBody.classList.toggle('is-zoom-100', lightboxZoomMode === '100');
     }
+    if (lightboxHint) {
+      lightboxHint.hidden = lightboxZoomMode === '100';
+    }
     lightboxZoomBtns.forEach((btn) => {
       const active = btn.dataset.lightboxZoom === lightboxZoomMode;
       btn.classList.toggle('is-active', active);
@@ -1638,7 +1577,7 @@ function initTourGallery() {
     if (!lightboxBody) return;
     if (lightboxZoomMode === '100') {
       requestAnimationFrame(() => {
-        lightboxBody.scrollLeft = computeTargetScrollLeft(screenKey, lightboxBody);
+        lightboxBody.scrollLeft = computeLightboxScrollLeft(screenKey, lightboxBody);
         lightboxBody.scrollTop = 0;
       });
     } else {
@@ -1667,7 +1606,7 @@ function initTourGallery() {
       img.className = 'tour-lightbox-img';
       img.addEventListener('load', () => {
         if (lightboxZoomMode === '100') {
-          lightboxBody.scrollLeft = computeTargetScrollLeft(screen.key, lightboxBody);
+          lightboxBody.scrollLeft = computeLightboxScrollLeft(screen.key, lightboxBody);
         }
       });
       lightboxBody.appendChild(img);
@@ -1688,6 +1627,7 @@ function initTourGallery() {
   function closeLightbox(restoreFocus = true) {
     if (!lightbox || lightbox.hidden) return;
     lightbox.hidden = true;
+    document.documentElement.classList.remove('is-lightbox-open');
     document.body.classList.remove('is-lightbox-open');
     if (lightboxBody) {
       lightboxBody.classList.remove('is-zoom-100');
@@ -1699,11 +1639,15 @@ function initTourGallery() {
     lastZoomTrigger = null;
   }
 
-  function openLightbox(triggerEl = null) {
+  function openLightbox(triggerEl = null, forceKey = null) {
     if (!lightbox || !lightboxBody) return;
     lastZoomTrigger = triggerEl || document.activeElement;
-    renderLightboxScreen(appState.activeTourIndex || 0, true);
+    const startIdx = forceKey
+      ? Math.max(0, TOUR_SCREENS.findIndex((s) => s.key === forceKey))
+      : (appState.activeTourIndex || 0);
+    renderLightboxScreen(startIdx, true);
     lightbox.hidden = false;
+    document.documentElement.classList.add('is-lightbox-open');
     document.body.classList.add('is-lightbox-open');
     const closeBtn = document.getElementById('tour-lightbox-close');
     if (closeBtn) safeFocus(closeBtn);
@@ -1712,9 +1656,9 @@ function initTourGallery() {
   if (zoomBtn) {
     zoomBtn.addEventListener('click', () => openLightbox(zoomBtn));
   }
-  if (mobileFullscreenBtn) {
-    mobileFullscreenBtn.addEventListener('click', () => openLightbox(mobileFullscreenBtn));
-  }
+  document.querySelectorAll('[data-open-lightbox]').forEach((btn) => {
+    btn.addEventListener('click', () => openLightbox(btn, btn.dataset.openLightbox));
+  });
   panels.forEach((panel) => {
     const slot = panel.querySelector('[data-capture-slot]');
     if (!slot) return;
@@ -1733,6 +1677,13 @@ function initTourGallery() {
     lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => {
       el.addEventListener('click', () => closeLightbox(true));
     });
+    if (lightboxBody) {
+      lightboxBody.addEventListener('click', (e) => {
+        if (e.target === lightboxBody && lightboxZoomMode === 'fit') {
+          closeLightbox(true);
+        }
+      });
+    }
     lightboxZoomBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const screen = TOUR_SCREENS[appState.activeTourIndex] || TOUR_SCREENS[0];
@@ -1776,8 +1727,6 @@ function initTourGallery() {
   requestAnimationFrame(() => {
     const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
     if (cur) positionIndicator(cur);
-    const activePanel = panels.find((p) => !p.hidden);
-    if (activePanel) applyMobileFocus(activePanel);
   });
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
@@ -1788,8 +1737,6 @@ function initTourGallery() {
   onWidthResize(() => {
     const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
     if (cur) positionIndicator(cur);
-    const activePanel = panels.find((p) => !p.hidden);
-    if (activePanel) applyMobileFocus(activePanel);
   });
 }
 
