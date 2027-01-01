@@ -1451,7 +1451,14 @@ function initTourGallery() {
   const panels = Array.from(document.querySelectorAll('[data-tour-panel]'));
   const capturesManifest = typeof __STACK_APP_CAPTURES__ !== 'undefined' ? __STACK_APP_CAPTURES__ : {};
 
-  // Montage des mêmes vraies captures PC HD (Desktop complet + Mobile hors-champ éditorial)
+  const LOUPE_LABELS = {
+    agenda: 'Zoom · Planning & absences',
+    caisse: 'Zoom · Ticket & encaissement TPE',
+    equipe: 'Zoom · Fiche & commissions',
+    compta: 'Zoom · Résultat net & courbe CA'
+  };
+
+  // Montage des mêmes vraies captures PC HD : Desktop complet + Mobile double-plan (Vue entière + Loupe)
   panels.forEach((panel) => {
     const key = panel.dataset.tourPanel;
     const capture = key ? capturesManifest[key] : null;
@@ -1460,17 +1467,46 @@ function initTourGallery() {
     const screen = TOUR_SCREENS.find((s) => s.key === key);
     if (!slot || !capture || !capture.desktop) return;
 
-    const img = document.createElement('img');
-    img.src = capture.desktop;
-    img.alt = screen?.alt || `Aperçu ${key} STACK`;
-    img.className = `tour-capture-img is-${key}`;
-    img.width = 1920;
-    img.height = 1156;
-    img.loading = 'eager';
-    img.decoding = 'async';
-    img.draggable = false;
+    const overviewStage = document.createElement('div');
+    overviewStage.className = 'tour-overview-stage';
 
-    img.addEventListener('error', () => {
+    const overviewImg = document.createElement('img');
+    overviewImg.src = capture.desktop;
+    overviewImg.alt = screen?.alt || `Aperçu ${key} STACK`;
+    overviewImg.className = `tour-capture-img is-overview is-${key}`;
+    overviewImg.width = 1920;
+    overviewImg.height = 1156;
+    overviewImg.loading = 'eager';
+    overviewImg.decoding = 'async';
+    overviewImg.draggable = false;
+    overviewStage.appendChild(overviewImg);
+
+    const loupeCard = document.createElement('div');
+    loupeCard.className = 'tour-loupe-card';
+    loupeCard.setAttribute('aria-hidden', 'true');
+
+    const loupeHead = document.createElement('div');
+    loupeHead.className = 'tour-loupe-head';
+    loupeHead.innerHTML = `<span class="tour-loupe-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>${LOUPE_LABELS[key] || 'Zoom détail'}</span></span>`;
+
+    const loupeWindow = document.createElement('div');
+    loupeWindow.className = 'tour-loupe-window';
+
+    const loupeImg = document.createElement('img');
+    loupeImg.src = capture.desktop;
+    loupeImg.alt = '';
+    loupeImg.className = `tour-loupe-img is-${key}`;
+    loupeImg.width = 1920;
+    loupeImg.height = 1156;
+    loupeImg.loading = 'eager';
+    loupeImg.decoding = 'async';
+    loupeImg.draggable = false;
+    loupeWindow.appendChild(loupeImg);
+
+    loupeCard.appendChild(loupeHead);
+    loupeCard.appendChild(loupeWindow);
+
+    overviewImg.addEventListener('error', () => {
       slot.hidden = true;
       slot.innerHTML = '';
       if (replica) replica.hidden = false;
@@ -1478,7 +1514,8 @@ function initTourGallery() {
     });
 
     slot.innerHTML = '';
-    slot.appendChild(img);
+    slot.appendChild(overviewStage);
+    slot.appendChild(loupeCard);
     slot.hidden = false;
     if (replica) replica.hidden = true;
     panel.classList.add('has-capture');
