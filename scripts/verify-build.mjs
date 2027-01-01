@@ -231,8 +231,6 @@ for (const expected of [
   'id="panel-caisse"',
   'id="panel-compta"',
   'id="panel-equipe"',
-  'id="tour-zoom-btn"',
-  'id="tour-lightbox"',
   'id="tour-module-summary"',
   'ui-cal-allday-row',
   'data-capture-slot="agenda"',

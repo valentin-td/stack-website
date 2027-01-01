@@ -9561,17 +9561,10 @@ body.mobile-nav-open .site-nav .btn-nav {
 }
 
 /* ==========================================================================
-   CHANTIER B — SECTION "DANS LE LOGICIEL AU QUOTIDIEN" (CHARTE SUISSE STACK PRO)
+   SECTION "DANS LE LOGICIEL AU QUOTIDIEN" — HORS-CHAMP ÉDITORIAL (CHARTE SUISSE)
    Alignement strict : #F7F7F5 / #FFFFFF / 1px #E5E7EB / #111111 / #6B7280
-   Rayons : 8px onglets & boutons, 12px cadre aperçu, zéro effet IA / carte imbriquée
+   Mêmes vraies captures PC HD sur Desktop (complet) et Mobile (cadrage hors-champ)
    ========================================================================== */
-
-html.is-lightbox-open,
-body.is-lightbox-open {
-  overflow: hidden;
-  overscroll-behavior: none;
-  touch-action: none;
-}
 
 #interface .tour-tab-label-mobile {
   display: none;
@@ -9608,7 +9601,7 @@ body.is-lightbox-open {
 #interface .tour-tabs-sticky {
   position: relative;
   top: auto;
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   padding: 0;
   background: transparent;
   backdrop-filter: none;
@@ -9643,22 +9636,19 @@ body.is-lightbox-open {
   bottom: -1px;
 }
 
-/* Bandeau résumé + 3 micro-points factuels courts (1 ligne max chacun) */
+/* Une seule phrase factuelle courte par onglet */
 #interface .tour-module-strip {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  flex-wrap: wrap;
   margin-bottom: 16px;
 }
 
 #interface .tour-module-summary {
   margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: #111111;
-  letter-spacing: -0.01em;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #6B7280;
 }
 
 #interface .tour-highlights-list {
@@ -9680,16 +9670,25 @@ body.is-lightbox-open {
   overflow: hidden;
 }
 
-/* Visionneuse captures PC HD (Desktop >= 768px) */
-#interface .tour-capture-frame {
-  width: 100%;
-  background: #FFFFFF;
-  cursor: zoom-in;
+@keyframes tourPanelFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-#interface .tour-capture-frame:focus-visible {
-  outline: 2px solid #111111;
-  outline-offset: -2px;
+#interface .tour-panel.is-active {
+  animation: tourPanelFade 150ms ease;
+}
+
+/* Captures PC HD en plein cadre sur Desktop (>= 768px) */
+#interface .tour-capture-frame {
+  position: relative;
+  width: 100%;
+  background: #FFFFFF;
+  overflow: hidden;
 }
 
 #interface .tour-capture-img {
@@ -9701,49 +9700,11 @@ body.is-lightbox-open {
   -webkit-user-drag: none;
 }
 
-/* Vues mobiles natives masquées sur Desktop (>= 768px) */
-#interface .tour-mobile-view {
-  display: none;
-}
-
-/* Bouton discret "Agrandir" (bas-droite, rayon 8px) */
-#interface .app-window-zoom-btn {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 18;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 8px;
-  border: 1px solid #E5E7EB;
-  background: rgba(255, 255, 255, 0.96);
-  color: #111111;
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-family: inherit;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-#interface .app-window-zoom-btn:hover {
-  background: #F7F7F5;
-  border-color: #111111;
-}
-
-#interface .app-window-zoom-btn:focus-visible {
-  outline: 2px solid #111111;
-  outline-offset: 2px;
-}
-
 /* ==========================================================================
-   RÉPLIQUES SUISSES FIDÈLES AU NOUVEAU STACK PRO (ZÉRO CARTE IMBRIQUÉE)
+   VUE DE REPLI SUISSE (UTILISÉE POUR ÉQUIPE TANT QUE equipe-desktop.webp EST ABSENT)
    ========================================================================== */
 
-#interface .ui-canvas,
-.tour-lightbox .ui-canvas {
+#interface .ui-canvas {
   padding: 0;
   min-height: 0;
   gap: 0;
@@ -9751,8 +9712,7 @@ body.is-lightbox-open {
   color: #111111;
 }
 
-#interface .ui-card,
-.tour-lightbox .ui-card {
+#interface .ui-card {
   background: #FFFFFF;
   border-radius: 0;
   border: 0;
@@ -9761,33 +9721,26 @@ body.is-lightbox-open {
 
 #interface .ui-top-row,
 #interface .ui-agenda-toolbar,
-#interface .ui-caisse-topbar,
-.tour-lightbox .ui-top-row,
-.tour-lightbox .ui-agenda-toolbar,
-.tour-lightbox .ui-caisse-topbar {
+#interface .ui-caisse-topbar {
   padding: 12px 18px;
   border-bottom: 1px solid #E5E7EB;
   background: #FFFFFF;
 }
 
-#interface .ui-view-title,
-.tour-lightbox .ui-view-title {
+#interface .ui-view-title {
   font-size: 1rem;
   font-weight: 700;
   color: #111111;
   letter-spacing: -0.02em;
 }
 
-#interface .ui-toolbar-sub,
-.tour-lightbox .ui-toolbar-sub {
+#interface .ui-toolbar-sub {
   font-size: 0.78rem;
   color: #6B7280;
 }
 
 #interface .ui-seg-toggle,
-#interface .ui-chart-toggle,
-.tour-lightbox .ui-seg-toggle,
-.tour-lightbox .ui-chart-toggle {
+#interface .ui-chart-toggle {
   border-radius: 8px;
   background: #EFEFED;
   border: 1px solid #E5E7EB;
@@ -9796,9 +9749,7 @@ body.is-lightbox-open {
 }
 
 #interface .ui-pos-tab,
-#interface .ui-chart-btn,
-.tour-lightbox .ui-pos-tab,
-.tour-lightbox .ui-chart-btn {
+#interface .ui-chart-btn {
   border-radius: 6px;
   padding: 5px 10px;
   color: #6B7280;
@@ -9806,18 +9757,14 @@ body.is-lightbox-open {
 }
 
 #interface .ui-pos-tab.is-active,
-#interface .ui-chart-btn.is-active,
-.tour-lightbox .ui-pos-tab.is-active,
-.tour-lightbox .ui-chart-btn.is-active {
+#interface .ui-chart-btn.is-active {
   background: #FFFFFF;
   color: #111111;
   box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08);
 }
 
 #interface .ui-dark-action-btn,
-#interface .ui-caisse-submit,
-.tour-lightbox .ui-dark-action-btn,
-.tour-lightbox .ui-caisse-submit {
+#interface .ui-caisse-submit {
   border-radius: 8px;
   background: #111111;
   color: #FFFFFF;
@@ -9826,9 +9773,7 @@ body.is-lightbox-open {
 }
 
 #interface .ui-dark-action-btn:hover,
-#interface .ui-caisse-submit:hover,
-.tour-lightbox .ui-dark-action-btn:hover,
-.tour-lightbox .ui-caisse-submit:hover {
+#interface .ui-caisse-submit:hover {
   background: #262626;
 }
 
@@ -9838,14 +9783,7 @@ body.is-lightbox-open {
 #interface .ui-staff-pill,
 #interface .ui-pos-cat,
 #interface .ui-team-tab,
-#interface .ui-pay-mode,
-.tour-lightbox .ui-white-action-btn,
-.tour-lightbox .ui-date-chip,
-.tour-lightbox .ui-secure-pill,
-.tour-lightbox .ui-staff-pill,
-.tour-lightbox .ui-pos-cat,
-.tour-lightbox .ui-team-tab,
-.tour-lightbox .ui-pay-mode {
+#interface .ui-pay-mode {
   border-radius: 8px;
   border: 1px solid #E5E7EB;
   background: #FFFFFF;
@@ -9856,32 +9794,24 @@ body.is-lightbox-open {
 #interface .ui-staff-pill.is-active,
 #interface .ui-pos-cat.is-active,
 #interface .ui-team-tab.is-active,
-#interface .ui-pay-mode.is-active,
-.tour-lightbox .ui-staff-pill.is-active,
-.tour-lightbox .ui-pos-cat.is-active,
-.tour-lightbox .ui-team-tab.is-active,
-.tour-lightbox .ui-pay-mode.is-active {
+#interface .ui-pay-mode.is-active {
   background: #111111;
   border-color: #111111;
   color: #FFFFFF;
 }
 
-#interface .ui-staff-filters-wrap,
-.tour-lightbox .ui-staff-filters-wrap {
+#interface .ui-staff-filters-wrap {
   padding: 10px 18px;
   border-bottom: 1px solid #E5E7EB;
   background: #FFFFFF;
 }
 
-/* Agenda : bande dédiée Absences au-dessus de 09:00 + cartes opaques */
-#interface .ui-cal-shell,
-.tour-lightbox .ui-cal-shell {
+#interface .ui-cal-shell {
   border: 0;
   border-radius: 0;
 }
 
-#interface .ui-cal-allday-row,
-.tour-lightbox .ui-cal-allday-row {
+#interface .ui-cal-allday-row {
   display: grid;
   grid-template-columns: 56px repeat(3, minmax(0, 1fr));
   border-bottom: 1px solid #E5E7EB;
@@ -9889,8 +9819,7 @@ body.is-lightbox-open {
   min-height: 32px;
 }
 
-#interface .ui-cal-allday-gutter,
-.tour-lightbox .ui-cal-allday-gutter {
+#interface .ui-cal-allday-gutter {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9902,8 +9831,7 @@ body.is-lightbox-open {
   border-right: 1px solid #E5E7EB;
 }
 
-#interface .ui-cal-allday-cell,
-.tour-lightbox .ui-cal-allday-cell {
+#interface .ui-cal-allday-cell {
   padding: 4px 6px;
   border-right: 1px solid #E5E7EB;
   display: flex;
@@ -9911,13 +9839,11 @@ body.is-lightbox-open {
   min-width: 0;
 }
 
-#interface .ui-cal-allday-cell:last-child,
-.tour-lightbox .ui-cal-allday-cell:last-child {
+#interface .ui-cal-allday-cell:last-child {
   border-right: 0;
 }
 
-#interface .ui-cal-allday-badge,
-.tour-lightbox .ui-cal-allday-badge {
+#interface .ui-cal-allday-badge {
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
@@ -9932,181 +9858,40 @@ body.is-lightbox-open {
   text-overflow: ellipsis;
 }
 
-#interface .ui-cal-nowline,
-.tour-lightbox .ui-cal-nowline {
+#interface .ui-cal-nowline {
   height: 1.5px;
   background: #DC2626;
 }
 
-#interface .ui-cal-nowdot,
-.tour-lightbox .ui-cal-nowdot {
+#interface .ui-cal-nowdot {
   width: 6px;
   height: 6px;
   background: #DC2626;
 }
 
-#interface .ui-cal-ev,
-.tour-lightbox .ui-cal-ev {
+#interface .ui-cal-ev {
   border-radius: 6px;
   box-shadow: none;
 }
 
-/* Caisse : 2 colonnes bord-à-bord + liseré gauche 3px par catégorie */
-#interface .ui-caisse-layout,
-.tour-lightbox .ui-caisse-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
-  gap: 0;
-}
-
-#interface .ui-caisse-catalog,
-.tour-lightbox .ui-caisse-catalog {
-  padding: 16px 18px;
-  border-right: 1px solid #E5E7EB;
-  background: #F7F7F5;
-}
-
-#interface .ui-ticket-card,
-.tour-lightbox .ui-ticket-card {
-  padding: 16px 18px 52px;
-  background: #FFFFFF;
-}
-
-#interface .ui-pos-search-field,
-.tour-lightbox .ui-pos-search-field {
-  border-radius: 8px;
-  border: 1px solid #E5E7EB;
-  background: #FFFFFF;
-}
-
-#interface .ui-tile-card,
-.tour-lightbox .ui-tile-card {
-  border-radius: 8px;
-  border: 1px solid #E5E7EB;
-  border-left-width: 3px;
-  background: #FFFFFF;
-  box-shadow: none;
-  padding: 11px 12px;
-}
-
-#interface .ui-tile-card[data-cat-accent="coupe"],
-.tour-lightbox .ui-tile-card[data-cat-accent="coupe"] {
-  border-left-color: #475569;
-}
-
-#interface .ui-tile-card[data-cat-accent="couleur"],
-.tour-lightbox .ui-tile-card[data-cat-accent="couleur"] {
-  border-left-color: #9A3412;
-}
-
-#interface .ui-tile-card[data-cat-accent="soin"],
-.tour-lightbox .ui-tile-card[data-cat-accent="soin"] {
-  border-left-color: #3F6212;
-}
-
-#interface .ui-tile-card[data-cat-accent="revente"],
-.tour-lightbox .ui-tile-card[data-cat-accent="revente"] {
-  border-left-color: #92400E;
-}
-
-#interface .ui-tile-card.is-added,
-.tour-lightbox .ui-tile-card.is-added {
-  border-color: #111111;
-  border-left-width: 3px;
-  background: #FFFFFF;
-}
-
-#interface .ui-tile-cat,
-.tour-lightbox .ui-tile-cat {
-  font-size: 0.67rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #6B7280;
-}
-
-#interface .ui-tile-card.is-added .ui-tile-qty,
-.tour-lightbox .ui-tile-card.is-added .ui-tile-qty {
-  background: #111111;
-  color: #FFFFFF;
-  border-radius: 6px;
-}
-
-/* Comptabilité : ruban 4 KPI plats bord-à-bord + résultat net vert #15803D */
-#interface .ui-kpi-grid-4,
-.tour-lightbox .ui-kpi-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  border-bottom: 1px solid #E5E7EB;
-  background: #FFFFFF;
-}
-
-#interface .ui-kpi-grid-4 .ui-kpi-card,
-.tour-lightbox .ui-kpi-grid-4 .ui-kpi-card {
-  padding: 14px 18px;
-  border-right: 1px solid #E5E7EB;
-}
-
-#interface .ui-kpi-grid-4 .ui-kpi-card:last-child,
-.tour-lightbox .ui-kpi-grid-4 .ui-kpi-card:last-child {
-  border-right: 0;
-}
-
-#interface .ui-kpi-val.is-emerald,
-.tour-lightbox .ui-kpi-val.is-emerald {
-  color: #15803D;
-}
-
-#interface .ui-compta-body,
-.tour-lightbox .ui-compta-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: 0;
-}
-
-#interface .ui-chart-card,
-.tour-lightbox .ui-chart-card {
-  padding: 18px;
-  border-right: 1px solid #E5E7EB;
-}
-
-#interface .ui-actions-card,
-.tour-lightbox .ui-actions-card {
-  padding: 18px 18px 52px;
-  background: #FAFAF9;
-}
-
-#interface .ui-quick-action-row,
-.tour-lightbox .ui-quick-action-row {
-  border-radius: 8px;
-  border: 1px solid #E5E7EB;
-  background: #FFFFFF;
-}
-
-/* Équipe : 2 colonnes bord-à-bord + KPI plats sans sparkline */
-#interface .ui-equipe-shell,
-.tour-lightbox .ui-equipe-shell {
+#interface .ui-equipe-shell {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
   gap: 0;
 }
 
-#interface .ui-equipe-sidebar,
-.tour-lightbox .ui-equipe-sidebar {
+#interface .ui-equipe-sidebar {
   padding: 18px;
   border-right: 1px solid #E5E7EB;
   background: #FAFAF9;
 }
 
-#interface .ui-equipe-main,
-.tour-lightbox .ui-equipe-main {
-  padding: 16px 18px 52px;
+#interface .ui-equipe-main {
+  padding: 16px 18px 24px;
   background: #FFFFFF;
 }
 
-#interface .ui-equipe-kpis,
-.tour-lightbox .ui-equipe-kpis {
+#interface .ui-equipe-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
@@ -10115,32 +9900,25 @@ body.is-lightbox-open {
   overflow: hidden;
 }
 
-#interface .ui-equipe-kpis .ui-kpi-card,
-.tour-lightbox .ui-equipe-kpis .ui-kpi-card {
+#interface .ui-equipe-kpis .ui-kpi-card {
   padding: 12px 14px;
   border-right: 1px solid #E5E7EB;
 }
 
-#interface .ui-equipe-kpis .ui-kpi-card:last-child,
-.tour-lightbox .ui-equipe-kpis .ui-kpi-card:last-child {
+#interface .ui-equipe-kpis .ui-kpi-card:last-child {
   border-right: 0;
 }
 
 #interface .ui-inline-week-card,
 #interface .ui-equipe-pane,
 #interface .ui-planning-card,
-#interface .ui-primes-card,
-.tour-lightbox .ui-inline-week-card,
-.tour-lightbox .ui-equipe-pane,
-.tour-lightbox .ui-planning-card,
-.tour-lightbox .ui-primes-card {
+#interface .ui-primes-card {
   border: 1px solid #E5E7EB;
   border-radius: 8px;
   padding: 14px;
 }
 
-#interface .ui-status-badge.is-ok,
-.tour-lightbox .ui-status-badge.is-ok {
+#interface .ui-status-badge.is-ok {
   background: transparent;
   border: 0;
   padding: 0;
@@ -10151,8 +9929,7 @@ body.is-lightbox-open {
   gap: 6px;
 }
 
-#interface .ui-status-badge.is-ok::before,
-.tour-lightbox .ui-status-badge.is-ok::before {
+#interface .ui-status-badge.is-ok::before {
   content: "";
   width: 6px;
   height: 6px;
@@ -10161,267 +9938,27 @@ body.is-lightbox-open {
   flex-shrink: 0;
 }
 
-#interface .ui-activity-fill,
-.tour-lightbox .ui-activity-fill {
+#interface .ui-activity-fill {
   background: #111111;
 }
 
-#interface .ui-activity-fill.is-emerald,
-.tour-lightbox .ui-activity-fill.is-emerald {
+#interface .ui-activity-fill.is-emerald {
   background: #15803D;
 }
 
 /* ==========================================================================
-   LIGHTBOX PLEIN ÉCRAN (ENFANT DIRECT DE <BODY>, 100 % OPAQUE, 100DVH, Z-9999)
-   ========================================================================== */
-
-.tour-lightbox {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  z-index: 9999;
-  background: #0B0C0E;
-  color: #FFFFFF;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.tour-lightbox[hidden] {
-  display: none;
-}
-
-.tour-lightbox-head {
-  padding:
-    calc(10px + env(safe-area-inset-top, 0px))
-    calc(14px + env(safe-area-inset-right, 0px))
-    10px
-    calc(14px + env(safe-area-inset-left, 0px));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: #111215;
-  flex-shrink: 0;
-}
-
-.tour-lightbox-head-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.tour-lightbox-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.tour-lightbox-nav-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.tour-lightbox-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.34);
-}
-
-.tour-lightbox-head-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.tour-lightbox-title {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: #FFFFFF;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tour-lightbox-sub {
-  font-size: 0.78rem;
-  color: #9CA3AF;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tour-lightbox-zoom-group {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.tour-lightbox-zoom-btn {
-  border: 0;
-  background: transparent;
-  color: #D1D5DB;
-  font-size: 0.78rem;
-  font-weight: 500;
-  font-family: inherit;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.tour-lightbox-zoom-btn.is-active {
-  background: #FFFFFF;
-  color: #111111;
-  font-weight: 600;
-}
-
-.tour-lightbox-close {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.tour-lightbox-close:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.tour-lightbox-nav-btn:focus-visible,
-.tour-lightbox-zoom-btn:focus-visible,
-.tour-lightbox-close:focus-visible {
-  outline: 2px solid #FFFFFF;
-  outline-offset: 2px;
-}
-
-.tour-lightbox-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
-  background: #0B0C0E;
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tour-lightbox-body.is-zoom-100 {
-  align-items: flex-start;
-  justify-content: flex-start;
-}
-
-.tour-lightbox-img {
-  display: block;
-  width: 100%;
-  max-width: 1280px;
-  max-height: 100%;
-  height: auto;
-  object-fit: contain;
-  border-radius: 8px;
-  background: #FFFFFF;
-}
-
-.tour-lightbox-body.is-zoom-100 .tour-lightbox-img {
-  width: 1360px;
-  min-width: 1360px;
-  max-width: none;
-  max-height: none;
-  object-fit: initial;
-}
-
-.tour-lightbox-hint {
-  display: none;
-}
-
-.tour-lightbox-hint[hidden] {
-  display: none !important;
-}
-
-.tour-lightbox-body .ui-canvas.is-lightbox-preview {
-  min-width: 860px;
-  border: 1px solid #E5E7EB;
-  border-radius: 8px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.tour-lightbox-body.is-zoom-100 .ui-canvas.is-lightbox-preview {
-  min-width: 1120px;
-}
-
-.tour-lightbox-body .ui-canvas.is-lightbox-preview .ui-desktop-only,
-.tour-lightbox-body .ui-canvas.is-lightbox-preview .ui-cal-desktop-col {
-  display: revert !important;
-}
-
-.tour-lightbox-body .ui-canvas.is-lightbox-preview .ui-mobile-only {
-  display: none !important;
-}
-
-/* ==========================================================================
-   RESPONSIVE TABLETTE & MOBILE (< 768px) — GRILLE 2x2 COMPACTE & ZÉRO OVERFLOW
+   RESPONSIVE TABLETTE & MOBILE (< 768px) — HORS-CHAMP ÉDITORIAL FIXE
+   Mêmes vraies captures PC recadrées sur la zone utile, hauteur strictement identique
    ========================================================================== */
 
 @media (max-width: 900px) {
-  #interface .ui-caisse-layout,
-  #interface .ui-compta-body,
   #interface .ui-equipe-shell {
     grid-template-columns: 1fr;
   }
 
-  #interface .ui-caisse-catalog,
-  #interface .ui-chart-card,
   #interface .ui-equipe-sidebar {
     border-right: 0;
     border-bottom: 1px solid #E5E7EB;
-  }
-
-  #interface .ui-kpi-grid-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #interface .ui-kpi-grid-4 .ui-kpi-card {
-    border-bottom: 1px solid #E5E7EB;
-  }
-
-  #interface .ui-kpi-grid-4 .ui-kpi-card:nth-child(2n) {
-    border-right: 0;
-  }
-
-  #interface .ui-kpi-grid-4 .ui-kpi-card:nth-last-child(-n+2) {
-    border-bottom: 0;
   }
 }
 
@@ -10434,7 +9971,7 @@ body.is-lightbox-open {
     display: inline;
   }
 
-  /* Segmented control 1 ligne (hauteur 40px, rayon 10px, 4 colonnes égales) */
+  /* Segmented control 1 seule ligne (hauteur 40px, rayon 10px, 4 colonnes égales) */
   #interface .tour-tabs-sticky {
     position: relative;
     top: auto;
@@ -10483,18 +10020,17 @@ body.is-lightbox-open {
     display: none;
   }
 
-  /* Phrase factuelle courte à hauteur réservée fixe (zéro saut de page au changement d'onglet) */
+  /* Phrase factuelle courte à hauteur réservée fixe (zéro décalage au switch) */
   #interface .tour-module-strip {
     margin-bottom: 12px;
-    min-height: 38px;
-    height: 38px;
+    min-height: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
   }
 
   #interface .tour-module-summary {
     font-size: 13px;
-    font-weight: 400;
     line-height: 1.4;
     color: #6B7280;
     display: -webkit-box;
@@ -10503,602 +10039,81 @@ body.is-lightbox-open {
     overflow: hidden;
   }
 
-  /* Sur mobile (< 768px) : uniquement les 4 vues mobiles natives calibrées */
-  #interface .tour-capture-frame,
-  #interface .ui-canvas,
-  #interface .app-window-zoom-btn {
-    display: none !important;
-  }
-
-  /* Cadre mobile homogène (444 px fixe : 0 px de variation entre les 4 onglets) */
-  #interface .tour-mobile-view {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 444px;
-    height: 444px;
-    background: #FFFFFF;
-    color: #111111;
-  }
-
-  #interface .tmv-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 16px;
-    border-bottom: 1px solid #E5E7EB;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: #111111;
-    letter-spacing: -0.01em;
-  }
-
-  #interface .tmv-muted {
-    font-size: 12px;
-    color: #6B7280;
-  }
-
-  #interface .tmv-muted-inline {
-    font-style: normal;
-    font-weight: 400;
-    color: #6B7280;
-  }
-
-  #interface .tmv-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 16px;
-    border-top: 1px solid #E5E7EB;
-    background: #FAFAF9;
-    font-size: 12px;
-    color: #6B7280;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-capture-link {
-    border: 0;
-    background: transparent;
-    padding: 2px 0;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    color: #111111;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-capture-link[hidden] {
-    display: none;
-  }
-
-  /* 1. Agenda mobile */
-  #interface .tmv-absence-bar {
-    padding: 7px 16px;
-    background: #FFF7ED;
-    border-bottom: 1px solid #FED7AA;
-    font-size: 12px;
-    font-weight: 500;
-    color: #9A3412;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-list {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-  }
-
-  #interface .tmv-agenda-row {
-    flex: 1 1 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px 10px 13px;
-    border-left: 3px solid #475569;
-    border-bottom: 1px solid #E5E7EB;
-    min-width: 0;
-  }
-
-  #interface .tmv-agenda-row:last-child {
-    border-bottom: 0;
-  }
-
-  #interface .tmv-agenda-row[data-accent="blue"] {
-    border-left-color: #1E40AF;
-  }
-
-  #interface .tmv-agenda-row[data-accent="amber"] {
-    border-left-color: #9A3412;
-  }
-
-  #interface .tmv-agenda-row[data-accent="violet"] {
-    border-left-color: #6D28D9;
-  }
-
-  #interface .tmv-agenda-row[data-accent="slate"] {
-    border-left-color: #334155;
-  }
-
-  #interface .tmv-time {
-    font-size: 12px;
-    font-weight: 600;
-    color: #111111;
-    width: 38px;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-agenda-main {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  #interface .tmv-agenda-main strong {
-    font-size: 13px;
-    font-weight: 600;
-    color: #111111;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  #interface .tmv-agenda-main span {
-    font-size: 12px;
-    color: #6B7280;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  #interface .tmv-initials {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
-    border: 1px solid #E5E7EB;
-    background: #F7F7F5;
-    color: #111111;
-    font-size: 11px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  /* 2. Caisse mobile */
-  #interface .tmv-client-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  #interface .tmv-tag {
-    font-size: 11px;
-    font-weight: 500;
-    color: #15803D;
-    background: #F0FDF4;
-    border: 1px solid #BBF7D0;
-    border-radius: 6px;
-    padding: 1px 6px;
-  }
-
-  #interface .tmv-caisse-lines {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    padding: 0 16px;
-  }
-
-  #interface .tmv-ticket-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 0;
-    border-bottom: 1px solid #E5E7EB;
-  }
-
-  #interface .tmv-ticket-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  #interface .tmv-ticket-info strong {
-    font-size: 13px;
-    font-weight: 600;
-    color: #111111;
-    line-height: 1.3;
-  }
-
-  #interface .tmv-ticket-info span {
-    font-size: 12px;
-    color: #6B7280;
-  }
-
-  #interface .tmv-price {
-    font-size: 13px;
-    font-weight: 600;
-    color: #111111;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-caisse-note {
-    margin: auto 0 0;
-    padding: 10px 0;
-    font-size: 12px;
-    color: #6B7280;
-  }
-
-  #interface .tmv-pay-box {
-    border-top: 1px solid #E5E7EB;
-    background: #FAFAF9;
-    padding: 12px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-total-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    font-size: 13px;
-    color: #6B7280;
-  }
-
-  #interface .tmv-total-row strong {
-    font-size: 18px;
-    font-weight: 700;
-    color: #111111;
-    letter-spacing: -0.02em;
-  }
-
-  #interface .tmv-pay-pills {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  #interface .tmv-pay-pill {
-    text-align: center;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 6px 8px;
-    border-radius: 8px;
+  /* Cadre unique de hauteur strictement fixe sur les 4 onglets (zéro scroll horizontal, zéro saut) */
+  #interface .app-window {
+    border-radius: 12px;
     border: 1px solid #E5E7EB;
     background: #FFFFFF;
-    color: #6B7280;
+    overflow: hidden;
+    touch-action: pan-y;
   }
 
-  #interface .tmv-pay-pill.is-active {
-    background: #111111;
-    border-color: #111111;
-    color: #FFFFFF;
+  #interface .app-window-body {
+    width: 100%;
+    height: 420px;
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
   }
 
-  #interface .tmv-pay-cta {
-    border-radius: 8px;
-    background: #111111;
-    color: #FFFFFF;
-    font-size: 13px;
-    font-weight: 500;
-    padding: 10px 12px;
-    text-align: center;
+  #interface .tour-panel,
+  #interface .tour-capture-frame {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
   }
 
-  /* 3. Équipe mobile */
-  #interface .tmv-member-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
+  /* Positionnement hors-champ éditorial des 4 vraies captures PC sur mobile */
+  #interface .tour-capture-img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
   }
 
-  #interface .tmv-avatar-circle {
-    width: 34px;
-    height: 34px;
-    border-radius: 9999px;
-    background: #111111;
-    color: #FFFFFF;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+  /* 1. Agenda : ancré haut-gauche -> colonne HEURE, barre ABSENCES, 2-3 premiers jours nets */
+  #interface .tour-capture-img.is-agenda {
+    height: 100%;
+    width: auto;
+    top: 0;
+    left: 0;
   }
 
-  #interface .tmv-member-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
+  /* 2. Caisse : ancré haut-droite -> colonne Ticket active + Produits associés + Encaisser · Carte */
+  #interface .tour-capture-img.is-caisse {
+    height: 100%;
+    width: auto;
+    top: 0;
+    right: 0;
   }
 
-  #interface .tmv-status-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 500;
-    color: #111111;
-    white-space: nowrap;
-    flex-shrink: 0;
+  /* 3. Équipe : centré et zoomé sur la fiche profil Camille Laurent (dès que equipe-desktop.webp existe) */
+  #interface .tour-capture-img.is-equipe {
+    height: 112%;
+    width: auto;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
   }
 
-  #interface .tmv-status-live::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: #16A34A;
+  /* 4. Comptabilité : aligné sur le filet droit du panneau principal (Résultat net vert + courbe + montants 100% nets) */
+  #interface .tour-capture-img.is-compta {
+    height: 100%;
+    width: auto;
+    top: 0;
+    left: -136px;
   }
 
-  #interface .tmv-kpi-grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-bottom: 1px solid #E5E7EB;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-kpi-grid-3 .tmv-kpi-cell {
-    border-right: 1px solid #E5E7EB;
-  }
-
-  #interface .tmv-kpi-grid-3 .tmv-kpi-cell:last-child {
-    border-right: 0;
-  }
-
-  #interface .tmv-kpi-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 11px 14px;
-  }
-
-  #interface .tmv-kpi-cell span {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #6B7280;
-  }
-
-  #interface .tmv-kpi-cell strong {
-    font-size: 16px;
-    font-weight: 700;
-    color: #111111;
-    letter-spacing: -0.02em;
-  }
-
-  #interface .tmv-kpi-cell strong.is-green,
-  #interface .tmv-tx-row strong.is-green {
-    color: #15803D;
-  }
-
-  #interface .tmv-tx-row strong.is-red {
-    color: #B91C1C;
-  }
-
-  #interface .tmv-equipe-body {
-    flex: 1 1 auto;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  #interface .tmv-section-kicker {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #6B7280;
-  }
-
-  #interface .tmv-bar-block {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  #interface .tmv-bar-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 13px;
-    color: #111111;
-  }
-
-  #interface .tmv-icon-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: #111111;
-    font-size: 13px;
-  }
-
-  #interface .tmv-icon-label svg {
-    color: #6B7280;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-bar-track {
-    height: 6px;
-    border-radius: 9999px;
-    background: #EFEFED;
+  /* Repli propre pour Équipe (tant que equipe-desktop.webp n'est pas encore déposé) : même hauteur 420px */
+  #interface .ui-canvas.ui-equipe-view {
+    height: 420px;
     overflow: hidden;
   }
 
-  #interface .tmv-bar-fill {
-    display: block;
-    height: 100%;
-    border-radius: 9999px;
-    background: #111111;
-  }
-
-  #interface .tmv-schedule-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-top: 12px;
-    border-top: 1px solid #E5E7EB;
-    font-size: 12px;
-  }
-
-  #interface .tmv-schedule-row strong {
-    font-size: 12px;
-    font-weight: 600;
-    color: #111111;
-    text-align: right;
-  }
-
-  /* 4. Comptabilité mobile */
-  #interface .tmv-kpi-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-bottom: 1px solid #E5E7EB;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-kpi-grid-2 .tmv-kpi-cell {
-    padding: 10px 16px;
-    border-right: 1px solid #E5E7EB;
-    border-bottom: 1px solid #E5E7EB;
-  }
-
-  #interface .tmv-kpi-grid-2 .tmv-kpi-cell:nth-child(2n) {
-    border-right: 0;
-  }
-
-  #interface .tmv-kpi-grid-2 .tmv-kpi-cell:nth-last-child(-n+2) {
-    border-bottom: 0;
-  }
-
-  #interface .tmv-spark-wrap {
-    padding: 10px 16px 6px;
-    height: 68px;
-    flex-shrink: 0;
-  }
-
-  #interface .tmv-spark-svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  #interface .tmv-tx-list {
-    flex: 1 1 auto;
-    border-top: 1px solid #E5E7EB;
-    padding: 0 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  #interface .tmv-tx-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 0;
-    border-bottom: 1px solid #E5E7EB;
-    font-size: 12px;
-  }
-
-  #interface .tmv-tx-row:last-child {
-    border-bottom: 0;
-  }
-
-  #interface .tmv-tx-label {
-    color: #111111;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-  }
-
-  #interface .tmv-tx-label em {
-    font-style: normal;
-    color: #6B7280;
-  }
-
-  /* Lightbox plein écran mobile (< 768px) */
-  .tour-lightbox-head {
-    flex-wrap: wrap;
-    padding:
-      calc(10px + env(safe-area-inset-top, 0px))
-      calc(12px + env(safe-area-inset-right, 0px))
-      10px
-      calc(12px + env(safe-area-inset-left, 0px));
-    gap: 8px 10px;
-  }
-
-  .tour-lightbox-head-left {
-    order: 1;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .tour-lightbox-close {
-    order: 2;
-    width: 44px;
-    height: 44px;
-  }
-
-  .tour-lightbox-zoom-group {
-    order: 3;
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tour-lightbox-zoom-btn {
-    padding: 8px 10px;
-    text-align: center;
-  }
-
-  .tour-lightbox-sub {
-    display: none;
-  }
-
-  .tour-lightbox-body {
+  #interface .ui-equipe-sidebar,
+  #interface .ui-equipe-main {
     padding: 12px;
-  }
-
-  .tour-lightbox-body.is-zoom-100 .tour-lightbox-img {
-    width: 960px;
-    min-width: 960px;
-  }
-
-  .tour-lightbox-hint {
-    display: block;
-    margin: 0;
-    padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-    text-align: center;
-    font-size: 12px;
-    line-height: 1.35;
-    color: #9CA3AF;
-    background: #0B0C0E;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    flex-shrink: 0;
   }
 }
