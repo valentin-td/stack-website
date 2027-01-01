@@ -2134,19 +2134,43 @@
               <span>Agrandir</span>
             </button>
           </div>
+
+          <div id="tour-mobile-bar" class="tour-mobile-bar">
+            <span id="tour-mobile-pan-hint" class="tour-mobile-pan-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+              <span>Glisser pour explorer l'écran</span>
+            </span>
+            <button id="tour-mobile-fullscreen-btn" type="button" class="tour-mobile-fullscreen-btn">
+              Voir l'écran complet
+            </button>
+          </div>
         </div>
 
-        <!-- LIGHTBOX PLEIN ÉCRAN (Zoom desktop & mobile avec scroll/pinch autorisé) -->
+        <!-- LIGHTBOX PLEIN ÉCRAN (Desktop & Mobile : navigation 4 écrans, Ajuster / Zoom 100 %, scroll 2 axes) -->
         <div id="tour-lightbox" class="tour-lightbox" role="dialog" aria-modal="true" aria-labelledby="tour-lightbox-title" hidden>
           <div class="tour-lightbox-backdrop" data-lightbox-close aria-hidden="true"></div>
           <div class="tour-lightbox-dialog">
             <div class="tour-lightbox-head">
-              <div class="tour-lightbox-head-meta">
-                <strong id="tour-lightbox-title" class="tour-lightbox-title">STACK — Agenda</strong>
-                <span id="tour-lightbox-sub" class="tour-lightbox-sub">Planning équipe, temps de pose et créneaux sans conflit.</span>
+              <div class="tour-lightbox-head-left">
+                <div class="tour-lightbox-nav" role="group" aria-label="Changer d'écran">
+                  <button id="tour-lightbox-prev" type="button" class="tour-lightbox-nav-btn" data-lightbox-nav="-1" aria-label="Écran précédent">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button id="tour-lightbox-next" type="button" class="tour-lightbox-nav-btn" data-lightbox-nav="1" aria-label="Écran suivant">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+                <div class="tour-lightbox-head-meta">
+                  <strong id="tour-lightbox-title" class="tour-lightbox-title">STACK — Agenda</strong>
+                  <span id="tour-lightbox-sub" class="tour-lightbox-sub">Planning équipe, temps de pose et créneaux sans conflit.</span>
+                </div>
+              </div>
+              <div class="tour-lightbox-zoom-group" role="group" aria-label="Mode d'affichage">
+                <button type="button" class="tour-lightbox-zoom-btn is-active" data-lightbox-zoom="fit" aria-pressed="true">Ajuster</button>
+                <button type="button" class="tour-lightbox-zoom-btn" data-lightbox-zoom="100" aria-pressed="false">Zoom 100&nbsp;%</button>
               </div>
               <button id="tour-lightbox-close" type="button" class="tour-lightbox-close" data-lightbox-close aria-label="Fermer l'aperçu plein écran">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
             <div id="tour-lightbox-body" class="tour-lightbox-body"></div>
