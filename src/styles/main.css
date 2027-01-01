@@ -9655,19 +9655,76 @@ body.mobile-nav-open .site-nav .btn-nav {
   display: none;
 }
 
-/* Cadre principal logiciel : 12px, filet 1px #E5E7EB, fond blanc pur, zéro ombre lourde */
-#interface .app-window {
-  border-radius: 12px;
-  border: 1px solid #E5E7EB;
-  background: #FFFFFF;
-  box-shadow: none;
-  overflow: hidden;
+/* Châssis écran de comptoir noir mat (Desktop >= 768px & Mobile < 768px) */
+#interface .tour-monitor-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-#interface .app-window-body {
+#interface .app-window.tour-monitor-bezel {
   position: relative;
-  background: #FFFFFF;
+  width: 100%;
+  padding: 14px 12px 14px;
+  border-radius: 16px;
+  border: 1px solid #272A30;
+  background: #111111;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 36px rgba(17, 17, 17, 0.10);
   overflow: hidden;
+  touch-action: pan-y;
+}
+
+#interface .tour-monitor-cam {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #262626;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+#interface .app-window-body.tour-monitor-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1920 / 1156;
+  background: #FFFFFF;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Pied minimaliste en aluminium sombre / noir mat façon écran posé sur comptoir */
+#interface .tour-monitor-stand {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+#interface .tour-monitor-neck {
+  display: block;
+  width: 20%;
+  height: 22px;
+  background: linear-gradient(180deg, #26262A 0%, #141416 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#interface .tour-monitor-base {
+  display: block;
+  width: 36%;
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #2B2D32 0%, #111113 100%);
+  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.14);
 }
 
 @keyframes tourPanelFade {
@@ -9679,34 +9736,40 @@ body.mobile-nav-open .site-nav .btn-nav {
   }
 }
 
+#interface .tour-panel {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
 #interface .tour-panel.is-active {
   animation: tourPanelFade 150ms ease;
 }
 
-/* Captures PC HD en plein cadre sur Desktop (>= 768px), loupe masquée sur Desktop */
 #interface .tour-capture-frame {
   position: relative;
   width: 100%;
+  height: 100%;
   background: #FFFFFF;
   overflow: hidden;
-}
-
-#interface .tour-overview-stage {
-  width: 100%;
-  background: #FFFFFF;
 }
 
 #interface .tour-capture-img {
   display: block;
   width: 100%;
+  height: 100%;
   max-width: 100%;
-  height: auto;
+  object-fit: cover;
+  object-position: top left;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-#interface .tour-loupe-card {
-  display: none;
+#interface .ui-canvas.ui-equipe-view {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 /* ==========================================================================
@@ -10048,147 +10111,51 @@ body.mobile-nav-open .site-nav .btn-nav {
     overflow: hidden;
   }
 
-  /* Double-plan mobile : Plan 1 Écrin Vue entière (#111111) + Plan 2 Carte Loupe détail (240px) */
-  #interface .app-window {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    overflow: visible;
-    touch-action: pan-y;
-  }
-
-  #interface .app-window-body {
-    width: 100%;
-    position: relative;
-    background: transparent;
-    overflow: visible;
-    touch-action: pan-y;
-  }
-
-  #interface .tour-panel,
-  #interface .tour-capture-frame {
-    width: 100%;
-    position: relative;
-    background: transparent;
-    overflow: visible;
-    touch-action: pan-y;
-  }
-
-  /* Plan 1 : Écrin sombre "Vue entière" */
-  #interface .tour-overview-stage {
-    background: #111111;
-    border-radius: 14px;
-    padding: 10px 10px 28px;
-    overflow: hidden;
-  }
-
-  #interface .tour-capture-img.is-overview {
-    position: static;
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    pointer-events: none;
-  }
-
-  /* Plan 2 : Carte "Loupe détail" en léger chevauchement */
-  #interface .tour-loupe-card {
-    display: block;
-    position: relative;
-    z-index: 2;
-    margin: -18px 8px 0;
-    background: #FFFFFF;
-    border: 1px solid #E5E7EB;
+  /* Écran de comptoir noir mat sur mobile : bordures 8px, rayon 12px, pied compact 14px */
+  #interface .app-window.tour-monitor-bezel {
+    padding: 10px 8px 10px;
     border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 8px 24px rgba(17, 17, 17, 0.08);
   }
 
-  #interface .tour-loupe-head {
-    height: 32px;
-    padding: 0 12px;
-    background: #FAFAF9;
-    border-bottom: 1px solid #E5E7EB;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    color: #6B7280;
-    font-weight: 500;
+  #interface .tour-monitor-cam {
+    top: 3px;
+    width: 3.5px;
+    height: 3.5px;
   }
 
-  #interface .tour-loupe-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
+  #interface .app-window-body.tour-monitor-screen {
+    border-radius: 6px;
   }
 
-  #interface .tour-loupe-label svg {
-    color: #6B7280;
-    flex-shrink: 0;
+  #interface .tour-monitor-neck {
+    width: 20%;
+    height: 14px;
   }
 
-  /* Fenêtre de zoom fixe : strictement 240px sur tous les onglets */
-  #interface .tour-loupe-window {
-    position: relative;
-    width: 100%;
-    height: 240px;
-    overflow: hidden;
-    background: #FFFFFF;
-    touch-action: pan-y;
+  #interface .tour-monitor-base {
+    width: 36%;
+    height: 3px;
   }
 
-  #interface .tour-loupe-img {
-    position: absolute;
-    display: block;
-    max-width: none;
-    height: auto;
-    pointer-events: none;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-
-  /* 1. Agenda : LUN. 28 · MAR. 29 · MER. 30 + ABSENCES + RDV, coupé pile après MER. 30 */
-  #interface .tour-loupe-img.is-agenda {
-    top: -46px;
-    left: 0;
-    width: 198%;
-  }
-
-  /* 2. Caisse : bas-droit Ticket (options + Total TTC 58,00 € + 4 moyens + Encaisser), pile sur le filet */
-  #interface .tour-loupe-img.is-caisse {
-    bottom: 0;
-    right: 0;
-    width: 300%;
-  }
-
-  /* 3. Comptabilité : haut-gauche KPI (CA, Dépenses, Résultat net vert) + courbe complète, pile avant Actions */
-  #interface .tour-loupe-img.is-compta {
-    top: 0;
-    left: 0;
-    width: 147%;
-  }
-
-  /* 4. Équipe (dès dépôt de equipe-desktop.webp) : fiche Camille Laurent centrée sans marge grise */
-  #interface .tour-loupe-img.is-equipe {
-    top: -54px;
-    left: -18%;
-    width: 142%;
-  }
-
-  /* Repli propre pour Équipe (tant que equipe-desktop.webp est absent) : hauteur strictement alignée (487px) */
+  /* Repli compact Équipe dans l'écran 1920/1156 (tant que equipe-desktop.webp n'est pas encore déposé) */
   #interface .ui-canvas.ui-equipe-view {
-    height: 487px;
-    border-radius: 12px;
-    border: 1px solid #E5E7EB;
+    height: 100%;
     overflow: hidden;
   }
 
-  #interface .ui-equipe-sidebar,
+  #interface .ui-equipe-sidebar {
+    padding: 8px 10px;
+  }
+
   #interface .ui-equipe-main {
-    padding: 12px;
+    padding: 8px 10px;
+  }
+
+  #interface .ui-team-switcher {
+    margin-bottom: 6px;
+  }
+
+  #interface .ui-equipe-kpis .ui-kpi-card {
+    padding: 6px 8px;
   }
 }

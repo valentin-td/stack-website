@@ -1300,8 +1300,10 @@
           </ul>
         </div>
 
-        <div class="app-window">
-          <div id="app-window-body" class="app-window-body">
+        <div class="tour-monitor-shell">
+          <div class="app-window tour-monitor-bezel">
+            <span class="tour-monitor-cam" aria-hidden="true"></span>
+            <div id="app-window-body" class="app-window-body tour-monitor-screen">
             <!-- VUE 1 : AGENDA — Grille 09:00 -> 18:00 + bande Absences dédiée + tiroir confiné -->
             <div id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda" class="tour-panel is-active" data-tour-panel="agenda">
               <div class="tour-capture-frame" data-capture-slot="agenda" hidden></div>
@@ -2128,6 +2130,11 @@
               <div class="ui-app-drawer-backdrop" data-drawer-close aria-hidden="true"></div>
               <div id="ui-app-drawer-sheet" class="ui-app-drawer-sheet" tabindex="-1"></div>
             </div>
+          </div>
+          </div>
+          <div class="tour-monitor-stand" aria-hidden="true">
+            <span class="tour-monitor-neck"></span>
+            <span class="tour-monitor-base"></span>
           </div>
         </div>
 
